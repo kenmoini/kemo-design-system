@@ -498,8 +498,12 @@ test.describe('forum routes', () => {
       const title = NEW_TITLES[variant]
 
       await main.getByRole('textbox', { name: titleLabel }).fill(title)
-      await main.getByRole('combobox', { name: 'Category' }).click()
+      const category = main.getByRole('combobox', { name: 'Category' })
+      await category.click()
       await page.getByRole('option', { name: 'Kemo Console', exact: true }).click()
+      // The select hands focus back to its trigger a frame after an option is chosen. A fill that
+      // lands before then has the Tags field blurred under it, and the tag never reaches its state.
+      await expect(category).toBeFocused()
       const tags = main.getByRole('textbox', { name: 'Tags' })
       await tags.fill('e2e')
       await tags.press('Enter')
