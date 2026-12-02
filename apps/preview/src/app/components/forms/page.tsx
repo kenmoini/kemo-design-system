@@ -5,6 +5,34 @@ import { PageHeader } from '@/components/page-header'
 import { Section } from '@/components/section'
 import { Grid, HStack, Stack } from '../../../../styled-system/jsx'
 
+const fieldsets: {
+  legend: string
+  helper: string
+  error?: string
+  invalid?: boolean
+  disabled?: boolean
+  filled: boolean
+}[] = [
+  {
+    legend: 'Contact details',
+    helper: 'We use these to reach you about your account.',
+    filled: true,
+  },
+  {
+    legend: 'Contact details (invalid)',
+    helper: 'We use these to reach you about your account.',
+    error: 'Provide at least one way to reach you.',
+    invalid: true,
+    filled: false,
+  },
+  {
+    legend: 'Contact details (disabled)',
+    helper: 'Editing is turned off.',
+    disabled: true,
+    filled: true,
+  },
+]
+
 export const metadata: Metadata = { title: 'Forms' }
 
 export default function FormsPage() {
@@ -75,59 +103,34 @@ export default function FormsPage() {
       </Section>
       <Section title="Fieldset">
         <Stack gap="8">
-          <Fieldset.Root>
-            <Fieldset.Content>
-              <Fieldset.Legend>Contact details</Fieldset.Legend>
-              <Fieldset.HelperText>
-                We use these to reach you about your account.
-              </Fieldset.HelperText>
-            </Fieldset.Content>
-            <Fieldset.Control>
-              <Field.Root>
-                <Field.Label>Name</Field.Label>
-                <Input placeholder="Ada Lovelace" />
-              </Field.Root>
-              <Field.Root>
-                <Field.Label>Email</Field.Label>
-                <Input type="email" placeholder="you@example.com" />
-              </Field.Root>
-            </Fieldset.Control>
-          </Fieldset.Root>
-          <Fieldset.Root invalid>
-            <Fieldset.Content>
-              <Fieldset.Legend>Contact details (invalid)</Fieldset.Legend>
-              <Fieldset.HelperText>
-                We use these to reach you about your account.
-              </Fieldset.HelperText>
-              <Fieldset.ErrorText>Provide at least one way to reach you.</Fieldset.ErrorText>
-            </Fieldset.Content>
-            <Fieldset.Control>
-              <Field.Root>
-                <Field.Label>Name</Field.Label>
-                <Input />
-              </Field.Root>
-              <Field.Root>
-                <Field.Label>Email</Field.Label>
-                <Input type="email" />
-              </Field.Root>
-            </Fieldset.Control>
-          </Fieldset.Root>
-          <Fieldset.Root disabled>
-            <Fieldset.Content>
-              <Fieldset.Legend>Contact details (disabled)</Fieldset.Legend>
-              <Fieldset.HelperText>Editing is turned off.</Fieldset.HelperText>
-            </Fieldset.Content>
-            <Fieldset.Control>
-              <Field.Root>
-                <Field.Label>Name</Field.Label>
-                <Input placeholder="Ada Lovelace" />
-              </Field.Root>
-              <Field.Root>
-                <Field.Label>Email</Field.Label>
-                <Input type="email" placeholder="you@example.com" />
-              </Field.Root>
-            </Fieldset.Control>
-          </Fieldset.Root>
+          {fieldsets.map((fieldset) => (
+            <Fieldset.Root
+              key={fieldset.legend}
+              invalid={fieldset.invalid}
+              disabled={fieldset.disabled}
+            >
+              <Fieldset.Content>
+                <Fieldset.Legend>{fieldset.legend}</Fieldset.Legend>
+                <Fieldset.HelperText>{fieldset.helper}</Fieldset.HelperText>
+                {fieldset.error && <Fieldset.ErrorText>{fieldset.error}</Fieldset.ErrorText>}
+              </Fieldset.Content>
+              <Fieldset.Control>
+                <Stack gap="4">
+                  <Field.Root>
+                    <Field.Label>Name</Field.Label>
+                    <Input placeholder={fieldset.filled ? 'Ada Lovelace' : undefined} />
+                  </Field.Root>
+                  <Field.Root>
+                    <Field.Label>Email</Field.Label>
+                    <Input
+                      type="email"
+                      placeholder={fieldset.filled ? 'you@example.com' : undefined}
+                    />
+                  </Field.Root>
+                </Stack>
+              </Fieldset.Control>
+            </Fieldset.Root>
+          ))}
         </Stack>
       </Section>
       <Section title="Checkbox">

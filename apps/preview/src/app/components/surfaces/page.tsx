@@ -92,7 +92,7 @@ export default function SurfacesPage() {
             <Text width="32" textStyle="sm" color="fg.muted">
               over its content
             </Text>
-            <Button variant="outline" disabled>
+            <Button variant="outline" disabled aria-label="Saving">
               <Loader>Saving</Loader>
             </Button>
           </HStack>

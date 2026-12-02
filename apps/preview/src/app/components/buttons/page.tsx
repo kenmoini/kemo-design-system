@@ -7,6 +7,7 @@ import { HStack, Stack } from '../../../../styled-system/jsx'
 
 const buttonVariants = ['solid', 'subtle', 'surface', 'outline', 'plain'] as const
 const buttonSizes = ['xs', 'sm', 'md', 'lg'] as const
+const groupLabels = ['Day', 'Week', 'Month'] as const
 
 export const metadata: Metadata = { title: 'Buttons' }
 
@@ -61,28 +62,31 @@ export default function ButtonsPage() {
               spaced
             </Text>
             <ButtonGroup variant="outline">
-              <Button>Day</Button>
-              <Button>Week</Button>
-              <Button>Month</Button>
+              {groupLabels.map((label) => (
+                <Button key={label}>{label}</Button>
+              ))}
             </ButtonGroup>
           </HStack>
+          {buttonVariants.map((variant) => (
+            <HStack key={variant} gap="3">
+              <Text width="20" textStyle="sm" color="fg.muted">
+                {variant}
+              </Text>
+              <ButtonGroup variant={variant} attached>
+                {groupLabels.map((label) => (
+                  <Button key={label}>{label}</Button>
+                ))}
+              </ButtonGroup>
+            </HStack>
+          ))}
           <HStack gap="3">
             <Text width="20" textStyle="sm" color="fg.muted">
-              attached
+              sm
             </Text>
-            <ButtonGroup variant="outline" attached>
-              <Button>Day</Button>
-              <Button>Week</Button>
-              <Button>Month</Button>
-            </ButtonGroup>
-          </HStack>
-          <HStack gap="3">
-            <Text width="20" textStyle="sm" color="fg.muted">
-              solid
-            </Text>
-            <ButtonGroup variant="solid" size="sm" attached>
-              <Button>Back</Button>
-              <Button>Next</Button>
+            <ButtonGroup variant="outline" size="sm" attached>
+              {groupLabels.map((label) => (
+                <Button key={label}>{label}</Button>
+              ))}
             </ButtonGroup>
           </HStack>
           <HStack gap="3" alignItems="flex-start">
@@ -98,13 +102,24 @@ export default function ButtonsPage() {
         </Stack>
       </Section>
       <Section title="Close button">
-        <HStack gap="3">
-          {buttonSizes.map((size) => (
-            <CloseButton key={size} size={size} aria-label={`Close (${size})`} />
+        <Stack gap="3">
+          {buttonVariants.map((variant) => (
+            <HStack key={variant} gap="3">
+              <Text width="20" textStyle="sm" color="fg.muted">
+                {variant}
+              </Text>
+              <CloseButton variant={variant} aria-label={`Close (${variant})`} />
+            </HStack>
           ))}
-          <CloseButton variant="outline" aria-label="Close (outline)" />
-          <CloseButton variant="subtle" aria-label="Close (subtle)" />
-        </HStack>
+          <HStack gap="3">
+            <Text width="20" textStyle="sm" color="fg.muted">
+              sizes
+            </Text>
+            {buttonSizes.map((size) => (
+              <CloseButton key={size} size={size} aria-label={`Close (${size})`} />
+            ))}
+          </HStack>
+        </Stack>
       </Section>
       <Section title="Badge">
         <HStack gap="3">
