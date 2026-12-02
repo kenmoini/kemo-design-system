@@ -13,7 +13,7 @@ import {
   TextareaField,
   TextField,
   useFormSubmit,
-} from './form-fields'
+} from '../../../components/forms/form-fields'
 
 export interface OAuthAppFormProps {
   /** Starting values (Edit, Clone); missing ones come from `oauthAppDefaults`. */

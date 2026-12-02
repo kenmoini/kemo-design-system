@@ -1,7 +1,7 @@
 'use client'
 import { type ReactNode, useRef } from 'react'
 import { HStack } from '../../../styled-system/jsx'
-import { Button } from '../../components/ui'
+import { Button } from '../ui'
 import { EntityDialog } from './entity-dialog'
 
 export interface ConfirmDialogProps {

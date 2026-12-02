@@ -12,7 +12,7 @@ import {
   TextareaField,
   TextField,
   useFormSubmit,
-} from './form-fields'
+} from '../../../components/forms/form-fields'
 
 export interface ServiceAccountFormProps {
   /** Starting values (Edit, Clone); missing ones come from `serviceAccountDefaults`. */

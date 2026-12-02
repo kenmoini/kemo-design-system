@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Stack } from '../../../styled-system/jsx'
 import { Button, Field, Input, Text } from '../../components/ui'
-import { FormAlert } from '../auth/form-alert'
+import { FormAlert } from '../../components/forms/form-alert'
 import { emailSchema } from '../auth/schemas'
 
 const subscribeSchema = z.object({ email: emailSchema })

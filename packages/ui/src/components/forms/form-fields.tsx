@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { HStack, Stack } from '../../../../styled-system/jsx'
+import { HStack, Stack } from '../../../styled-system/jsx'
 import {
   Badge,
   Button,
@@ -30,9 +30,9 @@ import {
   Text,
   Textarea,
   type TextareaProps,
-} from '../../../components/ui'
-import type { Option } from '../../../widgets'
-import { FormAlert } from '../../auth/form-alert'
+} from '../ui'
+import type { Option } from '../../widgets'
+import { FormAlert } from './form-alert'
 
 /** The message a rejected submit shows; non-`Error` rejections get a generic one. */
 export function errorMessage(cause: unknown): string {

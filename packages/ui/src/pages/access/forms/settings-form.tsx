@@ -17,7 +17,7 @@ import {
   SwitchField,
   TextField,
   useRefocusAfter,
-} from './form-fields'
+} from '../../../components/forms/form-fields'
 
 type LifetimeName =
   'accessTokenMinutes' | 'refreshTokenDays' | 'idleTimeoutHours' | 'serviceTokenMaxDays'

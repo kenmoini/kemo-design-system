@@ -12,8 +12,8 @@ import {
   type YamlEditorInstance,
   type YamlProblem,
 } from '../../widgets'
-import { ConfirmDialog } from '../access/confirm-dialog'
-import { errorMessage, FormError, useRefocusAfter } from '../access/forms/form-fields'
+import { ConfirmDialog } from '../../components/dialogs/confirm-dialog'
+import { errorMessage, FormError, useRefocusAfter } from '../../components/forms/form-fields'
 import { downloadText } from './download'
 import { ShortcutsDialog } from './shortcuts-dialog'
 import type { ResourceYamlTabProps } from './types'

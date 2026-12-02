@@ -17,7 +17,7 @@ import {
   TagsField,
   TextField,
   useFormSubmit,
-} from './form-fields'
+} from '../../../components/forms/form-fields'
 
 export type OidcProviderFormProps = {
   /** Starting values (Edit); missing ones come from `oidcProviderDefaults`. */

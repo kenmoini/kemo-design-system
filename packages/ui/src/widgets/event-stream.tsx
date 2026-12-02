@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { css } from '../../styled-system/css'
 import { Box, Flex, styled } from '../../styled-system/jsx'
 import { Button, Text } from '../components/ui'
-import { useReaderPause } from '../pages/access/use-reader-pause'
+import { useReaderPause } from '../lib/use-reader-pause'
 
 export interface EventStreamEvent {
   id: string

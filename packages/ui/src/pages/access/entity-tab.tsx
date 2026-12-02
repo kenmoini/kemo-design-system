@@ -9,8 +9,8 @@ import {
   type DataTableProps,
   type Option,
 } from '../../widgets'
-import { ConfirmDialog } from './confirm-dialog'
-import { EntityDialog, type EntityDialogProps } from './entity-dialog'
+import { ConfirmDialog } from '../../components/dialogs/confirm-dialog'
+import { EntityDialog, type EntityDialogProps } from '../../components/dialogs/entity-dialog'
 import { PickOptionForm } from './forms/pick-option-form'
 import type { EntityStatus, EntityTabProps } from './types'
 

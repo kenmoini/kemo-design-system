@@ -5,7 +5,12 @@ import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Stack } from '../../../../styled-system/jsx'
 import type { Option } from '../../../widgets'
-import { FormError, FormFooter, SelectField, useFormSubmit } from './form-fields'
+import {
+  FormError,
+  FormFooter,
+  SelectField,
+  useFormSubmit,
+} from '../../../components/forms/form-fields'
 
 export interface PickOptionFormProps {
   /** The select's label, e.g. "Role". */

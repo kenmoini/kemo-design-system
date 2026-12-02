@@ -1,4 +1,6 @@
 export * from './components/ui'
+export * from './components/dialogs'
+export * from './components/forms'
 export * from './pages/auth'
 export * from './pages/status'
 export * from './pages/console'

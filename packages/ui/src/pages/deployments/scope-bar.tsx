@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { Box, HStack } from '../../../styled-system/jsx'
 import type { ClusterOption, ScopeValue } from '../../lib/kubernetes'
 import type { Option } from '../../widgets'
-import { MultiSelectField } from '../access'
+import { MultiSelectField } from '../../components/forms'
 import { scopedNamespaces } from './helpers'
 
 export interface ScopeBarProps {

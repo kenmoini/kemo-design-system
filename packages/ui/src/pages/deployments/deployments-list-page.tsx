@@ -11,7 +11,7 @@ import {
   type DataTableFilter,
   type DataTableFilterValues,
 } from '../../widgets'
-import { ConfirmDialog } from '../access'
+import { ConfirmDialog } from '../../components/dialogs'
 import type { LinkComponent } from '../auth/types'
 import {
   AgeCell,

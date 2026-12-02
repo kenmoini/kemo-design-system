@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { stubLayout } from '../../test/layout'
 import { ConfirmDialog } from './confirm-dialog'
 import { EntityDialog } from './entity-dialog'
-import { TextField } from './forms/form-fields'
+import { TextField } from '../forms/form-fields'
 
 function renderDialog(onOpenChange = vi.fn()) {
   render(

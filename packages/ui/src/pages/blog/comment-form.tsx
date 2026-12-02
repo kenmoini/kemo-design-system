@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Box, Stack, styled } from '../../../styled-system/jsx'
 import { Button, Field, Input, Textarea } from '../../components/ui'
-import { FormAlert } from '../auth/form-alert'
+import { FormAlert } from '../../components/forms/form-alert'
 
 const commentSchema = z.object({
   name: z.string().trim().min(1, 'Enter your name.').max(80, 'Keep your name under 80 characters.'),

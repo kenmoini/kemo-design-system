@@ -4,8 +4,8 @@ import { Box } from '../../../../styled-system/jsx'
 import { Badge, Button, Text } from '../../../components/ui'
 import { type ActionItem, DataTable, type DataTableColumn } from '../../../widgets'
 import { DateTimeText } from '../cells'
-import { ConfirmDialog } from '../confirm-dialog'
-import { EntityDialog } from '../entity-dialog'
+import { ConfirmDialog } from '../../../components/dialogs/confirm-dialog'
+import { EntityDialog } from '../../../components/dialogs/entity-dialog'
 import { OidcProviderForm } from '../forms/oidc-provider-form'
 import {
   type OidcProviderEditValues,

@@ -16,7 +16,7 @@ import {
   SwitchField,
   TextField,
   useRefocusAfter,
-} from './form-fields'
+} from '../../../components/forms/form-fields'
 
 export const auditDestinationOptions: Option[] = [
   { value: 'splunk', label: 'Splunk HEC' },

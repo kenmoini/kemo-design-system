@@ -1,5 +1,5 @@
 'use client'
-import { Alert } from '../../components/ui'
+import { Alert } from '../ui'
 
 /** An error banner for a form-level failure; renders nothing without a message. */
 export function FormAlert({ message }: { message?: string | null }) {

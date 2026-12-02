@@ -4,7 +4,7 @@ import { Box, HStack, Stack, styled } from '../../../styled-system/jsx'
 import { Badge, Code, SegmentGroup, Text } from '../../components/ui'
 import { type K8sEvent, relativeAge } from '../../lib/kubernetes'
 import { DataTable, type DataTableColumn } from '../../widgets'
-import { useReaderPause } from '../access/use-reader-pause'
+import { useReaderPause } from '../../lib/use-reader-pause'
 import type { ResourceEventsTabProps } from './types'
 
 type TypeFilter = 'all' | 'warning'

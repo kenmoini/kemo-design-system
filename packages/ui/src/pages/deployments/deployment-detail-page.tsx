@@ -9,7 +9,7 @@ import {
   parseYaml,
   type RelatedObjects,
 } from '../../lib/kubernetes'
-import { ConfirmDialog } from '../access'
+import { ConfirmDialog } from '../../components/dialogs'
 import type { LinkComponent } from '../auth/types'
 import { ResourceDetailShell, ResourceEventsTab, ResourceYamlTab } from '../resources'
 import { resourceStatusFor } from './cells'

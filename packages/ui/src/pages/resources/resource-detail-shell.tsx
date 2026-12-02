@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { HStack, Stack } from '../../../styled-system/jsx'
 import { Breadcrumb, Heading, Tabs, Text } from '../../components/ui'
-import { TabStripScroller } from '../access/tab-strip-scroller'
+import { TabStripScroller } from '../../components/tab-strip-scroller/tab-strip-scroller'
 import { StatusBadge } from './status-badge'
 import type { ResourceDetailShellProps } from './types'
 

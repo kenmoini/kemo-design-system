@@ -16,7 +16,7 @@ import {
   TextareaField,
   TextField,
   useFormSubmit,
-} from './form-fields'
+} from '../../../components/forms/form-fields'
 
 export interface PermissionFormProps {
   /** Starting values (Edit); missing ones come from `permissionDefaults`. */

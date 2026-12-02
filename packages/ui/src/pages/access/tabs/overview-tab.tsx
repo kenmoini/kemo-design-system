@@ -10,7 +10,7 @@ import {
   type StatCardProps,
 } from '../../../widgets'
 import { TitleNote } from '../cells'
-import { useReaderPause } from '../use-reader-pause'
+import { useReaderPause } from '../../../lib/use-reader-pause'
 
 export interface AccessOverviewProps {
   /** Four stats, in order: internal users, groups, OIDC users, active sessions. */

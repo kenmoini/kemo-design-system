@@ -1,7 +1,7 @@
 'use client'
 import { Portal } from '@ark-ui/react/portal'
 import type { ReactNode } from 'react'
-import { CloseButton, Dialog } from '../../components/ui'
+import { CloseButton, Dialog } from '../ui'
 
 export interface EntityDialogProps {
   open: boolean
@@ -24,7 +24,7 @@ export interface EntityDialogProps {
 }
 
 /**
- * A modal Park `Dialog` for the Access forms: title, optional description, the body and a close
+ * A modal Park `Dialog` for forms: title, optional description, the body and a close
  * button. It mounts on open and unmounts on close, traps focus (starting on the first field) and
  * closes on Escape or a backdrop click.
  */

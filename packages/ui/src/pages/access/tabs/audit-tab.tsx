@@ -6,7 +6,7 @@ import { EventStream, type EventStreamEvent } from '../../../widgets'
 import { TitleNote } from '../cells'
 import { AuditForwardingForm } from '../forms/audit-forwarding-form'
 import type { AuditEvent, AuditForwardingValues } from '../types'
-import { useReaderPause } from '../use-reader-pause'
+import { useReaderPause } from '../../../lib/use-reader-pause'
 
 export interface AccessAuditProps {
   /** The saved forwarding settings. */

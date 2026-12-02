@@ -11,7 +11,7 @@ import {
   TextareaField,
   TextField,
   useFormSubmit,
-} from '../access/forms/form-fields'
+} from '../../components/forms/form-fields'
 import { HostLink } from '../blog/host-link'
 import { vocabulary } from './content'
 import { ForumLayout } from './forum-layout'

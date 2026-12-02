@@ -4,7 +4,7 @@ import { Tabs } from '../../components/ui'
 import { PageHeader } from '../../layouts/app-shell'
 import type { LinkComponent } from '../auth/types'
 import { accessTabs } from './access-tabs'
-import { TabStripScroller } from './tab-strip-scroller'
+import { TabStripScroller } from '../../components/tab-strip-scroller/tab-strip-scroller'
 import type { AccessTabId } from './types'
 
 export interface AccessPageProps {

@@ -3,7 +3,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Stack } from '../../../styled-system/jsx'
-import { EntityDialog, FormError, FormFooter, NumberField, useFormSubmit } from '../access'
+import { EntityDialog } from '../../components/dialogs'
+import { FormError, FormFooter, NumberField, useFormSubmit } from '../../components/forms'
 
 const RANGE = 'Enter a number from 0 to 100.'
 

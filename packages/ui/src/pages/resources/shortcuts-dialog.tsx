@@ -2,7 +2,7 @@
 import { Fragment } from 'react'
 import { HStack, styled } from '../../../styled-system/jsx'
 import { Kbd, Text } from '../../components/ui'
-import { EntityDialog } from '../access/entity-dialog'
+import { EntityDialog } from '../../components/dialogs/entity-dialog'
 import type { ShortcutsDialogProps } from './types'
 
 /** Each shortcut's key combinations: one list of keys per alternative (macOS first). */

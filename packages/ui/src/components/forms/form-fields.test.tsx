@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { stubLayout } from '../../../test/layout'
+import { stubLayout } from '../../test/layout'
 import { FormFooter, MultiSelectField, NumberField, SelectField, TagsField } from './form-fields'
 
 function Tags({
