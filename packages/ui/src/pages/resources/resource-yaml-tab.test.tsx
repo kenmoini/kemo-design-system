@@ -372,6 +372,21 @@ describe('ResourceYamlTab', () => {
     // The starter template is enough to create.
     await user.click(screen.getByRole('button', { name: 'Create' }))
     expect(onSave).toHaveBeenCalledWith(serverYaml)
-    await waitFor(() => expect(onDraftChange).toHaveBeenLastCalledWith(undefined))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Create' })).toBeEnabled())
+    expect(onDraftChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps the created text on screen after a resolved save in create mode', async () => {
+    const user = userEvent.setup()
+    const { textbox, onSave, onDraftChange } = await renderTab({
+      mode: 'create',
+      initialDraft: scaled,
+    })
+    await user.click(screen.getByRole('button', { name: 'Create' }))
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(scaled))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Create' })).toBeEnabled())
+    // The host navigates away; clearing the draft would show the starter template again.
+    expect(onDraftChange).not.toHaveBeenCalledWith(undefined)
+    expect(textbox).toHaveTextContent('replicas: 3')
   })
 })

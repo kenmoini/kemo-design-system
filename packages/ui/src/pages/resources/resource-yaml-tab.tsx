@@ -110,8 +110,9 @@ export function ResourceYamlTab({
     setSaveError(null)
     try {
       await onSave(saved)
-      // Edits made while the save ran stay as the draft.
-      if (latestText.current === saved) onDraftChange(undefined)
+      // Edits made while the save ran stay as the draft. Create mode keeps it all: its `yamlText`
+      // is the starter, so clearing the draft would show the starter again until the host navigates.
+      if (!create && latestText.current === saved) onDraftChange(undefined)
     } catch (cause) {
       setSaveError(errorMessage(cause))
     } finally {

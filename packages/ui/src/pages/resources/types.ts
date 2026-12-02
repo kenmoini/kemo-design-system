@@ -40,14 +40,15 @@ export interface ResourceYamlTabProps {
   yamlText: string
   /** The host-owned edit of `yamlText`; `undefined` means no edits, so switching tabs keeps them. */
   draft?: string
-  /** Every edit, and `undefined` once the text matches the server copy again, a save resolves or
-   * Reload discards the edits. */
+  /** Every edit, and `undefined` once the text matches the server copy again, an edit-mode save
+   * resolves or Reload discards the edits. */
   onDraftChange: (text: string | undefined) => void
   /** Any JSON Schema object (draft-07 style) for lint, hover, completion and the schema browser.
    * Keep it stable. Without one there is no Schema button. */
   schema?: object
   /** Save (Create in create mode): resolve once applied; a rejection keeps the draft and shows the
-   * error's message. */
+   * error's message. In create mode the draft is kept after `onSave` resolves (`yamlText` is the
+   * starter template), so the host is expected to navigate away. */
   onSave: (text: string) => void | Promise<void>
   /** Reload: replace the shown text with the latest server copy (it asks first when there are
    * edits, and clears the draft). */

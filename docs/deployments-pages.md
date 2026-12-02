@@ -19,7 +19,8 @@ Screenshots: [gallery](gallery/README.md#deployments-pages).
   `CREATED_BY_ANNOTATION` (the annotation the Overview reads "by {creator}" from).
 - Kind-agnostic (`pages/resources`): `ResourceDetailShell` (breadcrumb, name and status badge,
   context line, actions, tab links), `ResourceYamlTab` (Save, Reload, Download, the status line,
-  the editor, its problems and the schema browser; also a create mode), `ResourceEventsTab` (type
+  the editor, its problems and the schema browser; also a create mode, which keeps the draft after
+  `onSave` resolves, so the host navigates away), `ResourceEventsTab` (type
   and scope filters, a live mode that holds still for a reader), `ShortcutsDialog`,
   `StatusBadge` (a dot and a word from `{ label, tone }`), `SchemaRegistry`, `createSchemaRegistry` (an
   empty registry), `schemaFor` and `downloadText`.
