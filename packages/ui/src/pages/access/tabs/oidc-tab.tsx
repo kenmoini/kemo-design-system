@@ -1,11 +1,13 @@
 'use client'
-import { Fragment, useRef, useState } from 'react'
+import { Fragment } from 'react'
 import { Box } from '../../../../styled-system/jsx'
 import { Badge, Button, Text } from '../../../components/ui'
 import { type ActionItem, DataTable, type DataTableColumn } from '../../../widgets'
 import { DateTimeText } from '../cells'
 import { ConfirmDialog } from '../../../components/dialogs/confirm-dialog'
 import { EntityDialog } from '../../../components/dialogs/entity-dialog'
+import { useDialogView } from '../../../components/dialogs/use-dialog-view'
+import { useReturnFocus } from '../../../components/dialogs/use-return-focus'
 import { OidcProviderForm } from '../forms/oidc-provider-form'
 import {
   type OidcProviderEditValues,
@@ -157,14 +159,6 @@ type View =
   | { kind: 'edit'; provider: OidcProvider }
   | { kind: 'remove'; provider: OidcProvider }
 
-interface DialogState {
-  open: boolean
-  /** Kept after closing, so the dialog keeps its content while it animates out. */
-  view: View | null
-  /** Bumped on every open, so each open mounts a fresh form. */
-  key: number
-}
-
 /**
  * The OIDC tab: the identity providers people sign in through, with their sync state. The toolbar
  * counts providers and synced users and offers "Sync all" and "+ Add provider"; each row offers
@@ -179,23 +173,11 @@ export function AccessOidc({
   onSetEnabled,
   onRemove,
 }: AccessOidcProps) {
-  const [dialog, setDialog] = useState<DialogState>({ open: false, view: null, key: 0 })
-  const show = (view: View) => setDialog((current) => ({ open: true, view, key: current.key + 1 }))
-  const close = () => setDialog((current) => ({ ...current, open: false }))
-  // Closes only the dialog it was handed to: a submit that resolves after its dialog was
-  // dismissed and another opened leaves the new one alone.
-  const openKey = dialog.key
-  const closeThis = () =>
-    setDialog((current) => (current.key === openKey ? { ...current, open: false } : current))
-
+  const dialog = useDialogView<View>()
+  const { show, close, closeThis } = dialog
   // A dialog hands focus back to what had it before; when that is gone (the provider just
   // removed), to the table's region rather than to the page.
-  const regionRef = useRef<HTMLDivElement>(null)
-  const lastFocusRef = useRef<HTMLElement | null>(null)
-  const returnFocus = () => {
-    const last = lastFocusRef.current
-    return last?.isConnected ? last : regionRef.current
-  }
+  const { regionProps, returnFocus } = useReturnFocus()
 
   const syncedUsers = providers.reduce((sum, provider) => sum + provider.users, 0)
 
@@ -226,16 +208,7 @@ export function AccessOidc({
 
   return (
     <>
-      <Box
-        ref={regionRef}
-        role="region"
-        aria-label="providers table"
-        tabIndex={-1}
-        outline="none"
-        onFocus={(event) => {
-          lastFocusRef.current = event.target
-        }}
-      >
+      <Box {...regionProps} role="region" aria-label="providers table" outline="none">
         <DataTable
           entity={entity}
           columns={columns}
