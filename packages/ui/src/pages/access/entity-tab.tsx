@@ -1,5 +1,5 @@
 'use client'
-import { Fragment, type ReactNode, useMemo, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useMemo, useState } from 'react'
 import { Box } from '../../../styled-system/jsx'
 import {
   type ActionItem,
@@ -9,8 +9,10 @@ import {
   type DataTableProps,
   type Option,
 } from '../../widgets'
-import { ConfirmDialog } from '../../components/dialogs/confirm-dialog'
 import { EntityDialog, type EntityDialogProps } from '../../components/dialogs/entity-dialog'
+import { useDialogView } from '../../components/dialogs/use-dialog-view'
+import { useReturnFocus } from '../../components/dialogs/use-return-focus'
+import { type Confirmation, ViewConfirmDialog } from '../../components/dialogs/view-confirm-dialog'
 import { PickOptionForm } from './forms/pick-option-form'
 import type { EntityStatus, EntityTabProps } from './types'
 
@@ -132,23 +134,8 @@ export interface EntityTabTableProps<T> {
 type View<T, V> =
   | { kind: 'add'; values?: Partial<V> }
   | { kind: 'edit'; row: T }
-  | {
-      kind: 'confirm'
-      title: string
-      description: ReactNode
-      confirmLabel: string
-      tone: 'danger' | 'default'
-      onConfirm: () => void
-    }
+  | ({ kind: 'confirm' } & Confirmation)
   | { kind: 'custom'; dialog: CustomDialog }
-
-interface DialogState<T, V> {
-  open: boolean
-  /** Kept after closing, so the dialog keeps its content while it animates out. */
-  view: View<T, V> | null
-  /** Bumped on every open, so each open mounts a fresh form. */
-  key: number
-}
 
 /**
  * Builds an object tab from its columns, form and actions. The tab owns the selection (ids, kept
@@ -171,7 +158,8 @@ export function createEntityTab<
     const filters = tabProps.filters ?? config.filters
 
     const [selectedIds, setSelectedIds] = useState<string[]>([])
-    const [dialog, setDialog] = useState<DialogState<T, V>>({ open: false, view: null, key: 0 })
+    const dialog = useDialogView<View<T, V>>()
+    const { show, close, closeThis } = dialog
 
     const rowIds = useMemo(() => new Set(props.rows.map((row) => row.id)), [props.rows])
     // Ids whose rows are gone leave the selection.
@@ -182,16 +170,7 @@ export function createEntityTab<
 
     // A dialog hands focus back to what had it before; when that is gone (the row just deleted),
     // to the tab itself rather than to the page.
-    const regionRef = useRef<HTMLDivElement>(null)
-    const lastFocusRef = useRef<HTMLElement | null>(null)
-    const returnFocus = () => {
-      const last = lastFocusRef.current
-      return last?.isConnected ? last : regionRef.current
-    }
-
-    const show = (view: View<T, V>) =>
-      setDialog((current) => ({ open: true, view, key: current.key + 1 }))
-    const close = () => setDialog((current) => ({ ...current, open: false }))
+    const { regionProps, returnFocus } = useReturnFocus()
 
     const ctx: EntityCtx<T, V, P> = {
       props,
@@ -261,11 +240,6 @@ export function createEntityTab<
     }
 
     const view = dialog.view
-    // Closes only the dialog it was handed to: a submit that resolves after its dialog was
-    // dismissed and another opened leaves the new one alone.
-    const openKey = dialog.key
-    const closeThis = () =>
-      setDialog((current) => (current.key === openKey ? { ...current, open: false } : current))
     let title: ReactNode = null
     let description: ReactNode = undefined
     let body: ReactNode = null
@@ -311,16 +285,7 @@ export function createEntityTab<
     const bulkActions = config.bulkActions
     return (
       <>
-        <Box
-          ref={regionRef}
-          role="region"
-          aria-label={`${entity.plural} table`}
-          tabIndex={-1}
-          outline="none"
-          onFocus={(event) => {
-            lastFocusRef.current = event.target
-          }}
-        >
+        <Box {...regionProps} role="region" aria-label={`${entity.plural} table`} outline="none">
           <DataTable
             entity={entity}
             columns={columns}
@@ -349,19 +314,11 @@ export function createEntityTab<
         >
           <Fragment key={dialog.key}>{body}</Fragment>
         </EntityDialog>
-        <ConfirmDialog
-          open={dialog.open && view?.kind === 'confirm'}
-          onOpenChange={(open) => {
-            if (!open) close()
-          }}
-          title={view?.kind === 'confirm' ? view.title : ''}
-          description={view?.kind === 'confirm' ? view.description : ''}
-          confirmLabel={view?.kind === 'confirm' ? view.confirmLabel : ''}
-          tone={view?.kind === 'confirm' ? view.tone : 'danger'}
+        <ViewConfirmDialog
+          open={dialog.open}
+          confirmation={view?.kind === 'confirm' ? view : null}
+          onClose={close}
           finalFocusEl={returnFocus}
-          onConfirm={() => {
-            if (view?.kind === 'confirm') view.onConfirm()
-          }}
         />
       </>
     )

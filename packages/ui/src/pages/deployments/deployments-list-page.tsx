@@ -1,5 +1,5 @@
 'use client'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Box, Stack } from '../../../styled-system/jsx'
 import { Button, Link, Text } from '../../components/ui'
 import { PageHeader } from '../../layouts/app-shell'
@@ -11,7 +11,9 @@ import {
   type DataTableFilter,
   type DataTableFilterValues,
 } from '../../widgets'
-import { ConfirmDialog } from '../../components/dialogs'
+import { useDialogView } from '../../components/dialogs/use-dialog-view'
+import { useReturnFocus } from '../../components/dialogs/use-return-focus'
+import { type Confirmation, ViewConfirmDialog } from '../../components/dialogs/view-confirm-dialog'
 import type { LinkComponent } from '../auth/types'
 import {
   AgeCell,
@@ -142,21 +144,7 @@ function filtersFor(namespaces: string[]): DataTableFilter<DeploymentSummary>[] 
   ]
 }
 
-type Confirmation = {
-  title: string
-  description: ReactNode
-  confirmLabel: string
-  tone: 'danger' | 'default'
-  onConfirm: () => void
-}
-
 type View = { kind: 'scale'; row: DeploymentSummary } | ({ kind: 'confirm' } & Confirmation)
-
-interface DialogState {
-  open: boolean
-  /** Kept after closing, so the dialog keeps its content while it animates out. */
-  view: View | null
-}
 
 /**
  * The Deployments list: the page header with "+ Create deployment", the scope pickers, then a
@@ -181,9 +169,8 @@ export function DeploymentsListPage({
   selectedIds,
   onSelectionChange,
 }: DeploymentsListPageProps) {
-  const [dialog, setDialog] = useState<DialogState>({ open: false, view: null })
-  const show = (view: View) => setDialog({ open: true, view })
-  const close = () => setDialog((current) => ({ ...current, open: false }))
+  const dialog = useDialogView<View>()
+  const { show, close } = dialog
   const confirm = (confirmation: Confirmation) => show({ kind: 'confirm', ...confirmation })
 
   // A host-held selection without the ids whose rows left `rows` (the scope narrowed, say).
@@ -232,12 +219,7 @@ export function DeploymentsListPage({
   const columns = useMemo(() => columnsFor(now, detailHref, HostLink), [now, detailHref, HostLink])
 
   // A dialog hands focus back to what had it; when that is gone (a deleted row's menu), to the table.
-  const regionRef = useRef<HTMLDivElement>(null)
-  const lastFocusRef = useRef<HTMLElement | null>(null)
-  const returnFocus = () => {
-    const last = lastFocusRef.current
-    return last?.isConnected ? last : regionRef.current
-  }
+  const { regionProps, returnFocus } = useReturnFocus()
 
   const rowActions = (row: DeploymentSummary): ActionItem[] => [
     { id: 'scale', label: 'Scale…', onSelect: () => show({ kind: 'scale', row }) },
@@ -367,16 +349,7 @@ export function DeploymentsListPage({
         }
       />
       <ScopeBar clusters={clusters} value={scope} onChange={onScopeChange} />
-      <Box
-        ref={regionRef}
-        role="region"
-        aria-label="Deployments table"
-        tabIndex={-1}
-        outline="none"
-        onFocus={(event) => {
-          lastFocusRef.current = event.target
-        }}
-      >
+      <Box {...regionProps} role="region" aria-label="Deployments table" outline="none">
         <DataTable
           entity={entity}
           columns={columns}
@@ -408,19 +381,11 @@ export function DeploymentsListPage({
           if (view?.kind === 'scale') return onScale(view.row.id, replicas)
         }}
       />
-      <ConfirmDialog
-        open={dialog.open && view?.kind === 'confirm'}
-        onOpenChange={(open) => {
-          if (!open) close()
-        }}
-        title={view?.kind === 'confirm' ? view.title : ''}
-        description={view?.kind === 'confirm' ? view.description : ''}
-        confirmLabel={view?.kind === 'confirm' ? view.confirmLabel : ''}
-        tone={view?.kind === 'confirm' ? view.tone : 'default'}
+      <ViewConfirmDialog
+        open={dialog.open}
+        confirmation={view?.kind === 'confirm' ? view : null}
+        onClose={close}
         finalFocusEl={returnFocus}
-        onConfirm={() => {
-          if (view?.kind === 'confirm') view.onConfirm()
-        }}
       />
     </Stack>
   )
