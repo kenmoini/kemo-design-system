@@ -237,7 +237,7 @@ export const families: GalleryFamily[] = [
     id: 'components',
     title: 'Component pages',
     description:
-      'The preview pages that render every variant of the Park UI components: buttons, forms, surfaces and typography.',
+      'The preview pages that render every variant of the Park UI components: buttons and button groups, forms and fieldsets, surfaces and loaders, typography and icons.',
     guide: '../../README.md#quickstart',
     shots: [
       { id: 'buttons', title: 'Buttons', route: '/components/buttons' },

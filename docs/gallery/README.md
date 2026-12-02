@@ -236,7 +236,7 @@ Three forum variations (Boards, Discussions feed, Q&A desk), each with a front p
 
 ## Component pages
 
-The preview pages that render every variant of the Park UI components: buttons, forms, surfaces and typography. Guide: [README](../../README.md#quickstart).
+The preview pages that render every variant of the Park UI components: buttons and button groups, forms and fieldsets, surfaces and loaders, typography and icons. Guide: [README](../../README.md#quickstart).
 
 <table>
 <tr>

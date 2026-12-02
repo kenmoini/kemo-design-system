@@ -88,6 +88,39 @@ test('dark mode restyles', async ({ page }) => {
   await expect.poll(background).not.toBe(before)
 })
 
+test('theme toggle exposes its state with aria-pressed', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await page.getByTestId('preview-panel-trigger').click()
+  const toggle = page.getByRole('button', { name: 'Dark theme' })
+
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveClass(/dark/)
+
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+})
+
+test('component pages show every Park component', async ({ page }) => {
+  const sections = {
+    '/components/buttons': ['Button group', 'Close button'],
+    '/components/forms': ['Fieldset', 'Input group'],
+    '/components/surfaces': ['Spinner', 'Loader'],
+    '/components/typography': ['Icon'],
+  }
+  for (const [route, titles] of Object.entries(sections)) {
+    await page.goto(route)
+    for (const title of titles) {
+      await expect(page.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible()
+    }
+  }
+})
+
 test('panel navigates and closes', async ({ page }) => {
   await page.goto('/')
   const trigger = page.getByTestId('preview-panel-trigger')

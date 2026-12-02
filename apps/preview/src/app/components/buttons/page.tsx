@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Badge, Button, IconButton, Text } from '@kemo/ui'
+import { Badge, Button, ButtonGroup, CloseButton, IconButton, Text } from '@kemo/ui'
 import { PlusIcon } from 'lucide-react'
 import { PageHeader } from '@/components/page-header'
 import { Section } from '@/components/section'
@@ -14,7 +14,8 @@ export default function ButtonsPage() {
   return (
     <>
       <PageHeader title="Buttons">
-        Every button variant at every size, the loading state, icon buttons and badges.
+        Every button variant at every size, the loading state, button groups, icon and close
+        buttons, and badges.
       </PageHeader>
       <Section title="Button">
         <Stack gap="3">
@@ -51,6 +52,58 @@ export default function ButtonsPage() {
           <IconButton aria-label="Add (plain)" variant="plain">
             <PlusIcon />
           </IconButton>
+        </HStack>
+      </Section>
+      <Section title="Button group">
+        <Stack gap="3">
+          <HStack gap="3">
+            <Text width="20" textStyle="sm" color="fg.muted">
+              spaced
+            </Text>
+            <ButtonGroup variant="outline">
+              <Button>Day</Button>
+              <Button>Week</Button>
+              <Button>Month</Button>
+            </ButtonGroup>
+          </HStack>
+          <HStack gap="3">
+            <Text width="20" textStyle="sm" color="fg.muted">
+              attached
+            </Text>
+            <ButtonGroup variant="outline" attached>
+              <Button>Day</Button>
+              <Button>Week</Button>
+              <Button>Month</Button>
+            </ButtonGroup>
+          </HStack>
+          <HStack gap="3">
+            <Text width="20" textStyle="sm" color="fg.muted">
+              solid
+            </Text>
+            <ButtonGroup variant="solid" size="sm" attached>
+              <Button>Back</Button>
+              <Button>Next</Button>
+            </ButtonGroup>
+          </HStack>
+          <HStack gap="3" alignItems="flex-start">
+            <Text width="20" textStyle="sm" color="fg.muted">
+              vertical
+            </Text>
+            <ButtonGroup variant="subtle" orientation="vertical" attached>
+              <Button>Top</Button>
+              <Button>Middle</Button>
+              <Button>Bottom</Button>
+            </ButtonGroup>
+          </HStack>
+        </Stack>
+      </Section>
+      <Section title="Close button">
+        <HStack gap="3">
+          {buttonSizes.map((size) => (
+            <CloseButton key={size} size={size} aria-label={`Close (${size})`} />
+          ))}
+          <CloseButton variant="outline" aria-label="Close (outline)" />
+          <CloseButton variant="subtle" aria-label="Close (subtle)" />
         </HStack>
       </Section>
       <Section title="Badge">
