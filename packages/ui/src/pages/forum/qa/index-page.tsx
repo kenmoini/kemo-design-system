@@ -3,7 +3,7 @@ import { useId, useRef } from 'react'
 import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
 import { Button, Text } from '../../../components/ui'
 import { EmptyState } from '../../../widgets/empty-state'
-import { HostLink } from '../../blog/host-link'
+import { HostLink } from '../../../components/host-link/host-link'
 import {
   answeredRatio,
   cardCategories,

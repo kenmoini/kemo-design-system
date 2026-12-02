@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
 import { Button, Text } from '../../../components/ui'
-import { HostLink } from '../../blog/host-link'
+import { HostLink } from '../../../components/host-link/host-link'
 import {
   abbreviate,
   firstParagraphText,

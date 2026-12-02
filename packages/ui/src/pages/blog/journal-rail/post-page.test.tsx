@@ -1,7 +1,7 @@
 import { act, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { chrome, testPosts } from '../test-posts'
-import { tocOf } from '../content'
+import { tocOf } from '../../../lib/blog-toc'
 import type { BlogComment } from '../types'
 import { JournalRailPost } from './post-page'
 

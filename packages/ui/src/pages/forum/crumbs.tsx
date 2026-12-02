@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { Breadcrumb } from '../../components/ui'
-import type { LinkComponent } from '../auth/types'
-import { HostLink } from '../blog/host-link'
+import type { LinkComponent } from '../../lib/link-component'
+import { HostLink } from '../../components/host-link/host-link'
 
 export function Crumbs({
   items,

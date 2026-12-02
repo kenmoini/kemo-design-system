@@ -11,8 +11,8 @@ export type {
   BlogTopic,
   BlogVariant,
 } from './types'
-export { BlogCover, type BlogCoverProps } from './blog-cover'
-export { BlogProse } from './blog-prose'
+export { BlogCover, type BlogCoverProps } from '../../components/blog-cover/blog-cover'
+export { BlogProse } from '../../components/blog-prose/blog-prose'
 export { BlogLayout, type BlogLayoutProps } from './blog-layout'
 export { SubscribeForm, type SubscribeFormProps } from './subscribe-form'
 export { BlogComments, type BlogCommentsProps } from './blog-comments'

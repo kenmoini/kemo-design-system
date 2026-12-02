@@ -12,7 +12,7 @@ import {
   TextField,
   useFormSubmit,
 } from '../../components/forms/form-fields'
-import { HostLink } from '../blog/host-link'
+import { HostLink } from '../../components/host-link/host-link'
 import { vocabulary } from './content'
 import { ForumLayout } from './forum-layout'
 import type { ForumComposerPageProps, ForumVariant } from './types'

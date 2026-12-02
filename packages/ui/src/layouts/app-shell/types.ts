@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { LinkComponent } from '../../pages/auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 
 /** One destination in the side navigation. `icon` is drawn at 16px; `active` marks the current page. */
 export interface NavItem {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 
 /** One FAQ entry; `id` must be unique across the whole page, as it becomes the DOM id `q-{id}`. */
 export interface FaqQuestion {

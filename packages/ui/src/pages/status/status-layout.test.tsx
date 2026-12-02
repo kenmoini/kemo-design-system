@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 import { StatusLayout } from './status-layout'
 
 describe('StatusLayout', () => {

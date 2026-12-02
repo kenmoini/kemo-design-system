@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 import { BlankPage } from './blank-page'
 
 const defaultMessage = 'Nothing here yet. Replace this area with your content.'

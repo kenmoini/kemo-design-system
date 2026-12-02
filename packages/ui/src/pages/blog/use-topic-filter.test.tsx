@@ -2,7 +2,7 @@ import { act, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { PostCountStatus } from './post-count-status'
 import type { BlogPost } from './types'
-import { useReveal } from './use-reveal'
+import { useReveal } from '../../lib/use-reveal'
 import { useTopicFilter } from './use-topic-filter'
 
 const author = { id: 'a', name: 'Ada' }

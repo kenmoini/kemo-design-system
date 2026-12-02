@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 
 export type HostLinkProps = { as?: LinkComponent; href: string } & ComponentProps<'a'>
 

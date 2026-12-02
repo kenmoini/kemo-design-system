@@ -1,7 +1,8 @@
 import { Fragment, type ReactNode } from 'react'
 import { Box, HStack, Stack, styled } from '../../../styled-system/jsx'
 import { Avatar, Badge, Text } from '../../components/ui'
-import { formatDate, formatShortDate, readingLabel } from './content'
+import { formatDate, formatShortDate } from '../../lib/format-date'
+import { readingLabel } from './content'
 import type { BlogAuthor, BlogPost, BlogTopic } from './types'
 
 export function TopicBadge({ topic }: { topic: BlogTopic }) {

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { css } from '../../../styled-system/css'
 import { Box } from '../../../styled-system/jsx'
 import { Button } from '../../components/ui'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 import { SubscribeDialog } from './subscribe-dialog'
 import type { BlogChromeProps } from './types'
 

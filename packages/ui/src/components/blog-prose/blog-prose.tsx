@@ -1,10 +1,10 @@
 import { TriangleAlertIcon } from 'lucide-react'
 import { cva } from '../../../styled-system/css'
 import { Box, HStack, Stack, styled } from '../../../styled-system/jsx'
-import { Heading, Text } from '../../components/ui'
-import { BlogCover } from './blog-cover'
-import { tocOf } from './content'
-import type { BlogBlock } from './types'
+import { Heading, Text } from '../ui'
+import { BlogCover } from '../blog-cover/blog-cover'
+import { tocOf } from '../../lib/blog-toc'
+import type { BlogBlock } from '../../lib/blog-types'
 
 // A literal variant map keeps both tones statically extractable by Panda.
 const calloutStyle = cva({

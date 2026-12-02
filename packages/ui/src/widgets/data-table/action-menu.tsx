@@ -4,7 +4,7 @@ import { ChevronDown, EllipsisVertical } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Button, IconButton, Menu } from '../../components/ui'
 import { ariaDisabledOutline } from '../../lib/aria-disabled'
-import type { LinkComponent } from '../../pages/auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 import type { ActionItem } from './types'
 
 export interface ActionMenuProps {

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BlogCover } from './blog-cover'
-import type { BlogPost } from './types'
+import type { BlogPost } from '../../lib/blog-types'
 
 const post: BlogPost = {
   slug: 'ship-it',

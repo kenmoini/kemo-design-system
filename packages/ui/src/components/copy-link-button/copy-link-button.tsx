@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { styled } from '../../../styled-system/jsx'
-import { Button, type ButtonProps } from '../../components/ui'
+import { Button, type ButtonProps } from '../ui'
 
 type CopyState = 'idle' | 'copied' | 'failed'
 

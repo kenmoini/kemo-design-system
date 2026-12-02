@@ -1,4 +1,4 @@
-import type { BlogBlock, BlogComment, BlogPost, BlogTopic, BlogVariant } from './types'
+import type { BlogComment, BlogPost, BlogTopic, BlogVariant } from './types'
 
 export const blogVariants: Record<BlogVariant, { title: string; description: string }> = {
   'editorial-list': {
@@ -31,38 +31,6 @@ const MONTH_KEYS = [
   'November',
   'December',
 ]
-
-const dateParts = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC',
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  weekday: 'short',
-})
-
-function partsOf(iso: string): Partial<Record<string, string>> {
-  const out: Record<string, string> = {}
-  for (const part of dateParts.formatToParts(new Date(iso))) {
-    if (part.type !== 'literal')
-      out[part.type] = part.value.replace(/[.,]/g, '').replace(/^Sept$/, 'Sep')
-  }
-  return out
-}
-
-export function formatDate(iso: string): string {
-  const p = partsOf(iso)
-  return `${p.day} ${p.month} ${p.year}`
-}
-
-export function formatShortDate(iso: string): string {
-  const p = partsOf(iso)
-  return `${p.day} ${p.month}`
-}
-
-export function formatDay(iso: string): { day: string; weekday: string } {
-  const p = partsOf(iso)
-  return { day: p.day ?? '', weekday: p.weekday ?? '' }
-}
 
 export function countLabel(n: number): string {
   return n === 1 ? '1 post' : `${n} posts`
@@ -132,43 +100,6 @@ export function hasExplicitCover(post: BlogPost): boolean {
   return post.cover !== undefined
 }
 
-export function coverPreset(post: BlogPost): 1 | 2 | 3 | 4 | 5 | 6 {
-  if (post.cover && 'preset' in post.cover) return post.cover.preset
-  let hash = 0
-  for (const ch of post.slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
-  return ((hash % 6) + 1) as 1 | 2 | 3 | 4 | 5 | 6
-}
-
 export function countComments(comments: BlogComment[]): number {
   return comments.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0)
-}
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
-/**
- * The table of contents. Generated ids carry a `section-` prefix, so they cannot meet the ids the
- * page owns (`comments`): a heading titled "Comments" becomes `section-comments`. An explicit `id`
- * is used verbatim and generated ids step around it.
- */
-export function tocOf(body: BlogBlock[]): { id: string; text: string; level: 2 | 3 }[] {
-  const taken = new Set<string>()
-  for (const block of body) if (block.type === 'heading' && block.id) taken.add(block.id)
-  const out: { id: string; text: string; level: 2 | 3 }[] = []
-  for (const block of body) {
-    if (block.type !== 'heading') continue
-    let id = block.id
-    if (!id) {
-      const base = `section-${slugify(block.text) || 'section'}`
-      id = base
-      for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
-      taken.add(id)
-    }
-    out.push({ id, text: block.text, level: block.level })
-  }
-  return out
 }

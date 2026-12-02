@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { LinkComponent } from '../../pages/auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 
 /** A value and its label: a filter option, a `Select` item, a reference to another entity. */
 export type Option = { value: string; label: string }

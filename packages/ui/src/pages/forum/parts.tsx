@@ -2,8 +2,8 @@ import { PinIcon } from 'lucide-react'
 import { cva } from '../../../styled-system/css'
 import { Box, styled } from '../../../styled-system/jsx'
 import { Avatar, Badge } from '../../components/ui'
-import type { LinkComponent } from '../auth/types'
-import { HostLink } from '../blog/host-link'
+import type { LinkComponent } from '../../lib/link-component'
+import { HostLink } from '../../components/host-link/host-link'
 import {
   abbreviate,
   absoluteTime,

@@ -1,6 +1,6 @@
 'use client'
 import { Button } from '../../components/ui'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 import type { StatusAction } from './types'
 
 export interface StatusActionButtonProps {

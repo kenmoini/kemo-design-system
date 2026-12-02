@@ -1,9 +1,9 @@
 import { css } from '../../../../styled-system/css'
 import { Box, Stack } from '../../../../styled-system/jsx'
 import { Heading, Text } from '../../../components/ui'
-import type { LinkComponent } from '../../auth/types'
-import { BlogCover } from '../blog-cover'
-import { HostLink } from '../host-link'
+import type { LinkComponent } from '../../../lib/link-component'
+import { BlogCover } from '../../../components/blog-cover/blog-cover'
+import { HostLink } from '../../../components/host-link/host-link'
 import { Byline, TopicBadge } from '../post-meta'
 import type { BlogPost } from '../types'
 

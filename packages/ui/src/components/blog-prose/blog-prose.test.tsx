@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BlogProse } from './blog-prose'
-import type { BlogBlock } from './types'
+import type { BlogBlock } from '../../lib/blog-types'
 
 describe('BlogProse', () => {
   it('renders every block type', () => {

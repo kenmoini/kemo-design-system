@@ -1,8 +1,8 @@
 import type { ComponentProps } from 'react'
 import { cva } from '../../../styled-system/css'
 import { Box, styled } from '../../../styled-system/jsx'
-import { coverPreset } from './content'
-import type { BlogCoverSpec, BlogPost } from './types'
+import { coverPreset } from '../../lib/cover-preset'
+import type { BlogCoverSpec, BlogPost } from '../../lib/blog-types'
 
 type Preset = 1 | 2 | 3 | 4 | 5 | 6
 

@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { forwardRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 import { ResourceDetailShell } from './resource-detail-shell'
 import type { ResourceDetailShellProps } from './types'
 

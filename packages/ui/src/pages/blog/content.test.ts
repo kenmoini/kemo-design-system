@@ -4,18 +4,13 @@ import {
   blogVariants,
   countComments,
   countLabel,
-  coverPreset,
   featuredPost,
   filterByTopic,
-  formatDate,
-  formatDay,
-  formatShortDate,
   groupByMonth,
   hasExplicitCover,
   readingLabel,
   relatedPosts,
   sortPosts,
-  tocOf,
   topicsOf,
 } from './content'
 import type { BlogComment, BlogPost } from './types'
@@ -113,34 +108,11 @@ describe('blog content helpers', () => {
     ])
   })
 
-  it('formats dates in UTC', () => {
-    expect(formatDate('2026-11-11T09:00:00Z')).toBe('11 Nov 2026')
-    expect(formatShortDate('2026-11-04T23:30:00-05:00')).toBe('05 Nov')
-    expect(formatDay('2026-11-11T09:00:00Z')).toEqual({ day: '11', weekday: 'Wed' })
-  })
-
-  it('uses a three-letter abbreviation for September', () => {
-    expect(formatDate('2026-09-02T09:00:00Z')).toBe('02 Sep 2026')
-  })
-
   it('labels counts', () => {
     expect(countLabel(8)).toBe('8 posts')
     expect(countLabel(1)).toBe('1 post')
     expect(countLabel(0)).toBe('0 posts')
     expect(readingLabel(9)).toBe('9 min read')
-  })
-
-  it('keeps an explicit preset and derives a stable one from the slug', () => {
-    const explicit = post('x', a.publishedAt, 'ops', { cover: { preset: 5 } })
-    expect(coverPreset(explicit)).toBe(5)
-    expect(hasExplicitCover(explicit)).toBe(true)
-    expect(hasExplicitCover(a)).toBe(false)
-    const image = post('y', a.publishedAt, 'ops', { cover: { src: '/x.png', alt: 'x' } })
-    expect(hasExplicitCover(image)).toBe(true)
-    expect(coverPreset(a)).toBe(coverPreset(a))
-    for (const p of [a, b, c, d, image]) {
-      expect([1, 2, 3, 4, 5, 6]).toContain(coverPreset(p))
-    }
   })
 
   it('counts comments and their replies, ignoring deeper nesting', () => {
@@ -161,34 +133,11 @@ describe('blog content helpers', () => {
     expect(countComments([])).toBe(0)
   })
 
-  it('builds a table of contents with unique ids', () => {
-    expect(
-      tocOf([
-        { type: 'heading', level: 2, text: 'Results' },
-        { type: 'paragraph', content: 'x' },
-        { type: 'heading', level: 3, text: 'Results' },
-        { type: 'heading', level: 2, text: 'Next', id: 'what-next' },
-      ]),
-    ).toEqual([
-      { id: 'section-results', text: 'Results', level: 2 },
-      { id: 'section-results-2', text: 'Results', level: 3 },
-      { id: 'what-next', text: 'Next', level: 2 },
-    ])
-  })
-
-  it('does not collide with the comments section when a heading is titled Comments', () => {
-    const ids = tocOf([{ type: 'heading', level: 2, text: 'Comments' }]).map((t) => t.id)
-    expect(ids).toEqual(['section-comments'])
-    expect(ids).not.toContain('comments')
-  })
-
-  it('keeps an explicit id verbatim, so it cannot clash with a generated -2 id', () => {
-    const ids = tocOf([
-      { type: 'heading', level: 2, text: 'Results' },
-      { type: 'heading', level: 2, text: 'Results again', id: 'section-results-2' },
-      { type: 'heading', level: 3, text: 'Results' },
-    ]).map((t) => t.id)
-    expect(ids).toEqual(['section-results', 'section-results-2', 'section-results-3'])
-    expect(new Set(ids).size).toBe(ids.length)
+  it('knows whether a post sets its own cover', () => {
+    const explicit = post('x', a.publishedAt, 'ops', { cover: { preset: 5 } })
+    const image = post('y', a.publishedAt, 'ops', { cover: { src: '/x.png', alt: 'x' } })
+    expect(hasExplicitCover(explicit)).toBe(true)
+    expect(hasExplicitCover(image)).toBe(true)
+    expect(hasExplicitCover(a)).toBe(false)
   })
 })

@@ -10,7 +10,7 @@ import {
   type RelatedObjects,
 } from '../../lib/kubernetes'
 import { ConfirmDialog } from '../../components/dialogs'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 import { ResourceDetailShell, ResourceEventsTab, ResourceYamlTab } from '../resources'
 import { resourceStatusFor } from './cells'
 import { DeploymentOverview } from './deployment-overview'

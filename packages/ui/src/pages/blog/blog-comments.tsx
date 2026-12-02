@@ -3,7 +3,8 @@ import { useId, useRef, useState } from 'react'
 import { Box, Stack, styled } from '../../../styled-system/jsx'
 import { Avatar, Badge, Button, Text } from '../../components/ui'
 import { CommentForm } from './comment-form'
-import { countComments, formatDate } from './content'
+import { formatDate } from '../../lib/format-date'
+import { countComments } from './content'
 import type { BlogComment } from './types'
 
 export interface BlogCommentsProps {

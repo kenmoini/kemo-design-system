@@ -14,7 +14,7 @@ import {
 import { useDialogView } from '../../components/dialogs/use-dialog-view'
 import { useReturnFocus } from '../../components/dialogs/use-return-focus'
 import { type Confirmation, ViewConfirmDialog } from '../../components/dialogs/view-confirm-dialog'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 import {
   AgeCell,
   DeploymentStatusBadge,

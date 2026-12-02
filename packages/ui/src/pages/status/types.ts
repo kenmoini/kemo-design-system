@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 
 /**
  * How serious the status is; drives the small dot before the label. Named `StatusPageTone` because

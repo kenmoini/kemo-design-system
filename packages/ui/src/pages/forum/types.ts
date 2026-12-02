@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { LinkComponent } from '../auth/types'
-import type { BlogBlock } from '../blog/types'
+import type { LinkComponent } from '../../lib/link-component'
+import type { BlogBlock } from '../../lib/blog-types'
 
 export type ForumVariant = 'boards' | 'discussions' | 'qa'
 

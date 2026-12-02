@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { K8sEvent } from '../../lib/kubernetes'
-import type { LinkComponent } from '../auth/types'
+import type { LinkComponent } from '../../lib/link-component'
 
 /** The status next to a resource's name: the tone picks the badge colour, the label says it. */
 export interface ResourceStatusBadge {

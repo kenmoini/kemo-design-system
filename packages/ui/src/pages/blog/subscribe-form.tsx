@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { Stack } from '../../../styled-system/jsx'
 import { Button, Field, Input, Text } from '../../components/ui'
 import { FormAlert } from '../../components/forms/form-alert'
-import { emailSchema } from '../auth/schemas'
+import { emailSchema } from '../../lib/email-schema'
 
 const subscribeSchema = z.object({ email: emailSchema })
 type SubscribeValues = z.infer<typeof subscribeSchema>

@@ -4,7 +4,7 @@ import { Button, Heading, Link } from '../../components/ui'
 import { PageHeader } from '../../layouts/app-shell'
 import { FaqIndex } from './faq-index'
 import type { FaqPageProps } from './types'
-import { useCurrentSection } from './use-current-section'
+import { useCurrentSection } from '../../lib/use-current-section'
 
 /**
  * An FAQ page for the inside of an `AppShell`: a topic index (sticky on `lg`, a scrollable row below)

@@ -1,7 +1,7 @@
 'use client'
 import { cva } from '../../../../styled-system/css'
 import { Box, styled } from '../../../../styled-system/jsx'
-import { useCurrentSection } from '../../console/use-current-section'
+import { useCurrentSection } from '../../../lib/use-current-section'
 
 export interface OnThisPageItem {
   id: string

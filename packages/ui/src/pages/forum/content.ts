@@ -1,4 +1,4 @@
-import { formatDate } from '../blog/content'
+import { formatDate } from '../../lib/format-date'
 import type {
   ForumBlock,
   ForumCategory,
