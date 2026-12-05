@@ -32,9 +32,10 @@ network access.
 | Command                   | What it runs                                                                                                                     |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `make test` (`pnpm test`) | Vitest in `packages/ui` and `apps/preview`, then Node's test runner for `scripts/`                                               |
-| `pnpm test:scripts`       | Only the `scripts/park-ui` tests                                                                                                 |
+| `pnpm test:scripts`       | Only the `scripts/` tests (`scripts/park-ui` and the Pages server in `scripts/pages`)                                            |
 | `make e2e-install`        | Once: installs Chromium for Playwright (`pnpm e2e:install`)                                                                      |
 | `make e2e`                | Builds, then runs the Playwright suite on port 3100; `pnpm test:e2e` alone needs a prior build                                   |
+| `make pages-e2e`          | Builds the static export, then runs the Pages smoke suite on port 3101 (see GitHub Pages below)                                  |
 | `make check`              | Builds the Panda manifest (the unit tests read it), then lint, format check, typecheck and unit tests                            |
 | `make gallery`            | Builds, then captures the screenshot gallery into `docs/gallery` (see below); `pnpm gallery` captures against the existing build |
 
@@ -123,13 +124,72 @@ in step with the mocks; an entry with a `heading` fails instead of saving a clie
 
 ## CI
 
-GitHub Actions runs three jobs:
+GitHub Actions runs five jobs:
 
 - `check`: install, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`
 - `e2e`: `pnpm build`, `pnpm e2e:install`, `pnpm test:e2e`
 - `container`: builds the image with the Containerfile and pushes it to GHCR
+- `pages-build`: the static export with `NEXT_OUTPUT=export` and
+  `NEXT_PUBLIC_BASE_PATH=/kemo-design-system`, then `pnpm --filter @kemo/preview test:e2e:pages`.
+  On a push to `main` it also uploads `apps/preview/out` as the Pages artifact
+- `pages-deploy`: on a push to `main`, after `check`, `e2e` and `pages-build`, deploys that artifact
+  to the `github-pages` environment
 
-All of it can be reproduced locally with `make`.
+Pull requests build and check the export but do not publish it. All of it can be reproduced locally
+with `make`.
+
+## GitHub Pages
+
+The preview is published at https://kenmoini.github.io/kemo-design-system/. The same route code
+builds two ways, chosen by two environment variables read in `apps/preview/next.config.ts`:
+
+| Variable                | Value                           | Effect                                                                                                               |
+| ----------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_OUTPUT`           | unset or `standalone`           | The Node server build that `make start` and the container run                                                        |
+| `NEXT_OUTPUT`           | `export`                        | A static site in `apps/preview/out`, with `trailingSlash: true`                                                      |
+| `NEXT_PUBLIC_BASE_PATH` | empty, or `/kemo-design-system` | The sub-path Next serves the app under; `withBasePath` in `apps/preview/src/lib/base-path.ts` adds it to asset paths |
+
+Any other `NEXT_OUTPUT` value, or a base path that does not start with `/` or ends with `/`, fails
+the build. With both unset the build is the standalone one.
+
+| Command            | What it does                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `make pages-build` | Builds the export under `PAGES_BASE_PATH` (default `/kemo-design-system`) into `apps/preview/out`      |
+| `make pages-serve` | Serves `apps/preview/out` on port 3101 the way Pages does: `http://localhost:3101/kemo-design-system/` |
+| `make pages-e2e`   | `make pages-build`, then the smoke suite (`pnpm --filter @kemo/preview test:e2e:pages`)                |
+
+`make pages-build` runs `next build`, which writes `.next` too, replacing the standalone build there.
+Run `make build` again before `make start` or `make e2e`.
+
+`scripts/pages/serve.mjs` is a small server with no dependencies. It answers only under the base
+path, serves a folder through its `index.html`, finds `/page` in `page.html`, redirects a folder
+without a trailing slash to the one with it, and answers anything missing with `404.html` and
+status 404. The smoke suite (`apps/preview/e2e-pages/pages.spec.ts`, configured in
+`apps/preview/playwright.pages.config.ts`) starts it on port 3101, so it can run next to the main
+suite on 3100, and it does not build: run it after `make pages-build`. It checks that the home page
+is styled with DM Sans, that the base path and a page without its trailing slash reach their pages,
+that a panel link navigates client-side, that the forum search reads `?q=`, that a created topic
+and a created Deployment open on their placeholder pages, that the error boundary and an unknown
+address (a 404 with the not-found page) render, and that no link in the pages or the preview panel
+leaves the base path. Each test also fails on a console error. The suite and its Playwright config write the base path `/kemo-design-system` out in
+full, as does the workflow, so changing `PAGES_BASE_PATH` means changing them too.
+
+Every page of the export is a folder with an `index.html`, so its address ends with a slash:
+`/dashboard/`, `/forum/boards/`. The host redirects the address without it. Two routes are placeholders
+for what a visitor creates, because a static host has no page for a name it did not build:
+
+- A topic created in the visit opens at `/forum/<variation>/t/?slug=<slug>`; seeded topics keep
+  `/forum/<variation>/t/<slug>/`.
+- A Deployment created in the visit opens at
+  `/deployments/created/?cluster=&namespace=&name=`, with an optional `&tab=yaml` or `&tab=events`.
+
+Both find the item in the page's state in the browser, so reloading one empties the state and shows
+the 404 page (see [Forum pages](forum-pages.md) and [Deployments pages](deployments-pages.md)).
+
+One setting is made once, in the repository: Settings, Pages, Source set to "GitHub Actions". The
+`pages-deploy` job then publishes to the `github-pages` environment, with the `pages: write` and
+`id-token: write` permissions it declares. A fork or a recreated repository has
+to set it again, and serves under its own name, so its base path changes as well.
 
 ## Container
 

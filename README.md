@@ -12,6 +12,8 @@ and dashboard widgets, status and console pages, the Access page and its `DataTa
 Deployments pages with their YAML editor and schema browser, the blog pages, the forum pages), the
 preview and CI. Each part has a guide under `docs/`; see [Documentation](#documentation).
 
+The preview is live at https://kenmoini.github.io/kemo-design-system/.
+
 ## Stack and design language
 
 | Setting              | Value                                         | Where it lives                                                                                                                                    |
@@ -55,21 +57,21 @@ and the theme toggle. `make help` lists every target. Every target is a thin wra
 
 ## Documentation
 
-| Guide                                                                        | What it covers                                                                    |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [Development](docs/development.md)                                           | The dev loop (`make dev`, codegen vs `lib`), testing, CI and the container        |
-| [Adding Park UI components](docs/park-ui.md)                                 | The registry sync script, the Panda v2 port and composing the components          |
-| [Consuming @kemo/ui from another app](docs/consuming.md)                     | Wiring the design system into another Next.js app                                 |
-| [Auth pages](docs/auth-pages.md)                                             | Login, Register, Forgot Password and Complete Profile                             |
-| [Application shell and dashboard widgets](docs/dashboard.md)                 | `AppShell`, the widget family and the chart rules                                 |
-| [Status pages and console pages](docs/status-pages.md)                       | 401, 403, 404, 500, 503, Maintenance, FAQ and the Blank page                      |
-| [Access page and DataTable](docs/access-page.md)                             | The ten-tab Access page and the `DataTable` widget                                |
-| [Deployments pages, YamlEditor and SchemaBrowser](docs/deployments-pages.md) | The list and detail pages, the CodeMirror editor and the pluggable schema browser |
-| [Blog pages](docs/blog-pages.md)                                             | Three blog variations with comments                                               |
-| [Forum pages](docs/forum-pages.md)                                           | Three forum variations: Boards, Discussions feed and Q&A desk                     |
-| [Settings demo](docs/settings-demo.md)                                       | The preview-only five-tab Settings page built from the Park components            |
-| [Shared pieces](docs/shared-pieces.md)                                       | The components, layouts and helpers that more than one page family uses           |
-| [Gallery](docs/gallery/README.md)                                            | A screenshot of every page, by family (`make gallery` regenerates it)             |
+| Guide                                                                        | What it covers                                                                           |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [Development](docs/development.md)                                           | The dev loop (`make dev`, codegen vs `lib`), testing, CI, GitHub Pages and the container |
+| [Adding Park UI components](docs/park-ui.md)                                 | The registry sync script, the Panda v2 port and composing the components                 |
+| [Consuming @kemo/ui from another app](docs/consuming.md)                     | Wiring the design system into another Next.js app                                        |
+| [Auth pages](docs/auth-pages.md)                                             | Login, Register, Forgot Password and Complete Profile                                    |
+| [Application shell and dashboard widgets](docs/dashboard.md)                 | `AppShell`, the widget family and the chart rules                                        |
+| [Status pages and console pages](docs/status-pages.md)                       | 401, 403, 404, 500, 503, Maintenance, FAQ and the Blank page                             |
+| [Access page and DataTable](docs/access-page.md)                             | The ten-tab Access page and the `DataTable` widget                                       |
+| [Deployments pages, YamlEditor and SchemaBrowser](docs/deployments-pages.md) | The list and detail pages, the CodeMirror editor and the pluggable schema browser        |
+| [Blog pages](docs/blog-pages.md)                                             | Three blog variations with comments                                                      |
+| [Forum pages](docs/forum-pages.md)                                           | Three forum variations: Boards, Discussions feed and Q&A desk                            |
+| [Settings demo](docs/settings-demo.md)                                       | The preview-only five-tab Settings page built from the Park components                   |
+| [Shared pieces](docs/shared-pieces.md)                                       | The components, layouts and helpers that more than one page family uses                  |
+| [Gallery](docs/gallery/README.md)                                            | A screenshot of every page, by family (`make gallery` regenerates it)                    |
 
 Design specs and implementation plans for each phase live under `docs/superpowers/`.
 

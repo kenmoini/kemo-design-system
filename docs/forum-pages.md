@@ -240,26 +240,26 @@ Not included: Markdown or rich-text editing, sign-in and sessions, member profil
 (edit, delete, flag, lock, move), notifications, private messages, a search index or server paging,
 and uploads.
 
-In the preview, `/forum` redirects to `/forum/boards`; `/forum/<variation>` is the front page
-(`?q=` starts a search), `/forum/<variation>/c/<category>` a category, `/forum/<variation>/t/<slug>`
-a topic and `/forum/<variation>/new` the composer (`?category=` presets it), for the three
+In the preview, `/forum` redirects to `/forum/boards`; `/forum/<variation>` is the front page (`?q=`
+starts a search), `/forum/<variation>/c/<category>` a category, `/forum/<variation>/t/<slug>` a
+seeded topic and `/forum/<variation>/new` the composer (`?category=` presets it), for the three
 variations. The content is in `apps/preview/src/lib/mock-forum.tsx`: the Kemo Community, with eight
 categories in two sections, eight people and 28 topics, among them the pinned guidelines and the
 sample thread "Schema browser shows no CRD fields after 4.2" with thirteen posts. The demo's state
 is a reducer (`apps/preview/src/lib/forum-reducer.ts`) held by `ForumDemoShell`
 (`apps/preview/src/components/forum/forum-demo-shell.tsx`) in
 `apps/preview/src/app/forum/layout.tsx`, above every forum page and variation, so a reply or a new
-topic survives a trip to another page or variation (a reload starts over). Its clock never reads
-the wall clock: `now` starts at the seed's fixed instant, moves 3 s with every change, so a new post
-reads "just now", and 30 s every 30 s while the page is visible, so the ages move; the footer's
-year comes from it too. The chrome passes the router's `push` as `navigate`, so a search from a
-topic or composer page keeps the state. Each save waits
-300 ms, and a reply, comment or topic whose text contains "fail" is rejected with "The forum could
-not save that. Try again.", so the error states can be tried. The viewer is Jonas Lindqvist, the
-sample thread's author, so Accept is offered there and his replies carry the "Author" badge in
-Discussions. A new topic's slug is its title in kebab case plus `-{n}`. Only the seeded topics have a page
-at `/forum/<variation>/t/<slug>` (any other slug is a 404 from the server); a topic created in the
-visit opens on one placeholder page, `/forum/<variation>/t?slug=<slug>`, which finds it in the
-state in the browser, so a reload of that page, which empties the state, shows the 404 page. The
-preview panel lists nine pages under "Forum" (each variation's front page, Kemo Console and the
-sample thread); the composers are reached through each page's primary action.
+topic survives a trip to another page or variation (a reload starts over). Its clock never reads the
+wall clock: `now` starts at the seed's fixed instant, moves 3 s with every change, so a new post
+reads "just now", and 30 s every 30 s while the page is visible, so the ages move; the footer's year
+comes from it too. The chrome passes the router's `push` as `navigate`, so a search from a topic or
+composer page keeps the state. Each save waits 300 ms, and a reply, comment or topic whose text
+contains "fail" is rejected with "The forum could not save that. Try again.", so the error states
+can be tried. The viewer is Jonas Lindqvist, the sample thread's author, so Accept is offered there
+and his replies carry the "Author" badge in Discussions. A new topic's slug is its title in kebab
+case plus `-{n}`. Only the seeded topics have a page at `/forum/<variation>/t/<slug>` (any other
+slug is a 404 from the server); a topic created in the visit opens on one placeholder page,
+`/forum/<variation>/t?slug=<slug>`, which finds it in the state in the browser, so a reload of that
+page, which empties the state, shows the 404 page. The preview panel lists nine pages under "Forum"
+(each variation's front page, Kemo Console and the sample thread); the composers are reached through
+each page's primary action.

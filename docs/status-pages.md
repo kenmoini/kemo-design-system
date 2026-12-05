@@ -84,6 +84,7 @@ is that with `content="fill"`. See [Shared pieces](shared-pieces.md).
 In the preview, `/maintenance` and `/errors/401` to `/errors/503` render
 `apps/preview/src/components/status/status-demo.tsx` with the props in
 `apps/preview/src/lib/mock-status.ts`; `apps/preview/src/app/not-found.tsx` and `error.tsx` are the
-real boundaries, and `/errors/throw` throws in the browser, once hydrated, to show the second (the build renders nothing for it, so it is a static route). `/faq` and `/blank`
-render the demos in `apps/preview/src/components/console/` inside `ConsoleFrame`, with "Help"
-current on the FAQ, and the questions are in `apps/preview/src/lib/mock-faq.ts`.
+real boundaries, and `/errors/throw` throws in the browser, once hydrated, to show the second (the
+build renders nothing for it, so it is a static route). `/faq` and `/blank` render the demos in
+`apps/preview/src/components/console/` inside `ConsoleFrame`, with "Help" current on the FAQ, and
+the questions are in `apps/preview/src/lib/mock-faq.ts`.

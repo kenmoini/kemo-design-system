@@ -144,19 +144,19 @@ reuses `ResourceYamlTab` (with its schema) and `ResourceEventsTab` (`parentKind`
 object, `childKinds` the kinds counted as its children) unchanged.
 
 In the preview, `/deployments`, `/deployments/new` and
-`/deployments/{cluster}/{namespace}/{name}[/yaml|/events]` are
-`apps/preview/src/app/deployments/`: the segment's `layout.tsx` renders `DeploymentsDemoShell`
-(the console frame and the state), so the list, the create page and the detail tabs share one
-state and a YAML draft survives a trip to another tab or page; the detail route prerenders the
-three tabs of every seeded Deployment with `generateStaticParams` and, with `dynamicParams = false`,
-answers every other path with a 404. A Deployment created during the visit has no page of its own
-(a static host can't make one), so it opens on the one prerendered placeholder page,
+`/deployments/{cluster}/{namespace}/{name}[/yaml|/events]` are `apps/preview/src/app/deployments/`:
+the segment's `layout.tsx` renders `DeploymentsDemoShell` (the console frame and the state), so the
+list, the create page and the detail tabs share one state and a YAML draft survives a trip to
+another tab or page; the detail route prerenders the three tabs of every seeded Deployment with
+`generateStaticParams` and, with `dynamicParams = false`, answers every other path with a 404. A
+Deployment created during the visit has no page of its own (a static host can't make one), so it
+opens on the one prerendered placeholder page,
 `/deployments/created?cluster=&namespace=&name=[&tab=yaml|events]`, where `DeploymentCreatedDemo`
-reads the query and finds the Deployment in the state: a query that names no page (a missing
-field, a namespace the cluster doesn't have, an unknown tab) or a name the state doesn't have shows
-the 404 page once the page has hydrated. `deploymentHref` in `apps/preview/src/lib/deployment-hrefs.ts`
-picks between the two. The demos are in `apps/preview/src/components/deployments/`, and
-every control works on in-memory state through `deploymentsReducer` in
+reads the query and finds the Deployment in the state: a query that names no page (a missing field,
+a namespace the cluster doesn't have, an unknown tab) or a name the state doesn't have shows the 404
+page once the page has hydrated. `deploymentHref` in `apps/preview/src/lib/deployment-hrefs.ts`
+picks between the two. The demos are in `apps/preview/src/components/deployments/`, and every
+control works on in-memory state through `deploymentsReducer` in
 `apps/preview/src/lib/deployments-reducer.ts`: the scope (kept in `localStorage` under
 `kemo.deployments.scope`), Scale, Restart (the rollout runs for three seconds; a paused Deployment
 rolls out when it is resumed), Pause and Resume, Delete, the YAML draft per Deployment, Save (kind,
@@ -165,10 +165,10 @@ events of the Events tab. Its clock never reads the wall clock: every change mov
 shell moves it half a minute at a time while the page is visible, except while a reader holds the
 live events still, so the ages move and the server and client renders match. The mock data,
 generated from seed lists and a string hash, is in `apps/preview/src/lib/mock-deployments.ts`: 3
-clusters, 45 Deployments (38 available, 4 progressing, 2 degraded, 1 paused; three run a sidecar),
-a Service for each app that listens on a port and an Ingress for each namespace that serves web
-traffic, the objects around each Deployment (`relatedFor`: its pods and ReplicaSets, the Services
-in its namespace whose selectors match its pod labels and the Ingress rules that route to them,
-the ConfigMaps, Secrets and PVCs the pods read, an autoscaler for a few, the service account) and
-8 to 14 events each (`eventsFor`), naming those pods. The reducer and the mocks have unit tests in
+clusters, 45 Deployments (38 available, 4 progressing, 2 degraded, 1 paused; three run a sidecar), a
+Service for each app that listens on a port and an Ingress for each namespace that serves web
+traffic, the objects around each Deployment (`relatedFor`: its pods and ReplicaSets, the Services in
+its namespace whose selectors match its pod labels and the Ingress rules that route to them, the
+ConfigMaps, Secrets and PVCs the pods read, an autoscaler for a few, the service account) and 8 to
+14 events each (`eventsFor`), naming those pods. The reducer and the mocks have unit tests in
 `apps/preview/src/lib/deployments-reducer.test.ts` (Vitest, `pnpm --filter @kemo/preview test`).
