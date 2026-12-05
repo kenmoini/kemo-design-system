@@ -135,3 +135,24 @@ one-time setting, what differs on Pages), a link to the live site in `README.md`
   a visitor sees comes back to the owner; the rest is fixed in place and listed at the end.
 - Whether `CopyLinkButton` copies a correct URL under the base path for the hrefs the preview passes it.
 - The names of the helpers and the layout of the smoke suite.
+
+## Changes after the trial export
+
+A throwaway export was built and driven in a browser before the plan was written. This section overrides the
+text above it.
+
+- The list of server-dependent routes is complete: with the four route fixes in place the export builds and
+  every route prerenders. The six `/reference/*.svg` paths are the only links that miss the base path.
+- The export sets `trailingSlash: true`, so every page is `x/index.html` and its URL ends in `/`. Without it the
+  export holds both `forum/boards.html` and a `forum/boards/` folder, and which of the two Pages serves could
+  not be confirmed. The container build keeps its URLs. The static server follows suit: `/x/` → `x/index.html`,
+  a folder asked for without the slash → 301 to the slash, unknown → `404.html` with status 404.
+- `/blog`, `/forum` and `/components` redirect in the browser after the page loads (the redirect travels in the
+  page's payload, not in a meta tag). They land under the base path.
+- The browser-side query read keeps the exported HTML whole: the `Suspense` fallback is the same page without
+  the query, and the query is applied by the time the page reports hydrated.
+- `CopyLinkButton` needs no change: it is only given no href or a `#post-…` hash, both resolved against the
+  page's own address.
+- `/errors/throw` answers 200 instead of 500, because the throw no longer happens in the server render.
+- `make pages-build` replaces `apps/preview/.next`, so `next start` (the e2e suite and the gallery) needs a
+  `make build` afterwards. `make e2e` and `make gallery` already build first.
