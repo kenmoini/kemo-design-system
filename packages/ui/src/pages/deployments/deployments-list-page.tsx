@@ -36,8 +36,13 @@ export interface DeploymentsListPageProps {
   rows: DeploymentSummary[]
   /** "Now" for the ages (host-supplied, so server and client agree). */
   now: string
-  /** A row's detail page; its YAML tab is `{detailHref(row)}/yaml`. Keep it stable. */
+  /** A row's detail page. Keep it stable. */
   detailHref: (row: DeploymentSummary) => string
+  /**
+   * A row's YAML tab, for the row menu's "Edit YAML". Omit it when the YAML tab is
+   * `{detailHref(row)}/yaml`; give it when the host's URLs do not nest that way (a query string, say).
+   */
+  yamlHref?: (row: DeploymentSummary) => string
   /** The "+ Create deployment" link. */
   createHref: string
   /** The host's link (Next's `Link`, say); defaults to a plain anchor. */
@@ -161,6 +166,7 @@ export function DeploymentsListPage({
   rows,
   now,
   detailHref,
+  yamlHref,
   createHref,
   linkComponent: HostLink,
   onScale,
@@ -241,7 +247,11 @@ export function DeploymentsListPage({
       label: row.paused ? 'Resume' : 'Pause',
       onSelect: () => onSetPaused([row.id], !row.paused),
     },
-    { id: 'edit-yaml', label: 'Edit YAML', href: `${detailHref(row)}/yaml` },
+    {
+      id: 'edit-yaml',
+      label: 'Edit YAML',
+      href: yamlHref ? yamlHref(row) : `${detailHref(row)}/yaml`,
+    },
     {
       id: 'delete',
       label: 'Delete',

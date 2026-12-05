@@ -214,6 +214,10 @@ export function DeploymentsDemoShell({ children }: Readonly<{ children: ReactNod
 const detailHref = (row: DeploymentSummary) =>
   deploymentHref(`${row.cluster}/${row.namespace}/${row.name}`)
 
+/** A row's YAML tab, which is a query string, not a path suffix, for a Deployment created in the visit. */
+const yamlHref = (row: DeploymentSummary) =>
+  deploymentHref(`${row.cluster}/${row.namespace}/${row.name}`, 'yaml')
+
 /** The list (`/deployments`): the Deployments in the scope, every action wired to the state. */
 export function DeploymentsDemo() {
   const { state, dispatch, setScope, restart, setPaused } = useDeploymentsDemo()
@@ -233,6 +237,7 @@ export function DeploymentsDemo() {
       rows={rows}
       now={state.now}
       detailHref={detailHref}
+      yamlHref={yamlHref}
       createHref="/deployments/new"
       linkComponent={NextLink}
       onScale={(id, replicas) => dispatch({ type: 'scale', id, replicas })}

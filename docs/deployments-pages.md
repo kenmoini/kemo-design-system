@@ -79,6 +79,10 @@ export function Deployments({ now }: { now: string }) {
 }
 ```
 
+The row menu's "Edit YAML" opens `${detailHref(row)}/yaml`. A host whose URLs do not nest that way
+(the preview keeps a Deployment created in the visit in a query string) passes `yamlHref`, a function
+from the row to its YAML tab's URL, and the menu uses that instead.
+
 The detail page takes the Deployment, its summary, the objects around it (the host derives them:
 the library renders what it is given), its events, and the YAML as text with the host's draft:
 

@@ -260,6 +260,17 @@ describe('DeploymentsListPage', () => {
     )
   })
 
+  it('takes the Edit YAML link from yamlHref when the host gives one', async () => {
+    const user = userEvent.setup()
+    renderPage({ yamlHref: (row) => `/created?name=${row.name}&tab=yaml` })
+    await user.click(screen.getByRole('button', { name: 'Actions for checkout-api' }))
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getByRole('menuitem', { name: 'Edit YAML' })).toHaveAttribute(
+      'href',
+      '/created?name=checkout-api&tab=yaml',
+    )
+  })
+
   it('deletes a deployment after a confirm', async () => {
     const user = userEvent.setup()
     const { onDelete } = renderPage()
