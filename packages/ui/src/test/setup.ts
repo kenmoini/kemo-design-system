@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { format } from 'node:util'
+import { afterEach, beforeEach, type MockInstance, vi } from 'vitest'
 import { matchMediaStub, resetMedia } from './media'
 
 // jsdom has neither; Recharts and responsive components need them.
@@ -40,8 +41,21 @@ if (typeof Range.prototype.getClientRects !== 'function') {
     Object.assign([], { item: () => null }) as unknown as DOMRectList
 }
 
+// No test may write to `console.error` (React's act, key and DOM-nesting warnings, Ark's warnings, a
+// caught render error). The spy calls through, so the message still prints above the failure.
+let consoleError: MockInstance<typeof console.error>
+beforeEach(() => {
+  consoleError = vi.spyOn(console, 'error')
+})
+
 // Vitest globals are off, so Testing Library cannot register its automatic cleanup.
 afterEach(() => {
   cleanup()
   resetMedia()
+  const calls = [...consoleError.mock.calls]
+  consoleError.mockRestore()
+  if (calls.length)
+    throw new Error(
+      `console.error was called ${calls.length} time(s); the first: ${format(...calls[0]!)}`,
+    )
 })

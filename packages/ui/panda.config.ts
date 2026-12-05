@@ -18,29 +18,32 @@ import { shadows } from '~/theme/tokens/shadows'
 import { zIndex } from '~/theme/tokens/z-index'
 
 // Panda tracks a recipe's `jsx` names: a recipe with a synced list keeps it, one without keeps its
-// default (the capitalised name), and a wrapper that forwards variants to it is added to the list.
-// `LinkButton` and `ActionButton` forward to the button recipe, `EntityDialog` to the dialog recipe,
-// `TextField` and `PasswordField` (which wraps `PasswordInput`) to the input recipe, and
+// default (the capitalised recipe key), and a wrapper that forwards variants to it is added to the
+// list. `LinkButton` and `ActionButton` forward to the button recipe, `EntityDialog` to the dialog
+// recipe, `TextField` and `PasswordField` (which wraps `PasswordInput`) to the input recipe, and
 // `TextareaField` to the textarea recipe. `theme.extend` concatenates arrays only across config
 // layers, and these recipes are declared in this config, so their lists are extended here (the
-// synced recipe files stay as Park ships them).
-function track<R extends { jsx?: (string | RegExp)[] }>(
-  recipe: R,
-  defaultName: string,
+// synced recipe files stay as Park ships them). `track` takes the key and derives the default name
+// from it, so the name cannot be mistyped.
+function track<K extends string, T extends Record<K, { jsx?: (string | RegExp)[] }>>(
+  set: T,
+  key: K,
   ...names: string[]
-): R {
+): T[K] {
+  const recipe = set[key]
+  const defaultName = key.charAt(0).toUpperCase() + key.slice(1)
   return { ...recipe, jsx: [...(recipe.jsx ?? [defaultName]), ...names] }
 }
 
 const trackedRecipes = {
   ...recipes,
-  button: track(recipes.button, 'Button', 'LinkButton', 'ActionButton'),
-  input: track(recipes.input, 'Input', 'TextField', 'PasswordField'),
-  textarea: track(recipes.textarea, 'Textarea', 'TextareaField'),
+  button: track(recipes, 'button', 'LinkButton', 'ActionButton'),
+  input: track(recipes, 'input', 'TextField', 'PasswordField'),
+  textarea: track(recipes, 'textarea', 'TextareaField'),
 }
 const trackedSlotRecipes = {
   ...slotRecipes,
-  dialog: track(slotRecipes.dialog, 'Dialog', 'EntityDialog'),
+  dialog: track(slotRecipes, 'dialog', 'EntityDialog'),
 }
 
 // Park UI uses Radix 12-step palettes; drop Panda's 50–950 color scale (documented by Park UI).

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import * as Clipboard from './clipboard'
 
 describe('Clipboard', () => {
-  it('renders a trigger button labelled Copy', () => {
+  it('renders a trigger button named "Copy to clipboard"', () => {
     render(
       <Clipboard.Root value="npm i @kemo/ui">
         <Clipboard.Control>

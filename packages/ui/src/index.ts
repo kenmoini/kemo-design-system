@@ -31,11 +31,13 @@ export * from './widgets'
 // Ark's Select collection builder and Portal, so consumers can build a Park `Select` (and portal its
 // content) without depending on `@ark-ui/react` themselves. A color picker's value is a `Color` object
 // and a date picker's value and `min`/`max` are `DateValue`s, so a host needs `parseColor` and
-// `parseDate` to hold them.
+// `parseDate` to make them and the two types to hold them.
 export { Portal } from '@ark-ui/react/portal'
 export { createListCollection } from '@ark-ui/react/select'
 export { parseColor } from '@ark-ui/react/color-picker'
+export type { Color } from '@ark-ui/react/color-picker'
 export { parseDate } from '@ark-ui/react/date-picker'
+export type { DateValue } from '@ark-ui/react/date-picker'
 export * from './lib/kubernetes'
 export { useSearchQuery, type UseSearchQueryOptions } from './lib/use-search-query'
 export { useCurrentSection } from './lib/use-current-section'
