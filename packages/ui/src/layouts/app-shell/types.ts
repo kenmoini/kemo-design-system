@@ -62,5 +62,11 @@ export interface AppShellProps {
   footer?: ReactNode
   /** Start with the side navigation collapsed to the icon rail (applies from `lg`). */
   defaultCollapsed?: boolean
+  /**
+   * `page` (default) is the padded, scrolling content column with the footer. `fill` gives the
+   * content the full height under the top bar, with no padding, gap or footer, for pages that
+   * manage their own scrolling.
+   */
+  content?: 'page' | 'fill'
   children: ReactNode
 }

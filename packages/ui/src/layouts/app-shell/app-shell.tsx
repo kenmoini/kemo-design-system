@@ -36,6 +36,7 @@ function ShellFrame({
   topBar,
   sideNav,
   footer,
+  content = 'page',
   children,
 }: Omit<AppShellProps, 'defaultCollapsed'>) {
   // Always rendered inside the provider above.
@@ -73,20 +74,45 @@ function ShellFrame({
         >
           {sideNav}
         </styled.nav>
-        <Stack gap="10" minW="0" px={{ base: '4', md: '6' }} py="6">
-          {/* The skip link scrolls here; the margin keeps the target clear of the sticky top bar. */}
-          <styled.main
-            id="main"
-            tabIndex={-1}
-            flex="1"
+        {content === 'fill' ? (
+          <styled.div
+            data-content="fill"
+            display="flex"
+            flexDirection="column"
             minW="0"
-            outline="none"
-            scrollMarginTop="14"
+            h="calc(100dvh - {sizes.14})"
+            overflow="hidden"
           >
-            {children}
-          </styled.main>
-          {footer ? <footer>{footer}</footer> : null}
-        </Stack>
+            <styled.main
+              id="main"
+              tabIndex={-1}
+              flex="1"
+              minW="0"
+              minH="0"
+              display="flex"
+              flexDirection="column"
+              outline="none"
+              scrollMarginTop="14"
+            >
+              {children}
+            </styled.main>
+          </styled.div>
+        ) : (
+          <Stack data-content="page" gap="10" minW="0" px={{ base: '4', md: '6' }} py="6">
+            {/* The skip link scrolls here; the margin keeps the target clear of the sticky top bar. */}
+            <styled.main
+              id="main"
+              tabIndex={-1}
+              flex="1"
+              minW="0"
+              outline="none"
+              scrollMarginTop="14"
+            >
+              {children}
+            </styled.main>
+            {footer ? <footer>{footer}</footer> : null}
+          </Stack>
+        )}
       </Body>
       <Drawer.Root
         open={shell.drawerOpen}

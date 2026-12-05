@@ -28,7 +28,7 @@ const groups: NavGroup[] = [
   },
 ]
 
-function renderShell(props: { defaultCollapsed?: boolean } = {}) {
+function renderShell(props: { defaultCollapsed?: boolean; content?: 'page' | 'fill' } = {}) {
   return render(
     <AppShell
       {...props}
@@ -154,5 +154,32 @@ describe('AppShell', () => {
     } finally {
       window.matchMedia = original
     }
+  })
+
+  it('keeps the page column by default', () => {
+    setMediaMatches(MD, true)
+    setMediaMatches(LG, true)
+    renderShell()
+    const main = screen.getByRole('main')
+    const column = main.parentElement!
+    expect(column).toHaveAttribute('data-content', 'page')
+    expect(column.className).toContain('py_6')
+    expect(main.className).not.toContain('min-h_0')
+    expect(screen.getByText('All systems normal')).toBeInTheDocument()
+  })
+
+  it('fills the viewport without padding, gap or footer in fill mode', () => {
+    setMediaMatches(MD, true)
+    setMediaMatches(LG, true)
+    renderShell({ content: 'fill' })
+    const main = screen.getByRole('main')
+    const column = main.parentElement!
+    expect(column).toHaveAttribute('data-content', 'fill')
+    expect(column.className).not.toContain('py_6')
+    expect(column.className).not.toContain('gap_10')
+    expect(column.className).toContain('ov_hidden')
+    expect(main).toHaveAttribute('id', 'main')
+    expect(main.className).toContain('min-h_0')
+    expect(screen.queryByText('All systems normal')).not.toBeInTheDocument()
   })
 })
