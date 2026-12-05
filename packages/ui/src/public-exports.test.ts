@@ -57,6 +57,7 @@ const PUBLIC = [
   'DataTableCard',
   'DataTableFilters',
   'DataTablePager',
+  'DetailShell',
   'DeploymentDetailPage',
   'DeploymentOverview',
   'DeploymentStatusBadge',
