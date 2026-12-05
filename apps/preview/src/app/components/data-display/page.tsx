@@ -16,6 +16,7 @@ import { ComponentSection } from '@/components/reference/component-section'
 import { ClipboardExamples, DisplayValueExamples } from '@/components/reference/data-examples'
 import { ExampleRow } from '@/components/reference/example-row'
 import { ReferenceShell } from '@/components/reference/reference-shell'
+import { withBasePath } from '@/lib/base-path'
 import { Box, HStack, Stack } from '../../../../styled-system/jsx'
 
 const badgeVariants = ['solid', 'surface', 'subtle', 'outline'] as const
@@ -41,9 +42,12 @@ const deployments = [
 ]
 
 const slides = [
-  { src: '/reference/slide-1.svg', alt: 'Blue sky over dark hills with a pale sun' },
-  { src: '/reference/slide-2.svg', alt: 'Orange dusk over dark hills with a pale sun' },
-  { src: '/reference/slide-3.svg', alt: 'Green sky over dark hills with a pale sun' },
+  { src: withBasePath('/reference/slide-1.svg'), alt: 'Blue sky over dark hills with a pale sun' },
+  {
+    src: withBasePath('/reference/slide-2.svg'),
+    alt: 'Orange dusk over dark hills with a pale sun',
+  },
+  { src: withBasePath('/reference/slide-3.svg'), alt: 'Green sky over dark hills with a pale sun' },
 ]
 
 interface DeploymentTableProps {
@@ -184,7 +188,7 @@ export default function DataDisplayPage() {
             </Avatar.Root>
             <Avatar.Root shape="full">
               <Avatar.Fallback name="Picture" />
-              <Avatar.Image src="/reference/slide-1.svg" alt="Landscape avatar" />
+              <Avatar.Image src={withBasePath('/reference/slide-1.svg')} alt="Landscape avatar" />
             </Avatar.Root>
           </ExampleRow>
         </Stack>
@@ -378,7 +382,7 @@ export default function DataDisplayPage() {
             {imageFits.map((fit) => (
               <Stack key={fit} gap="1" alignItems="center">
                 <Image
-                  src="/reference/slide-2.svg"
+                  src={withBasePath('/reference/slide-2.svg')}
                   alt={`Dusk landscape (${fit})`}
                   fit={fit}
                   width="32"
@@ -396,7 +400,7 @@ export default function DataDisplayPage() {
             {(['left', 'center', 'right'] as const).map((align) => (
               <Stack key={align} gap="1" alignItems="center">
                 <Image
-                  src="/reference/slide-3.svg"
+                  src={withBasePath('/reference/slide-3.svg')}
                   alt={`Green landscape (aligned ${align})`}
                   align={align}
                   width="32"

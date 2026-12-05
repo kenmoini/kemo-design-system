@@ -1,10 +1,11 @@
 PNPM ?= pnpm
+PAGES_BASE_PATH ?= /kemo-design-system
 CONTAINER_ENGINE ?= podman
 IMAGE ?= kemo-design-system:local
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install codegen lib dev build start lint lint-fix format format-check typecheck test \
+.PHONY: help install codegen lib dev build start pages-build lint lint-fix format format-check typecheck test \
 	e2e e2e-install gallery check clean container-build container-run park-ui-add park-ui-port
 
 help: ## Show this help
@@ -27,6 +28,9 @@ build: ## Build @kemo/ui, then the preview app
 
 start: ## Serve the built preview app (next start)
 	$(PNPM) --filter @kemo/preview start
+
+pages-build: ## Build the static export for GitHub Pages (apps/preview/out)
+	NEXT_OUTPUT=export NEXT_PUBLIC_BASE_PATH=$(PAGES_BASE_PATH) $(PNPM) build
 
 lint: ## Run ESLint
 	$(PNPM) lint

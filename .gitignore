@@ -2,6 +2,7 @@ node_modules
 **/styled-system
 **/dist
 **/.next
+**/out
 playwright-report
 test-results
 coverage

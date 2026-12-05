@@ -1,6 +1,7 @@
 **/styled-system
 **/dist
 **/.next
+**/out
 pnpm-lock.yaml
 .superpowers
 docs/superpowers/specs/assets/

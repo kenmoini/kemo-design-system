@@ -30,6 +30,7 @@ export default defineConfig([
     '**/styled-system/**',
     '**/dist/**',
     '**/.next/**',
+    '**/out/**',
     '**/playwright-report/**',
     '**/test-results/**',
     '**/node_modules/**',
