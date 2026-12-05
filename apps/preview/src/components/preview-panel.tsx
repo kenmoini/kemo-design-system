@@ -2,14 +2,14 @@
 import { CloseButton, Drawer, Heading, IconButton, Link } from '@kemo/ui'
 import { PanelRightOpenIcon } from 'lucide-react'
 import NextLink from 'next/link'
-import { usePathname } from 'next/navigation'
 import { type ReactNode, useState } from 'react'
 import { Stack } from '../../styled-system/jsx'
+import { useCurrentPath } from '@/lib/current-path'
 import { type PanelRoute, panelSections } from '@/lib/panel-sections'
 import { ThemeToggle } from './theme-toggle'
 
 export function PreviewPanel() {
-  const pathname = usePathname()
+  const pathname = useCurrentPath()
   const [open, setOpen] = useState(false)
 
   // Close on any navigation, including the browser's back and forward buttons. Adjusting state

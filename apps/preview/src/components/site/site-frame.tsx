@@ -1,9 +1,9 @@
 'use client'
 import { SiteLayout } from '@kemo/ui'
 import NextLink from 'next/link'
-import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { BrandMark } from '@/components/brand-mark'
+import { useCurrentPath } from '@/lib/current-path'
 
 const nav = [
   { label: 'Starter', href: '/blank/site' },
@@ -20,7 +20,7 @@ export interface SiteFrameProps {
 
 /** The preview's standalone site chrome (outside the console shell) around any page content. */
 export function SiteFrame({ section, content, children }: SiteFrameProps) {
-  const pathname = usePathname()
+  const pathname = useCurrentPath()
   return (
     <SiteLayout
       logo={<BrandMark letter="K" />}
