@@ -308,7 +308,8 @@ Phase 0.2 landed on 2026-12-05 (commits `8721a42..276fd2e`; spec
 `docs/superpowers/specs/2026-12-05-park-components-design.md`, plan
 `docs/superpowers/plans/2026-12-05-park-components.md`). The 21 components are synced, the nine reference
 pages are at `/components/<group>`, and the Settings demo is at `/settings` (guide `docs/settings-demo.md`).
-Leftovers are in `docs/known-issues.md` (rows K1 to K24); H1 and L13 are closed.
+Leftovers are in `docs/known-issues.md` (rows K1 to K24, less the fixed K8, K13 and K14); H1 and L13 are
+closed.
 
 - **Park leaves many slots unstyled on purpose** (inputs, triggers, calendar cells, value swatches). Compose
   them with `asChild` onto the library's `Input`, `Button` and `IconButton`; `docs/park-ui.md` ("Composing the
@@ -331,8 +332,8 @@ Leftovers are in `docs/known-issues.md` (rows K1 to K24); H1 and L13 are closed.
   leftover text is present or its required text is missing. A new transform adds its entry to `PORT_ABSENT`
   or `PORT_REQUIRED` (K23 lists three entries to tighten).
 - **Recipes without a disabled state get one by transform** (`disabledLayer`: slider, rating group, radio
-  card group). A disabled `FileUpload` is still undrawn (K22). Empty rating stars keep Park's faint surface
-  tone (K8); Storefront, Marketplace and the LMS show ratings, so the first of them settles the colour.
+  card group). A disabled `FileUpload` is still undrawn (K22). Empty rating stars are darkened by transform
+  (`ratingEmptyStar`: `gray.8` in place of Park's faint surface tone; owner's decision, 2026-12-05).
 - **Layering:** select, menu, combobox and the pickers open above a drawer or dialog. A picker inside a
   popover inside a modal still opens under the popover (K16).
 - **Toasts:** one `Toaster` in the preview's root layout; demos call `notify` and `notifyTask` from
@@ -349,5 +350,6 @@ Leftovers are in `docs/known-issues.md` (rows K1 to K24); H1 and L13 are closed.
   tabs, the panel links and the registry test, so a new Park component fails a test until it has a section.
 - **Gallery filter:** `GALLERY_ONLY=settings` also selects the Access family's `settings` shot; address the
   Settings family's shots as `settings/<id>`.
-- **Settings departures from the approved playback, left for the owner** (K20): Accent is a trigger that
-  opens a popover with the swatches and hex field, and date inputs show Ark's locale format.
+- **Settings departures from the approved playback** (K20): Accent is a trigger that opens a popover with
+  the swatches and hex field (the owner kept it as built, 2026-12-05), and date inputs show Ark's locale
+  format.

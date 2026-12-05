@@ -23,6 +23,7 @@ import {
   portSource,
   raiseDropdownLayer,
   radioCardSubtleBorder,
+  ratingEmptyStar,
   requiredIndicatorColor,
   registerRecipe,
   skeletonCircleRadius,
@@ -521,6 +522,18 @@ test('disabledLayer leaves a slot that already draws a disabled state, and a mis
   const src = `base: {\n  root: {\n    display: 'flex',\n    _disabled: {\n      opacity: '0.5',\n    },\n  },\n},\n`
   assert.equal(disabledLayer(src, 'root'), src)
   assert.equal(disabledLayer(src, 'control'), src)
+})
+
+test("portSource darkens the rating group's empty stars, in rating-group.ts only, once", () => {
+  const src = `      '& [data-bg]': {\n        color: 'gray.subtle.bg',\n      },\n      '& [data-fg]': {\n        color: 'transparent',\n      },\n`
+  const path = 'packages/ui/src/theme/recipes/rating-group.ts'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(out, /'& \[data-bg\]': \{\n {8}color: 'gray\.8',\n/)
+  assert.match(out, /'& \[data-fg\]': \{\n {8}color: 'transparent',\n/)
+  assert.doesNotMatch(out, /gray\.subtle\.bg/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(ratingEmptyStar(out), out)
+  assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
 })
 
 test('checkPortConditions flags text a transform should have removed, in any ported file', () => {

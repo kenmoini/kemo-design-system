@@ -45,7 +45,7 @@ export const ratingGroup = defineSlotRecipe({
         top: 0,
       },
       '& [data-bg]': {
-        color: 'gray.subtle.bg',
+        color: 'gray.8',
       },
       '& [data-fg]': {
         color: 'transparent',

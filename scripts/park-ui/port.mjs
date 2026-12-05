@@ -82,6 +82,18 @@ export function radioCardSubtleBorder(source) {
   return source.replace(/(['"])gray\.subtle\.border\1/g, "'gray.outline.border'")
 }
 
+/**
+ * The rating group's empty stars: Park colours them `gray.subtle.bg`, a surface tone at 6% alpha that
+ * all but disappears on a card. `gray.8` is the palette's strong border step, visible in both themes
+ * and still clearly lighter than a filled star. Idempotent.
+ */
+export function ratingEmptyStar(source) {
+  return source.replace(
+    /((['"])& \[data-bg\]\2:\s*\{\s*color:\s*)(['"])gray\.subtle\.bg\3/,
+    "$1'gray.8'",
+  )
+}
+
 /** Slider thumb focus ring: `colorPalette.solid` names a group, and `ringOffsetColor` is no utility here. Idempotent. */
 export function sliderRing(source) {
   return source
@@ -217,6 +229,7 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'field.ts') out = requiredIndicatorColor(out)
   if (path.basename(filePath) === 'accordion.ts') out = accordionFocusRing(out)
   if (path.basename(filePath) === 'radio-card-group.ts') out = radioCardSubtleBorder(out)
+  if (path.basename(filePath) === 'rating-group.ts') out = ratingEmptyStar(out)
   if (path.basename(filePath) === 'slider.ts') out = sliderRing(out)
   if (path.basename(filePath) === 'slider.tsx') out = sliderOrientation(out)
   if (path.basename(filePath) === 'file-upload.tsx') out = fileUploadFixes(out)
@@ -281,7 +294,14 @@ export const PORT_REQUIRED = {
     condition(/(['"])PasswordInput\1/, "'PasswordInput'", 'trackPasswordInput'),
   ],
   'theme/recipes/radio-card-group.ts': [DISABLED_DRAWN],
-  'theme/recipes/rating-group.ts': [DISABLED_DRAWN],
+  'theme/recipes/rating-group.ts': [
+    DISABLED_DRAWN,
+    condition(
+      /(['"])& \[data-bg\]\1:\s*\{\s*color:\s*(['"])gray\.8\2/,
+      "'& [data-bg]': { color: 'gray.8' }",
+      'ratingEmptyStar',
+    ),
+  ],
   'theme/recipes/skeleton.ts': [
     condition(/\bcompoundVariants\b/, 'compoundVariants', 'skeletonCircleRadius'),
   ],

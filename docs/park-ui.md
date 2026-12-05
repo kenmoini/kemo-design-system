@@ -63,6 +63,8 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
   that carries `data-disabled` and holds the rest of the control, so it dims once: the slider's root,
   the rating group's control (Zag marks no root) and each radio card. Park drew none, so a disabled one
   looked enabled. A disabled `FileUpload` still draws no disabled drop zone (known issue K22)
+- the rating group's empty stars use `gray.8`, the palette's strong border step (Park's `gray.subtle.bg`
+  is a surface tone at 6% alpha, which all but disappears on a card)
 
 After every sync the script checks what the transforms left, from two tables in
 `scripts/park-ui/port.mjs`. `PORT_ABSENT` is Park's text that a transform rewrites, which no ported
@@ -71,7 +73,7 @@ quoted `'colorPalette.solid'`, `ringOffsetColor`, `@/components/ui`, `objectFit=
 `PORT_REQUIRED` is the text a transform adds, which its file must hold, because a transform that adds
 something leaves nothing wrong to find when it stops matching (`forwardProps: ['orientation']` in
 `slider.tsx`, `compoundVariants` in `skeleton.ts`, `'PasswordInput'` in `input.ts`, the disabled rule in
-the three recipes above). A transform that stops matching after an upstream change then fails the sync
+the three recipes above, the empty star's colour in `rating-group.ts`). A transform that stops matching after an upstream change then fails the sync
 with the transform's name, instead of passing every check. A new transform adds its row to one table.
 
 It also scans the incoming recipes for color palettes the theme does not ship. Park's alert recipe,
