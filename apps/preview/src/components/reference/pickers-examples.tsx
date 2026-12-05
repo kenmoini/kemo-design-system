@@ -1,10 +1,13 @@
 'use client'
 
 import {
+  Button,
   ColorPicker,
   Combobox,
   createListCollection,
   DatePicker,
+  IconButton,
+  Input,
   parseColor,
   parseDate,
   Portal,
@@ -13,7 +16,7 @@ import {
   Slider,
   Text,
 } from '@kemo/ui'
-import { CalendarIcon } from 'lucide-react'
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { Box, Stack } from '../../../styled-system/jsx'
 import { ExampleRow } from './example-row'
 
@@ -48,6 +51,7 @@ const rangePresets = [
   { label: 'Last 30 days', value: [parseDate('2026-11-06'), today] },
 ]
 
+// jsx-a11y/aria-proptypes rejects an array literal in `aria-label`; Slider takes one name per thumb.
 const verticalNames = ['Level (vertical)']
 const swatches = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#7c3aed']
 
@@ -193,11 +197,21 @@ function CalendarView({ view }: Readonly<{ view: 'day' | 'month' | 'year' }>) {
         {(api) => (
           <>
             <DatePicker.ViewControl>
-              <DatePicker.PrevTrigger aria-label={`Previous ${view}`} />
-              <DatePicker.ViewTrigger>
-                <DatePicker.RangeText />
+              <DatePicker.PrevTrigger asChild>
+                <IconButton variant="plain" size="sm" aria-label={`Previous ${view}`}>
+                  <ChevronLeftIcon />
+                </IconButton>
+              </DatePicker.PrevTrigger>
+              <DatePicker.ViewTrigger asChild>
+                <Button variant="plain" size="sm">
+                  <DatePicker.RangeText />
+                </Button>
               </DatePicker.ViewTrigger>
-              <DatePicker.NextTrigger aria-label={`Next ${view}`} />
+              <DatePicker.NextTrigger asChild>
+                <IconButton variant="plain" size="sm" aria-label={`Next ${view}`}>
+                  <ChevronRightIcon />
+                </IconButton>
+              </DatePicker.NextTrigger>
             </DatePicker.ViewControl>
             {view === 'day' ? (
               <DatePicker.Table>
@@ -253,8 +267,10 @@ function CalendarContent({ presets }: Readonly<{ presets?: boolean }>) {
           {presets && (
             <Box display="flex" gap="2" paddingBottom="2">
               {rangePresets.map((preset) => (
-                <DatePicker.PresetTrigger key={preset.label} value={preset.value}>
-                  {preset.label}
+                <DatePicker.PresetTrigger key={preset.label} value={preset.value} asChild>
+                  <Button variant="outline" size="xs">
+                    {preset.label}
+                  </Button>
                 </DatePicker.PresetTrigger>
               ))}
             </Box>
@@ -275,9 +291,13 @@ export function DatePickerExamples() {
         <DatePicker.Root defaultValue={[today]} width="56">
           <DatePicker.Label>Start date</DatePicker.Label>
           <DatePicker.Control>
-            <DatePicker.Input />
-            <DatePicker.Trigger aria-label="Open calendar (single)">
-              <CalendarIcon />
+            <DatePicker.Input asChild>
+              <Input />
+            </DatePicker.Input>
+            <DatePicker.Trigger asChild>
+              <IconButton variant="outline" aria-label="Open calendar (single)">
+                <CalendarIcon />
+              </IconButton>
             </DatePicker.Trigger>
           </DatePicker.Control>
           <CalendarContent />
@@ -292,10 +312,16 @@ export function DatePickerExamples() {
         >
           <DatePicker.Label>Report period</DatePicker.Label>
           <DatePicker.Control>
-            <DatePicker.Input index={0} aria-label="Report period start" minWidth="0" />
-            <DatePicker.Input index={1} aria-label="Report period end" minWidth="0" />
-            <DatePicker.Trigger aria-label="Open calendar (range)">
-              <CalendarIcon />
+            <DatePicker.Input index={0} asChild>
+              <Input aria-label="Report period start" minWidth="0" />
+            </DatePicker.Input>
+            <DatePicker.Input index={1} asChild>
+              <Input aria-label="Report period end" minWidth="0" />
+            </DatePicker.Input>
+            <DatePicker.Trigger asChild>
+              <IconButton variant="outline" aria-label="Open calendar (range)">
+                <CalendarIcon />
+              </IconButton>
             </DatePicker.Trigger>
           </DatePicker.Control>
           <CalendarContent presets />
@@ -310,9 +336,13 @@ export function DatePickerExamples() {
         >
           <DatePicker.Label>Delivery date</DatePicker.Label>
           <DatePicker.Control>
-            <DatePicker.Input />
-            <DatePicker.Trigger aria-label="Open calendar (limited)">
-              <CalendarIcon />
+            <DatePicker.Input asChild>
+              <Input />
+            </DatePicker.Input>
+            <DatePicker.Trigger asChild>
+              <IconButton variant="outline" aria-label="Open calendar (limited)">
+                <CalendarIcon />
+              </IconButton>
             </DatePicker.Trigger>
           </DatePicker.Control>
           <CalendarContent />
@@ -322,9 +352,13 @@ export function DatePickerExamples() {
         <DatePicker.Root defaultValue={[today]} disabled width="56">
           <DatePicker.Label>Date (disabled)</DatePicker.Label>
           <DatePicker.Control>
-            <DatePicker.Input />
-            <DatePicker.Trigger aria-label="Open calendar (disabled)">
-              <CalendarIcon />
+            <DatePicker.Input asChild>
+              <Input />
+            </DatePicker.Input>
+            <DatePicker.Trigger asChild>
+              <IconButton variant="outline" aria-label="Open calendar (disabled)">
+                <CalendarIcon />
+              </IconButton>
             </DatePicker.Trigger>
           </DatePicker.Control>
           <CalendarContent />
@@ -332,9 +366,13 @@ export function DatePickerExamples() {
         <DatePicker.Root defaultValue={[today]} invalid width="56">
           <DatePicker.Label>Date (invalid)</DatePicker.Label>
           <DatePicker.Control>
-            <DatePicker.Input />
-            <DatePicker.Trigger aria-label="Open calendar (invalid)">
-              <CalendarIcon />
+            <DatePicker.Input asChild>
+              <Input />
+            </DatePicker.Input>
+            <DatePicker.Trigger asChild>
+              <IconButton variant="outline" aria-label="Open calendar (invalid)">
+                <CalendarIcon />
+              </IconButton>
             </DatePicker.Trigger>
           </DatePicker.Control>
           <CalendarContent />
@@ -354,11 +392,13 @@ function ColorPickerExample({
     <ColorPicker.Root defaultValue={parseColor(initial)} disabled={disabled}>
       <ColorPicker.Label>{label}</ColorPicker.Label>
       <ColorPicker.Control>
-        <ColorPicker.Trigger>
-          <ColorPicker.Context>
-            {(api) => <ColorPicker.Swatch value={api.value} />}
-          </ColorPicker.Context>
-          {withText && <ColorPicker.ValueText />}
+        <ColorPicker.Trigger asChild>
+          <Button variant="outline">
+            <ColorPicker.Context>
+              {(api) => <ColorPicker.Swatch value={api.value} />}
+            </ColorPicker.Context>
+            {withText && <ColorPicker.ValueText />}
+          </Button>
         </ColorPicker.Trigger>
       </ColorPicker.Control>
       <Portal>
@@ -378,7 +418,9 @@ function ColorPickerExample({
               <ColorPicker.ChannelSliderThumb />
             </ColorPicker.ChannelSlider>
             <ColorPicker.View format="rgba">
-              <ColorPicker.ChannelInput channel="hex" aria-label={`Hex (${label})`} />
+              <ColorPicker.ChannelInput channel="hex" asChild>
+                <Input size="sm" aria-label={`Hex (${label})`} />
+              </ColorPicker.ChannelInput>
             </ColorPicker.View>
             <ColorPicker.SwatchGroup>
               {swatches.map((swatch) => (

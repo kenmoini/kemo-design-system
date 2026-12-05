@@ -28,8 +28,11 @@ test.describe('component reference pages', () => {
       await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible()
       await expect(page).toHaveTitle(new RegExp(`^${group.tab} · Components`))
 
-      // The route strip is the first tablist; the Navigation page holds more of its own below.
-      const strip = page.getByRole('tablist').first()
+      // The route strip is the tablist that links to the groups; the Navigation page has more below.
+      const strip = page
+        .getByTestId('component-tabs')
+        .getByRole('tablist')
+        .filter({ has: page.locator('a[href="/components/buttons"]') })
       await expect(strip.getByRole('tab')).toHaveCount(GROUPS.length)
       await expect(strip.getByRole('tab', { name: group.tab, exact: true })).toHaveAttribute(
         'aria-selected',

@@ -42,11 +42,13 @@ export function ReferenceShell({
           </Heading>
           <Text color="fg.muted">Every Park UI component in the design system, by group</Text>
         </Stack>
-        <RouteTabs tabs={tabs} activeTab={group} tabHref={tabHref} linkComponent={NextLink}>
-          <Stack gap="12" paddingTop="6">
-            {children}
-          </Stack>
-        </RouteTabs>
+        <Box data-testid="component-tabs" display="contents">
+          <RouteTabs tabs={tabs} activeTab={group} tabHref={tabHref} linkComponent={NextLink}>
+            <Stack gap="12" paddingTop="6">
+              {children}
+            </Stack>
+          </RouteTabs>
+        </Box>
       </Stack>
       <Box display={{ base: 'none', lg: 'block' }} flexShrink="0" width="44">
         <Box position="sticky" top="6">

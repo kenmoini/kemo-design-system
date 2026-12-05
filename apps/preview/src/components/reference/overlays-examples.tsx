@@ -20,6 +20,9 @@ import { notify, notifyTask } from '@/lib/notify'
 import { Stack } from '../../../styled-system/jsx'
 import { ExampleRow } from './example-row'
 
+/** Example links stay on the page: no hash change, no scroll. */
+const keepPage = (event: { preventDefault: () => void }) => event.preventDefault()
+
 const dialogSizes = ['xs', 'sm', 'md', 'lg', 'xl', 'cover', 'full'] as const
 const dialogPlacements = ['center', 'top', 'bottom'] as const
 const dialogScrolls = ['inside', 'outside'] as const
@@ -231,7 +234,9 @@ export function HoverCardExamples() {
     <ExampleRow label="Hover or focus the link">
       <HoverCard.Root>
         <HoverCard.Trigger asChild>
-          <Link href="#hover-card">@kemo</Link>
+          <Link href="#" onClick={keepPage}>
+            @kemo
+          </Link>
         </HoverCard.Trigger>
         <Portal>
           <HoverCard.Positioner>

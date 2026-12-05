@@ -5,6 +5,9 @@ import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react'
 import { Stack } from '../../../styled-system/jsx'
 import { ExampleRow } from './example-row'
 
+/** Example links stay on the page: no hash change, no scroll. */
+const keepPage = (event: { preventDefault: () => void }) => event.preventDefault()
+
 const tabVariants = ['line', 'subtle', 'enclosed'] as const
 const tabSizes = ['xs', 'sm', 'md', 'lg'] as const
 const crumbVariants = ['underline', 'plain'] as const
@@ -71,7 +74,9 @@ function BreadcrumbExample({
     <Breadcrumb.Root aria-label={label} variant={variant} size={size}>
       <Breadcrumb.List>
         <Breadcrumb.Item>
-          <Breadcrumb.Link href="#breadcrumb">Home</Breadcrumb.Link>
+          <Breadcrumb.Link href="#" onClick={keepPage}>
+            Home
+          </Breadcrumb.Link>
         </Breadcrumb.Item>
         <Breadcrumb.Separator />
         {collapsed ? (
@@ -82,13 +87,15 @@ function BreadcrumbExample({
         ) : (
           <>
             <Breadcrumb.Item>
-              <Breadcrumb.Link href="#breadcrumb">Projects</Breadcrumb.Link>
+              <Breadcrumb.Link href="#" onClick={keepPage}>
+                Projects
+              </Breadcrumb.Link>
             </Breadcrumb.Item>
             <Breadcrumb.Separator />
           </>
         )}
         <Breadcrumb.Item>
-          <Breadcrumb.Link href="#breadcrumb" aria-current="page">
+          <Breadcrumb.Link href="#" onClick={keepPage} aria-current="page">
             Design system
           </Breadcrumb.Link>
         </Breadcrumb.Item>
