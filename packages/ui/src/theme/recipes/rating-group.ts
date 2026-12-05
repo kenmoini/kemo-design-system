@@ -14,6 +14,9 @@ export const ratingGroup = defineSlotRecipe({
       alignItems: 'center',
       display: 'inline-flex',
       gap: '0.5',
+      _disabled: {
+        layerStyle: 'disabled',
+      },
     },
     item: {
       alignItems: 'center',

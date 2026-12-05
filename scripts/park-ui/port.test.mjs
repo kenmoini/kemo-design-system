@@ -1,18 +1,24 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   accordionFocusRing,
   appendColor,
   appendExport,
   cardFooterAsDiv,
+  checkPortConditions,
   checkPorted,
   collapseCheckboxControl,
   colorPickerVars,
   datePickerTokens,
   detectRecipeKind,
+  disabledLayer,
   fileUploadFixes,
   findMissingPalettes,
   imageInlineFit,
+  PORT_REQUIRED,
   pickerKeyframes,
   portSource,
   raiseDropdownLayer,
@@ -383,4 +389,198 @@ test('portSource fixes the file upload component for this library, in file-uploa
   assert.equal(portSource(out, path, UI_ROOT), out)
   assert.equal(fileUploadFixes(out), out)
   assert.equal(portSource(src, 'packages/ui/src/components/ui/card.tsx', UI_ROOT), src)
+})
+
+// Excerpts of the registry's recipe text (slider-recipe.json, rating-group-recipe.json,
+// radio-card-group-recipe.json): `base` with the slot that carries `data-disabled`, and a `variants`
+// entry for the same slot that must stay as it is.
+const DISABLED_CASES = [
+  {
+    file: 'slider.ts',
+    slot: 'root',
+    src: `export const slider = defineSlotRecipe({
+  className: 'slider',
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '1',
+      textStyle: 'sm',
+      position: 'relative',
+      isolation: 'isolate',
+      touchAction: 'none',
+      width: 'full',
+    },
+    label: {
+      fontWeight: 'medium',
+      textStyle: 'sm',
+    },
+  },
+  variants: {
+    size: {
+      sm: {
+        root: {
+          '--slider-thumb-size': 'sizes.5',
+        },
+      },
+    },
+  },
+})
+`,
+  },
+  {
+    file: 'rating-group.ts',
+    slot: 'control',
+    src: `export const ratingGroup = defineSlotRecipe({
+  className: 'rating-group',
+  base: {
+    root: {
+      alignItems: 'center',
+      display: 'inline-flex',
+      verticalAlign: 'top',
+    },
+    control: {
+      alignItems: 'center',
+      display: 'inline-flex',
+      gap: '0.5',
+    },
+    item: {
+      alignItems: 'center',
+      display: 'inline-flex',
+      justifyContent: 'center',
+      userSelect: 'none',
+    },
+  },
+
+  variants: {
+    size: {
+      xs: { root: { gap: '2' }, itemIndicator: { width: '4', height: '4' } },
+    },
+  },
+})
+`,
+  },
+  {
+    file: 'radio-card-group.ts',
+    slot: 'item',
+    src: `export const radioCardGroup = defineSlotRecipe({
+  className: 'radio-card-group',
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '1.5',
+      width: 'full',
+    },
+    item: {
+      alignItems: 'center',
+      borderRadius: 'l2',
+      cursor: 'pointer',
+      display: 'flex',
+      justifyContent: 'space-between',
+      userSelect: 'none',
+      width: 'full',
+    },
+    label: {
+      textStyle: 'label',
+    },
+  },
+  variants: {
+    variant: {
+      subtle: {
+        item: {
+          background: 'gray.subtle.bg',
+        },
+      },
+    },
+  },
+})
+`,
+  },
+]
+
+test('portSource draws the disabled state on the slider root, rating control and radio card item, in those recipes only, once', () => {
+  for (const { file, slot, src } of DISABLED_CASES) {
+    const target = `packages/ui/src/theme/recipes/${file}`
+    const out = portSource(src, target, UI_ROOT)
+    assert.equal(out.match(/_disabled/g)?.length, 1, file)
+    assert.match(
+      out,
+      new RegExp(
+        `\\n {4}${slot}: \\{\\n[^}]*\\n {6}_disabled: \\{\\n {8}layerStyle: 'disabled',\\n {6}\\},\\n {4}\\},\\n`,
+      ),
+      file,
+    )
+    assert.equal(portSource(out, target, UI_ROOT), out, file)
+    assert.equal(disabledLayer(out, slot), out, file)
+    assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src, file)
+  }
+})
+
+test('disabledLayer leaves a slot that already draws a disabled state, and a missing slot, alone', () => {
+  const src = `base: {\n  root: {\n    display: 'flex',\n    _disabled: {\n      opacity: '0.5',\n    },\n  },\n},\n`
+  assert.equal(disabledLayer(src, 'root'), src)
+  assert.equal(disabledLayer(src, 'control'), src)
+})
+
+test('checkPortConditions flags text a transform should have removed, in any ported file', () => {
+  const file = 'packages/ui/src/theme/recipes/menu.ts'
+  assert.deepEqual(
+    checkPortConditions(file, `zIndex: 'popover', color: 'colorPalette.solid.bg'`),
+    [],
+  )
+  for (const leftover of [
+    `content: { zIndex: 'dropdown' }`,
+    `'--menu-z-index': 'zIndex.dropdown'`,
+    `outlineColor: 'colorPalette.focusRing'`,
+    `borderColor: 'gray.subtle.border'`,
+    `animation: 'fadeIn 0.25s ease-out'`,
+    `animation: 'fadeOut 0.2s ease-out'`,
+    `animationName: 'expand-height, fadeIn'`,
+    `color: 'colorPalette.solid'`,
+    `color: "colorPalette.contrast"`,
+    `ringOffsetColor: 'bg'`,
+    `boxShadow: '0 0 0 1px var(--colors-border-emphasized)'`,
+    `boxShadow: '0 0 0 2px var(--colors-bg-default) inset'`,
+    `import { Span } from '@/components/ui'`,
+    `<StyledImage ref={ref} objectFit={fit} {...rest} />`,
+  ])
+    assert.equal(checkPortConditions(file, leftover).length, 1, leftover)
+})
+
+test('checkPortConditions flags a named file missing the text its transform adds', () => {
+  for (const name of Object.keys(PORT_REQUIRED)) {
+    const problems = checkPortConditions(`packages/ui/src/${name}`, '')
+    assert.equal(problems.length, PORT_REQUIRED[name].length, name)
+    assert.match(problems[0], /did not apply/, name)
+  }
+  assert.equal(
+    checkPortConditions(
+      'packages/ui/src/components/ui/slider.tsx',
+      `export const Root = withProvider(Slider.Root, 'root')`,
+    ).length,
+    1,
+  )
+  // The same text is not required of other files.
+  assert.deepEqual(checkPortConditions('packages/ui/src/theme/recipes/badge.ts', ''), [])
+  assert.deepEqual(checkPortConditions('packages/ui/src/components/ui/segment-group.tsx', ''), [])
+})
+
+test('the ported tree meets every port condition', () => {
+  const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../packages/ui/src')
+  const under = (dir, ext) =>
+    fs
+      .readdirSync(path.join(src, dir), { recursive: true })
+      .filter((f) => f.endsWith(ext))
+      .map((f) => path.join(src, dir, f))
+  const files = [...under('components/ui', '.tsx'), ...under('theme', '.ts')]
+  assert.ok(files.length > 100, `found ${files.length} ported files`)
+  for (const name of Object.keys(PORT_REQUIRED))
+    assert.ok(fs.existsSync(path.join(src, name)), `${name} exists`)
+  const problems = files.flatMap((file) =>
+    checkPortConditions(file, fs.readFileSync(file, 'utf8')).map(
+      (p) => `${path.relative(src, file)}: ${p}`,
+    ),
+  )
+  assert.deepEqual(problems, [])
 })

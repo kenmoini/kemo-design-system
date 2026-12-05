@@ -14,6 +14,9 @@ export const slider = defineSlotRecipe({
       isolation: 'isolate',
       touchAction: 'none',
       width: 'full',
+      _disabled: {
+        layerStyle: 'disabled',
+      },
     },
     label: {
       fontWeight: 'medium',

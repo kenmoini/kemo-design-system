@@ -19,6 +19,9 @@ export const radioCardGroup = defineSlotRecipe({
       justifyContent: 'space-between',
       userSelect: 'none',
       width: 'full',
+      _disabled: {
+        layerStyle: 'disabled',
+      },
     },
     label: {
       textStyle: 'label',

@@ -155,6 +155,52 @@ export function fileUploadFixes(source) {
     .replace(/return acceptedFiles\[0\]\.name\b/, 'return acceptedFiles[0]?.name ?? fallback')
 }
 
+// Depth of `index` below the brace at `open` (1 = directly inside it).
+function depthBelow(source, open, index) {
+  let depth = 0
+  for (let i = open; i < index; i++) {
+    if (source[i] === '{') depth++
+    else if (source[i] === '}') depth--
+  }
+  return depth
+}
+
+/**
+ * Draw the disabled state on one `base` slot of a recipe, with upstream's own idiom
+ * (`_disabled: { layerStyle: 'disabled' }`, as in the accordion and combobox recipes). The slot is the
+ * outermost part that carries `data-disabled`, so the control dims once. A slot that already has a
+ * `_disabled` rule is left alone. Idempotent.
+ */
+export function disabledLayer(source, slot) {
+  const base = /(?:^|\n)[ \t]*base:\s*\{/.exec(source)
+  if (!base) return source
+  const baseOpen = base.index + base[0].length - 1
+  const baseClose = matchingBrace(source, baseOpen)
+  const slotRe = new RegExp(`\\n([ \\t]*)${slot}:\\s*\\{`, 'g')
+  slotRe.lastIndex = baseOpen
+  for (let m = slotRe.exec(source); m && m.index < baseClose; m = slotRe.exec(source)) {
+    if (depthBelow(source, baseOpen, m.index) !== 1) continue
+    const open = m.index + m[0].length - 1
+    const close = matchingBrace(source, open)
+    if (close < 0 || /\b_disabled\s*:/.test(source.slice(open, close))) return source
+    const head = source.slice(0, close).trimEnd()
+    const comma = /[{,]$/.test(head) ? '' : ','
+    const indent = `${m[1]}  `
+    const rule = `${indent}_disabled: {\n${indent}  layerStyle: 'disabled',\n${indent}},`
+    return `${head}${comma}\n${rule}\n${m[1]}${source.slice(close)}`
+  }
+  return source
+}
+
+// The part of each recipe that carries `data-disabled` and holds the rest of the control: the slider's
+// root; the rating group's control (Zag puts no `data-disabled` on its root); each radio card, as
+// upstream's radio group recipe does.
+const DISABLED_SLOT = {
+  'slider.ts': 'root',
+  'rating-group.ts': 'control',
+  'radio-card-group.ts': 'item',
+}
+
 /** Apply the Panda v1 -> v2 transforms to one registry file. Idempotent. */
 export function portSource(source, filePath, uiRoot) {
   let rel = toPosix(path.relative(path.dirname(filePath), uiRoot))
@@ -180,8 +226,79 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'date-picker.ts') out = datePickerTokens(out)
   if (path.basename(filePath) === 'color-picker.ts') out = colorPickerVars(out)
   if (path.basename(filePath) === 'skeleton.ts') out = skeletonCircleRadius(out)
-  if (toPosix(filePath).includes('/theme/recipes/')) out = raiseDropdownLayer(out)
+  if (toPosix(filePath).includes('/theme/recipes/')) {
+    out = raiseDropdownLayer(out)
+    const disabledSlot = DISABLED_SLOT[path.basename(filePath)]
+    if (disabledSlot) out = disabledLayer(out, disabledSlot)
+  }
   return out
+}
+
+const condition = (pattern, text, transform) => ({ pattern, text, transform })
+
+const DISABLED_DRAWN = condition(
+  /_disabled:\s*\{\s*layerStyle:\s*(['"])disabled\1/,
+  "_disabled: { layerStyle: 'disabled' }",
+  'disabledLayer',
+)
+
+/** Park's text that a transform rewrites: no ported file may still contain it. */
+export const PORT_ABSENT = [
+  condition(/zIndex:\s*(['"])dropdown\1/, "zIndex: 'dropdown'", 'raiseDropdownLayer'),
+  condition(/(['"])zIndex\.dropdown\1/, "'zIndex.dropdown'", 'raiseDropdownLayer'),
+  condition(/colorPalette\.focusRing\b/, 'colorPalette.focusRing', 'accordionFocusRing'),
+  condition(/gray\.subtle\.border\b/, 'gray.subtle.border', 'radioCardSubtleBorder'),
+  condition(
+    /\banimation\w*:\s*(['"])[^'"\n]*\bfade(?:In|Out)\b/,
+    "an animation naming 'fadeIn' or 'fadeOut'",
+    'pickerKeyframes',
+  ),
+  condition(
+    /(['"])colorPalette\.(?:solid|contrast)\1/,
+    "'colorPalette.solid' or 'colorPalette.contrast'",
+    'requiredIndicatorColor, sliderRing or datePickerTokens',
+  ),
+  condition(/\bringOffsetColor\b/, 'ringOffsetColor', 'sliderRing'),
+  condition(/--colors-border-emphasized\b/, '--colors-border-emphasized', 'colorPickerVars'),
+  condition(/--colors-bg-default\b/, '--colors-bg-default', 'colorPickerVars'),
+  condition(/@\/components\/ui/, '@/components/ui', 'fileUploadFixes'),
+  condition(/objectFit=\{/, 'objectFit={', 'imageInlineFit'),
+]
+
+/**
+ * Text a transform adds, by file under `packages/ui/src`. A transform that adds something leaves
+ * nothing wrong to find when it stops matching, so its result is looked for instead.
+ */
+export const PORT_REQUIRED = {
+  'components/ui/slider.tsx': [
+    condition(
+      /forwardProps:\s*\[\s*(['"])orientation\1\s*\]/,
+      "forwardProps: ['orientation']",
+      'sliderOrientation',
+    ),
+  ],
+  'theme/recipes/input.ts': [
+    condition(/(['"])PasswordInput\1/, "'PasswordInput'", 'trackPasswordInput'),
+  ],
+  'theme/recipes/radio-card-group.ts': [DISABLED_DRAWN],
+  'theme/recipes/rating-group.ts': [DISABLED_DRAWN],
+  'theme/recipes/skeleton.ts': [
+    condition(/\bcompoundVariants\b/, 'compoundVariants', 'skeletonCircleRadius'),
+  ],
+  'theme/recipes/slider.ts': [DISABLED_DRAWN],
+}
+
+/** What the port transforms must leave in one ported file, as human-readable messages. */
+export function checkPortConditions(filePath, source) {
+  const file = toPosix(filePath)
+  const problems = []
+  for (const c of PORT_ABSENT)
+    if (c.pattern.test(source)) problems.push(`still has ${c.text} (${c.transform} did not apply)`)
+  for (const [name, conditions] of Object.entries(PORT_REQUIRED))
+    if (file === name || file.endsWith(`/${name}`))
+      for (const c of conditions)
+        if (!c.pattern.test(source)) problems.push(`lacks ${c.text} (${c.transform} did not apply)`)
+  return problems
 }
 
 /** Leftover Panda v1 patterns, as human-readable messages. */

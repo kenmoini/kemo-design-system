@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util'
 import {
   appendColor,
   appendExport,
+  checkPortConditions,
   checkPorted,
   detectRecipeKind,
   findMissingPalettes,
@@ -176,9 +177,11 @@ async function main() {
   }
 
   const problems = []
-  for (const file of portedFiles())
-    for (const msg of checkPorted(fs.readFileSync(file, 'utf8')))
+  for (const file of portedFiles()) {
+    const source = fs.readFileSync(file, 'utf8')
+    for (const msg of [...checkPorted(source), ...checkPortConditions(file, source)])
       problems.push(`${rel(file)}: ${msg}`)
+  }
   for (const name of missing)
     problems.push(`missing color palette '${name}' (re-run with --with-colors or 'add ${name}')`)
 
