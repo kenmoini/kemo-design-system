@@ -102,6 +102,22 @@ test.describe('component reference pages', () => {
     })
   }
 
+  test('/components/forms file upload lists a chosen file by name', async ({ page }) => {
+    await open(page, '/components/forms')
+
+    const section = page.locator('section', { has: page.locator('h2#file-upload') })
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    )
+    await section
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: png })
+
+    await expect(section.getByRole('list')).toContainText('avatar.png')
+  })
+
   test('the panel lists the nine groups in order', async ({ page }) => {
     await open(page, '/')
     await page.getByTestId('preview-panel-trigger').click()

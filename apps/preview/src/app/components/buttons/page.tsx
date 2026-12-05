@@ -186,6 +186,24 @@ export default function ButtonsPage() {
           </HStack>
           <HStack gap="3" flexWrap="wrap">
             <Text width="20" textStyle="sm" color="fg.muted">
+              outline
+            </Text>
+            <ToggleGroup.Root
+              variant="outline"
+              defaultValue={['Week']}
+              aria-label="Period (outline)"
+            >
+              {periods.map((period) => (
+                <ToggleGroup.Item key={period} value={period} asChild>
+                  <Button variant="plain" size="sm">
+                    {period}
+                  </Button>
+                </ToggleGroup.Item>
+              ))}
+            </ToggleGroup.Root>
+          </HStack>
+          <HStack gap="3" flexWrap="wrap">
+            <Text width="20" textStyle="sm" color="fg.muted">
               disabled
             </Text>
             <ToggleGroup.Root disabled defaultValue={['Day']} aria-label="Period (disabled)">

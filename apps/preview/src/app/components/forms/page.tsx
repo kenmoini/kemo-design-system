@@ -41,7 +41,7 @@ const checkboxVariants = ['solid', 'surface', 'subtle', 'outline', 'plain'] as c
 const checkboxSizes = ['sm', 'md', 'lg'] as const
 const radioSizes = ['sm', 'md', 'lg'] as const
 const switchSizes = ['xs', 'sm', 'md', 'lg'] as const
-const radioCardVariants = ['outline', 'subtle', 'surface'] as const
+const radioCardVariants = ['outline', 'subtle', 'surface', 'solid'] as const
 const plans = ['Free', 'Pro', 'Team'] as const
 const tagValues = ['design', 'tokens']
 const pinCells = [0, 1, 2, 3] as const
@@ -365,7 +365,13 @@ export default function FormsPage() {
               <Text width="20" textStyle="sm" color="fg.muted">
                 {variant}
               </Text>
-              <PinInput.Root variant={variant} defaultValue={['4', '2', '', '']}>
+              <PinInput.Root
+                display="flex"
+                alignItems="center"
+                gap="3"
+                variant={variant}
+                defaultValue={['4', '2', '', '']}
+              >
                 <PinInput.Label>{`Code (${variant})`}</PinInput.Label>
                 <PinInput.Control>
                   {pinCells.map((index) => (
@@ -381,7 +387,13 @@ export default function FormsPage() {
               <Text width="20" textStyle="sm" color="fg.muted">
                 {size}
               </Text>
-              <PinInput.Root size={size} defaultValue={['4', '2', '', '']}>
+              <PinInput.Root
+                display="flex"
+                alignItems="center"
+                gap="3"
+                size={size}
+                defaultValue={['4', '2', '', '']}
+              >
                 <PinInput.Label>{`Code (${size})`}</PinInput.Label>
                 <PinInput.Control>
                   {pinCells.map((index) => (
@@ -396,7 +408,13 @@ export default function FormsPage() {
             <Text width="20" textStyle="sm" color="fg.muted">
               disabled
             </Text>
-            <PinInput.Root disabled defaultValue={['4', '2', '', '']}>
+            <PinInput.Root
+              display="flex"
+              alignItems="center"
+              gap="3"
+              disabled
+              defaultValue={['4', '2', '', '']}
+            >
               <PinInput.Label>Code (disabled)</PinInput.Label>
               <PinInput.Control>
                 {pinCells.map((index) => (
@@ -687,13 +705,13 @@ export default function FormsPage() {
               <Text width="20" textStyle="sm" color="fg.muted">
                 {size}
               </Text>
-              {/* eslint-disable-next-line @pandacss/no-dynamic-styling -- the preview pre-generates every recipe variant */}
+              {/* eslint-disable-next-line @pandacss/no-dynamic-styling -- the switch recipe tracks Switch.Root through a regex jsx entry, so Panda sees a size it cannot resolve; the preview pre-generates every recipe variant, so the CSS exists */}
               <Switch.Root size={size}>
                 <Switch.Control />
                 <Switch.Label>{`Notifications off (${size})`}</Switch.Label>
                 <Switch.HiddenInput />
               </Switch.Root>
-              {/* eslint-disable-next-line @pandacss/no-dynamic-styling -- the preview pre-generates every recipe variant */}
+              {/* eslint-disable-next-line @pandacss/no-dynamic-styling -- the switch recipe tracks Switch.Root through a regex jsx entry, so Panda sees a size it cannot resolve; the preview pre-generates every recipe variant, so the CSS exists */}
               <Switch.Root size={size} defaultChecked>
                 <Switch.Control />
                 <Switch.Label>{`Notifications on (${size})`}</Switch.Label>
