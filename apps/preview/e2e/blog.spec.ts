@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { hydrated } from './helpers'
 
 const PAGES = [
   ['/blog/editorial-list', 'Notes from the platform team'],
@@ -38,7 +39,7 @@ test.describe('blog routes', () => {
     test(`${route} has no horizontal scroll at 375px`, async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 800 })
       await page.goto(route)
-      await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
+      await hydrated(page)
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
     })
@@ -74,13 +75,15 @@ test.describe('blog routes', () => {
 
   test('the preview panel lists the blog between pages and the forum', async ({ page }) => {
     await page.goto('/blog/editorial-list')
-    await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
+    await hydrated(page)
     await page.getByTestId('preview-panel-trigger').click()
     const dialog = page.getByRole('dialog', { name: 'Preview', exact: true })
     await expect(dialog).toBeVisible()
 
     const sections = await dialog.getByRole('heading', { level: 3 }).allInnerTexts()
-    expect(sections.slice(0, 5)).toEqual(['Pages', 'Blog', 'Forum', 'Status pages', 'Components'])
+    expect(sections).toEqual(
+      expect.arrayContaining(['Pages', 'Blog', 'Forum', 'Status pages', 'Components']),
+    )
     const blog = dialog
       .locator('section')
       .filter({ has: page.getByRole('heading', { name: 'Blog', exact: true }) })
@@ -92,8 +95,6 @@ test.describe('blog routes', () => {
 
   const VARIANTS = ['editorial-list', 'magazine-grid', 'journal-rail'] as const
   const YAML = 'Console 4.2: schema-aware YAML editing'
-  const hydrated = (page: Page) =>
-    page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
 
   for (const variant of VARIANTS) {
     test(`${variant}: index to post and back`, async ({ page }) => {

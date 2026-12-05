@@ -1,17 +1,27 @@
 'use client'
 import { BlankPage } from '@kemo/ui'
 import { ConsoleFrame } from '@/components/console/console-frame'
+import { Box } from '../../../styled-system/jsx'
 
 /** The starter screen inside the console shell; no nav item is current (it is a new page). */
-export function BlankDemo() {
+export function BlankDemo({ content = 'page' }: Readonly<{ content?: 'page' | 'fill' }>) {
+  const page = (
+    <BlankPage
+      title="Page title"
+      context="One line of context about this page"
+      action={{ label: 'Primary action' }}
+      emptyAction={{ label: 'Secondary action' }}
+    />
+  )
   return (
-    <ConsoleFrame>
-      <BlankPage
-        title="Page title"
-        context="One line of context about this page"
-        action={{ label: 'Primary action' }}
-        emptyAction={{ label: 'Secondary action' }}
-      />
+    <ConsoleFrame content={content}>
+      {content === 'fill' ? (
+        <Box p="6" h="full" minH="0" flex="1" overflowY="auto">
+          {page}
+        </Box>
+      ) : (
+        page
+      )}
     </ConsoleFrame>
   )
 }

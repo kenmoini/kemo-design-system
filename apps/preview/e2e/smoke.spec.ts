@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { hydrated, open, watchErrors } from './helpers'
 
 const ROUTES = [
   '/',
@@ -40,11 +41,7 @@ const ROUTES = [
 test.describe('routes', () => {
   for (const route of ROUTES) {
     test(`${route} renders without console errors`, async ({ page }) => {
-      const errors: string[] = []
-      page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text())
-      })
-      page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
+      const errors = watchErrors(page)
 
       const response = await page.goto(route)
 
@@ -620,12 +617,6 @@ test.describe('access page', () => {
   const countOf = async (page: Page) => Number.parseInt(await userCount(page).innerText(), 10)
   const search = (page: Page) => page.getByRole('searchbox', { name: 'Search users' })
   const bodyRows = (page: Page) => page.locator('tbody tr')
-  // A click or keystroke in the few ms between `load` and hydration is lost, so the tests wait for
-  // the root layout's marker (`<html data-hydrated>`, set once React has hydrated the page).
-  const open = async (page: Page, path: string) => {
-    await page.goto(path)
-    await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
-  }
   // Park's checkbox input is visually hidden inside its label: click the label, as a pointer would.
   const check = async (checkbox: Locator) => {
     await checkbox.locator('xpath=..').click()
@@ -818,11 +809,6 @@ test.describe('deployments', () => {
   // The toolbar's "{n} deployments in {c} clusters · {namespaces}".
   const countLine = (page: Page) => page.getByText(/^\d+ deployments? in \d+ clusters? · /)
   const bodyRows = (page: Page) => page.locator('tbody tr')
-  // Wait for hydration (`<html data-hydrated>`): a click or keystroke before it is lost.
-  const open = async (page: Page, path: string) => {
-    await page.goto(path)
-    await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
-  }
   const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true })
   // An Overview tile, named by its label.
   const tile = (page: Page, name: string) => page.getByRole('group', { name, exact: true })
@@ -850,7 +836,7 @@ test.describe('deployments', () => {
     for (const row of await bodyRows(page).all()) await expect(row).toContainText('prod-eu-west')
 
     await page.reload()
-    await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
+    await hydrated(page)
     await expect(countLine(page)).toHaveText(narrowed)
     await expect(page.getByRole('combobox', { name: 'Clusters' })).toContainText('prod-eu-west')
   })

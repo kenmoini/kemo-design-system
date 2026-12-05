@@ -5,62 +5,8 @@ import NextLink from 'next/link'
 import { usePathname } from 'next/navigation'
 import { type ReactNode, useState } from 'react'
 import { Stack } from '../../styled-system/jsx'
+import { type PanelRoute, panelSections } from '@/lib/panel-sections'
 import { ThemeToggle } from './theme-toggle'
-
-interface Route {
-  href: string
-  label: string
-}
-
-const pageRoutes: Route[] = [
-  { href: '/', label: 'Home' },
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/deployments', label: 'Deployments' },
-  { href: '/access', label: 'Access' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/blank', label: 'Blank page' },
-  { href: '/login', label: 'Sign in' },
-  { href: '/register', label: 'Create your account' },
-  { href: '/forgot-password', label: 'Reset your password' },
-  { href: '/complete-profile', label: 'Complete your profile' },
-]
-
-const blogRoutes: Route[] = [
-  { href: '/blog/editorial-list', label: 'Editorial list' },
-  { href: '/blog/editorial-list/cold-start-62', label: 'Editorial list: post' },
-  { href: '/blog/magazine-grid', label: 'Magazine grid' },
-  { href: '/blog/magazine-grid/cold-start-62', label: 'Magazine grid: post' },
-  { href: '/blog/journal-rail', label: 'Journal with a rail' },
-  { href: '/blog/journal-rail/cold-start-62', label: 'Journal with a rail: post' },
-]
-
-const forumRoutes: Route[] = [
-  { href: '/forum/boards', label: 'Boards' },
-  { href: '/forum/boards/c/kemo-console', label: 'Boards: category' },
-  { href: '/forum/boards/t/schema-browser-crd', label: 'Boards: topic' },
-  { href: '/forum/discussions', label: 'Discussions feed' },
-  { href: '/forum/discussions/c/kemo-console', label: 'Discussions feed: category' },
-  { href: '/forum/discussions/t/schema-browser-crd', label: 'Discussions feed: topic' },
-  { href: '/forum/qa', label: 'Q&A desk' },
-  { href: '/forum/qa/c/kemo-console', label: 'Q&A desk: category' },
-  { href: '/forum/qa/t/schema-browser-crd', label: 'Q&A desk: topic' },
-]
-
-const statusRoutes: Route[] = [
-  { href: '/maintenance', label: 'Maintenance' },
-  { href: '/errors/401', label: '401 Unauthorized' },
-  { href: '/errors/403', label: '403 Forbidden' },
-  { href: '/errors/404', label: '404 Not found' },
-  { href: '/errors/500', label: '500 Server error' },
-  { href: '/errors/503', label: '503 Unavailable' },
-]
-
-const componentRoutes: Route[] = [
-  { href: '/components/buttons', label: 'Buttons' },
-  { href: '/components/forms', label: 'Forms' },
-  { href: '/components/surfaces', label: 'Surfaces' },
-  { href: '/components/typography', label: 'Typography' },
-]
 
 export function PreviewPanel() {
   const pathname = usePathname()
@@ -112,21 +58,11 @@ export function PreviewPanel() {
           <Drawer.Body>
             <Stack gap="8" width="full">
               <Stack as="nav" aria-label="Preview routes" gap="8" width="full">
-                <PanelSection title="Pages">
-                  <RouteList routes={pageRoutes} pathname={pathname} onNavigate={close} />
-                </PanelSection>
-                <PanelSection title="Blog">
-                  <RouteList routes={blogRoutes} pathname={pathname} onNavigate={close} />
-                </PanelSection>
-                <PanelSection title="Forum">
-                  <RouteList routes={forumRoutes} pathname={pathname} onNavigate={close} />
-                </PanelSection>
-                <PanelSection title="Status pages">
-                  <RouteList routes={statusRoutes} pathname={pathname} onNavigate={close} />
-                </PanelSection>
-                <PanelSection title="Components">
-                  <RouteList routes={componentRoutes} pathname={pathname} onNavigate={close} />
-                </PanelSection>
+                {panelSections.map((section) => (
+                  <PanelSection key={section.title} title={section.title}>
+                    <RouteList routes={section.routes} pathname={pathname} onNavigate={close} />
+                  </PanelSection>
+                ))}
               </Stack>
               <PanelSection title="Theme">
                 <ThemeToggle />
@@ -154,7 +90,7 @@ function RouteList({
   routes,
   pathname,
   onNavigate,
-}: Readonly<{ routes: Route[]; pathname: string; onNavigate: () => void }>) {
+}: Readonly<{ routes: PanelRoute[]; pathname: string; onNavigate: () => void }>) {
   return (
     <Stack as="ul" gap="2">
       {routes.map((route) => (

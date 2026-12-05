@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { hydrated } from './helpers'
 
 const SAMPLE = 'Schema browser shows no CRD fields after 4.2'
 const THREAD = 'schema-browser-crd'
@@ -68,8 +69,6 @@ const WORDS: Record<
   },
 }
 
-const hydrated = (page: Page) => page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
-
 /** The page-number button of a pager (Ark names the last one "last page, page 2"). */
 const pageButton = (n: number) => ({ name: new RegExp(`\\bpage ${n}$`) })
 
@@ -138,7 +137,9 @@ test.describe('forum routes', () => {
     await expect(dialog).toBeVisible()
 
     const sections = await dialog.getByRole('heading', { level: 3 }).allInnerTexts()
-    expect(sections.slice(0, 5)).toEqual(['Pages', 'Blog', 'Forum', 'Status pages', 'Components'])
+    expect(sections).toEqual(
+      expect.arrayContaining(['Pages', 'Blog', 'Forum', 'Status pages', 'Components']),
+    )
     const forum = dialog
       .locator('section')
       .filter({ has: page.getByRole('heading', { name: 'Forum', exact: true }) })

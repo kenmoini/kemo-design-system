@@ -102,6 +102,8 @@ function Notices({ onDismiss }: { onDismiss: () => void }) {
 export interface ConsoleFrameProps {
   /** The `id` of the nav item to mark current (`overview`, `help`, ...); none when omitted. */
   active?: string
+  /** `fill` makes the content column exactly the viewport height under the top bar, unpadded. */
+  content?: 'page' | 'fill'
   children: ReactNode
 }
 
@@ -110,7 +112,7 @@ export interface ConsoleFrameProps {
  * footer, around any page content. The environment and workspace selects hold local state; every
  * other control is inert.
  */
-export function ConsoleFrame({ active, children }: ConsoleFrameProps) {
+export function ConsoleFrame({ active, content, children }: ConsoleFrameProps) {
   const [environment, setEnvironment] = useState('prod-us-east')
   const [workspace, setWorkspace] = useState('core')
   const [showNotices, setShowNotices] = useState(false)
@@ -131,6 +133,7 @@ export function ConsoleFrame({ active, children }: ConsoleFrameProps) {
 
   return (
     <AppShell
+      content={content}
       topBar={
         <TopBar
           {...topBar}
