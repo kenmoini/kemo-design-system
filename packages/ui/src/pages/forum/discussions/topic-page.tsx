@@ -3,14 +3,8 @@ import { useRef, useState } from 'react'
 import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
 import { Button, Text } from '../../../components/ui'
 import { HostLink } from '../../../components/host-link/host-link'
-import {
-  groupReplies,
-  participantsOf,
-  relatedTopics,
-  replyCountOf,
-  vocabulary,
-  formatCount,
-} from '../content'
+import { groupReplies, participantsOf, relatedTopics, replyCountOf, vocabulary } from '../content'
+import { formatCount } from '../../../lib/format-count'
 import { Crumbs } from '../../../components/crumbs/crumbs'
 import { FollowButton } from '../follow-button'
 import { ForumLayout } from '../forum-layout'

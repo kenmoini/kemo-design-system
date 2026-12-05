@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Flex, styled } from '../../../styled-system/jsx'
 import { Button } from '../../components/ui'
 import { EmptyState } from '../../widgets/empty-state'
-import { formatCount } from './content'
+import { formatCount } from '../../lib/format-count'
 
 export interface SearchResultsProps {
   query: string

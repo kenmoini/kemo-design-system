@@ -8,7 +8,6 @@ export {
   categoryAccent,
   firstParagraphText,
   forumVariants,
-  formatCount,
   groupReplies,
   hotTags,
   isQuestion,

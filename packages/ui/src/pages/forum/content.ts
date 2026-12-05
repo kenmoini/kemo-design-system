@@ -1,3 +1,4 @@
+import { formatCount } from '../../lib/format-count'
 import { formatDate } from '../../lib/format-date'
 import type {
   ForumBlock,
@@ -145,12 +146,6 @@ export function joinedLabel(iso: string): string {
     .format(new Date(iso))
     .replace(/\./g, '')
     .replace(/^Sept\b/, 'Sep')}`
-}
-
-const counts = new Intl.NumberFormat('en-GB')
-
-export function formatCount(n: number): string {
-  return counts.format(n)
 }
 
 export function abbreviate(n: number): string {

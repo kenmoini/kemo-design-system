@@ -4,7 +4,8 @@ import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
 import { Button, Text } from '../../../components/ui'
 import { EmptyState } from '../../../widgets/empty-state'
 import { useReveal } from '../../../lib/use-reveal'
-import { formatCount, searchTopics, sortTopics, topContributors, weekStats } from '../content'
+import { searchTopics, sortTopics, topContributors, weekStats } from '../content'
+import { formatCount } from '../../../lib/format-count'
 import { ForumLayout } from '../forum-layout'
 import { focusSearch } from '../focus-search'
 import { ListStatus } from '../list-status'
@@ -17,7 +18,7 @@ import type {
   ForumTopic,
   ListFilter,
 } from '../types'
-import { useQuery } from '../use-query'
+import { useQuery } from '../../../lib/use-query'
 import { FeedRow } from './feed-row'
 import { DiscussionsRail, StartDiscussion } from './rail'
 

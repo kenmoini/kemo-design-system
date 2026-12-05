@@ -9,7 +9,6 @@ import {
   categoryAccent,
   firstParagraphText,
   forumVariants,
-  formatCount,
   groupReplies,
   hotTags,
   isQuestion,
@@ -153,11 +152,6 @@ describe('time and count formats', () => {
 
   it('writes the joined month', () => {
     expect(joinedLabel('2026-03-14T09:00:00Z')).toBe('Joined Mar 2026')
-  })
-
-  it('groups thousands', () => {
-    expect(formatCount(3902)).toBe('3,902')
-    expect(formatCount(7)).toBe('7')
   })
 
   it('abbreviates thousands with one decimal', () => {

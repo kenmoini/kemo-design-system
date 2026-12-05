@@ -3,18 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
 import { Button, Text } from '../../../components/ui'
 import { HostLink } from '../../../components/host-link/host-link'
-import {
-  abbreviate,
-  firstParagraphText,
-  formatCount,
-  pageOf,
-  replyCountOf,
-  vocabulary,
-} from '../content'
+import { abbreviate, firstParagraphText, pageOf, replyCountOf, vocabulary } from '../content'
+import { formatCount } from '../../../lib/format-count'
 import { Crumbs } from '../../../components/crumbs/crumbs'
 import { FollowButton } from '../follow-button'
 import { ForumLayout } from '../forum-layout'
-import { Pager, usePager } from '../pager'
+import { Pager, usePager } from '../../../components/pager/pager'
 import { CategoryBadge, RelativeTime, TopicBadges, TagBadge } from '../parts'
 import { ReplyComposer } from '../reply-composer'
 import { ShareButton } from '../share-button'

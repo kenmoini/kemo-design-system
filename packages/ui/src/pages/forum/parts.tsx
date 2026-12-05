@@ -4,14 +4,8 @@ import { Box, styled } from '../../../styled-system/jsx'
 import { Avatar, Badge } from '../../components/ui'
 import type { LinkComponent } from '../../lib/link-component'
 import { HostLink } from '../../components/host-link/host-link'
-import {
-  abbreviate,
-  absoluteTime,
-  categoryAccent,
-  formatCount,
-  isSolved,
-  relativeTime,
-} from './content'
+import { abbreviate, absoluteTime, categoryAccent, isSolved, relativeTime } from './content'
+import { formatCount } from '../../lib/format-count'
 import type { ForumCategory, ForumTag, ForumTopic, ForumUser } from './types'
 
 export function UserAvatar({ user, size }: { user: ForumUser; size: 'xs' | 'sm' | 'md' }) {

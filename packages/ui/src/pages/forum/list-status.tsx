@@ -1,5 +1,4 @@
-import { styled } from '../../../styled-system/jsx'
-import { formatCount } from './content'
+import { ListStatus as SharedListStatus } from '../../components/list-status/list-status'
 
 export type ListNoun = 'topics' | 'discussions' | 'questions' | 'results'
 
@@ -9,18 +8,13 @@ export interface ListStatusProps {
   noun: ListNoun
 }
 
-/**
- * A visually hidden live region that announces how many rows a list shows. Pages render it once,
- * unconditionally, so it stays mounted and its text changes between the list and a search.
- */
+/** The shared live region with the forum's wording: an empty search reads "No results". */
 export function ListStatus({ count, noun }: ListStatusProps) {
-  let text: string
-  if (count === null) text = ''
-  else if (count === 0) text = noun === 'results' ? 'No results' : `No ${noun} yet`
-  else text = `${formatCount(count)} ${count === 1 ? noun.slice(0, -1) : noun}`
   return (
-    <styled.p srOnly role="status" aria-live="polite">
-      {text}
-    </styled.p>
+    <SharedListStatus
+      count={count}
+      noun={noun}
+      empty={noun === 'results' ? 'No results' : undefined}
+    />
   )
 }

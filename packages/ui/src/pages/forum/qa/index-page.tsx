@@ -7,7 +7,6 @@ import { HostLink } from '../../../components/host-link/host-link'
 import {
   answeredRatio,
   cardCategories,
-  formatCount,
   hotTags,
   needsAnswer,
   openCount,
@@ -15,13 +14,14 @@ import {
   searchTopics,
   trendingTopics,
 } from '../content'
+import { formatCount } from '../../../lib/format-count'
 import { ForumLayout } from '../forum-layout'
 import { CategoryBadge } from '../parts'
 import { ListStatus } from '../list-status'
 import { SearchField } from '../search-field'
 import { SearchResults } from '../search-results'
 import type { ForumIndexPageProps, ForumTopic } from '../types'
-import { useQuery } from '../use-query'
+import { useQuery } from '../../../lib/use-query'
 import { QuestionCell, titleLink } from './question-cell'
 
 export function QaIndex(props: ForumIndexPageProps) {

@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { styled } from '../../../styled-system/jsx'
-import { IconButton, Pagination } from '../../components/ui'
+import { IconButton, Pagination } from '../ui'
 
 /** Page state for a list; goes back to page one when `resetKey` changes. */
 export function usePager(total: number, pageSize: number, resetKey: unknown) {
