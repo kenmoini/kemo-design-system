@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { HStack, Stack } from '../../../styled-system/jsx'
-import { Breadcrumb, Heading, Tabs, Text } from '../../components/ui'
-import { TabStripScroller } from '../../components/tab-strip-scroller/tab-strip-scroller'
+import { Breadcrumb, Heading, Text } from '../../components/ui'
+import { RouteTabs } from '../../components/route-tabs/route-tabs'
 import { StatusBadge } from './status-badge'
 import type { ResourceDetailShellProps } from './types'
 
@@ -80,21 +80,9 @@ export function ResourceDetailShell({
         ) : null}
       </HStack>
 
-      {/* Arrow keys move focus along the strip; Enter or a click follows the link. */}
-      <Tabs.Root value={activeTab} activationMode="manual" gap="6">
-        {/* The scroller wraps the list so the list's border and indicator are never clipped. */}
-        <TabStripScroller activeTab={activeTab}>
-          <Tabs.List w="max-content" minW="full">
-            {tabs.map((tab) => (
-              <Tabs.Trigger key={tab.id} value={tab.id} asChild whiteSpace="nowrap">
-                {link(tabHref(tab.id), tab.label)}
-              </Tabs.Trigger>
-            ))}
-            <Tabs.Indicator />
-          </Tabs.List>
-        </TabStripScroller>
-        <Tabs.Content value={activeTab}>{children}</Tabs.Content>
-      </Tabs.Root>
+      <RouteTabs tabs={tabs} activeTab={activeTab} tabHref={tabHref} linkComponent={HostLink}>
+        {children}
+      </RouteTabs>
     </Stack>
   )
 }

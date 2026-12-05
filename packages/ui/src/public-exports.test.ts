@@ -123,6 +123,7 @@ const PUBLIC = [
   'ResourceEventsTab',
   'ResourceYamlTab',
   'RoleForm',
+  'RouteTabs',
   'ScaleDialog',
   'SchemaBrowser',
   'ScopeBar',
