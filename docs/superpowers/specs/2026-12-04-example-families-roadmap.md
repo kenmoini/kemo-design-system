@@ -250,3 +250,23 @@ Every phase, before its last commit:
 2. Phase 0.2: research the 21 components' registry dependencies, then its mockup session (reference page
    grouping and the console Settings demo), spec and plan. Its research and mockups are prepared while
    Phase 0.1 is being built.
+
+## Changes made in the Phase 0.1 plan (they override the text above)
+
+Reading the code for the plan (`docs/superpowers/plans/2026-12-04-shared-lifts.md`) showed that several
+"duplicates" are different designs. Merging them would change existing pages, so the plan lifts one and
+leaves the rest, and records each leftover in `docs/known-issues.md`.
+
+- **`StatusBadge`:** the three are not one component. The generic one (tone, dot, label) moves to
+  `components/status-badge`; the access and forum ones are renamed (`EntityStatusBadge`, `TopicBadges`),
+  which clears the name collision in T1. `lib/tone` is dropped: the six tone switches set different
+  properties with different defaults.
+- **`Pager`:** the forum's pager becomes the shared one. The DataTable pagers and the blog grid's pager
+  keep their own size and selected style.
+- **`FilterChips`:** replaces the five forum rows. The blog's topic chips stay (an "All" chip, a smaller
+  size, and the Journal's own buttons).
+- **`section-index`:** only `OnThisPage` is lifted (`components/on-this-page`). `FaqIndex` is a different
+  design and stays in `pages/console` until Pricing decides whether it needs it.
+- **`SiteLayout`:** gains a `compact` prop for the forum's tighter phone header, so neither layout changes.
+- **Starter routes:** `/blank/fill`, `/blank/site` and `/blank/site-fill` are added so the two full-height
+  modes and `SiteFrame` have a page to be tested and photographed on.
