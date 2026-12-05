@@ -45,7 +45,18 @@ export function EntityDialog({
       onOpenChange={(details) => onOpenChange(details.open)}
       lazyMount
       unmountOnExit
-      size={size}
+      // Literal values, so Panda records every dialog size this can render.
+      size={
+        size === 'xs'
+          ? 'xs'
+          : size === 'sm'
+            ? 'sm'
+            : size === 'lg'
+              ? 'lg'
+              : size === 'xl'
+                ? 'xl'
+                : 'md'
+      }
       initialFocusEl={initialFocusEl}
       finalFocusEl={finalFocusEl}
       role={role}

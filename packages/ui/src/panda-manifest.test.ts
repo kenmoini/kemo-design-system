@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 // `panda lib` writes what Panda extracted from each module. A host without `staticCss` gets CSS only
 // for what this records, so every variant a shared wrapper can render must be recorded statically.
 const MANIFEST = join(import.meta.dirname, '../dist/panda/buildinfo.json')
+const PRESET = join(import.meta.dirname, '../dist/panda/preset.mjs')
 
 interface Manifest {
   strings: string[]
@@ -61,6 +62,11 @@ const EXPECTED: [file: string, names: string[]][] = [
   ['src/pages/console/blank-page.tsx', ['button--variant_solid', 'button--size_md']],
   ['src/pages/status/status-action.tsx', ['button--variant_solid', 'button--variant_plain']],
   ['src/pages/deployments/deployments-list-page.tsx', ['button--variant_solid', 'button--size_md']],
+  // `EntityDialog` passes `size` to `Dialog.Root` as a conditional between the five literal sizes.
+  [
+    'src/components/dialogs/entity-dialog.tsx',
+    ['xs', 'sm', 'md', 'lg', 'xl'].map((s) => `dialog__content--size_${s}`),
+  ],
 ]
 
 describe('the Panda manifest', () => {
@@ -68,5 +74,47 @@ describe('the Panda manifest', () => {
 
   it.each(EXPECTED)('records what %s can render', (file, names) => {
     expect(recorded(manifest, file)).toEqual(expect.arrayContaining(names))
+  })
+})
+
+// The built preset carries the recipes a host extends, with the component names each one tracks.
+interface Preset {
+  theme: {
+    extend: {
+      recipes: Record<string, { jsx?: (string | RegExp)[] }>
+      slotRecipes: Record<string, { jsx?: (string | RegExp)[] }>
+    }
+  }
+}
+
+async function loadPreset(): Promise<Preset> {
+  if (!existsSync(PRESET)) {
+    throw new Error(`${PRESET} is missing: run \`pnpm --filter @kemo/ui lib\` first.`)
+  }
+  return ((await import(/* @vite-ignore */ PRESET)) as { default: Preset }).default
+}
+
+describe('the built preset', () => {
+  it('tracks EntityDialog for the dialog recipe', async () => {
+    const { slotRecipes } = (await loadPreset()).theme.extend
+    expect(slotRecipes.dialog?.jsx).toContain('EntityDialog')
+  })
+
+  it('tracks the form fields that spread Input props for the input recipe', async () => {
+    const { recipes } = (await loadPreset()).theme.extend
+    expect(recipes.input?.jsx).toEqual(
+      expect.arrayContaining([
+        'Input',
+        'Field.Input',
+        'PasswordInput',
+        'TextField',
+        'PasswordField',
+      ]),
+    )
+  })
+
+  it('still tracks LinkButton and ActionButton for the button recipe', async () => {
+    const { recipes } = (await loadPreset()).theme.extend
+    expect(recipes.button?.jsx).toEqual(expect.arrayContaining(['LinkButton', 'ActionButton']))
   })
 })

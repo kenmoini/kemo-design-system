@@ -20,10 +20,17 @@ import { zIndex } from '~/theme/tokens/z-index'
 // `LinkButton` and `ActionButton` forward `variant` and `size` to Park's Button: track them for the
 // button recipe so their call sites' variants are extracted. `theme.extend` concatenates arrays only
 // across config layers, and this recipe is declared in this config, so its own `jsx` list is extended
-// here (the synced recipe file stays as Park ships it).
+// here (the synced recipe file stays as Park ships it). The same goes for `EntityDialog`, which
+// forwards `size` to the dialog recipe, and for the form fields that spread Park `Input` props
+// (`TextField`, `PasswordField`) for the input recipe.
 const trackedRecipes = {
   ...recipes,
   button: { ...recipes.button, jsx: [...(recipes.button.jsx ?? []), 'LinkButton', 'ActionButton'] },
+  input: { ...recipes.input, jsx: [...(recipes.input.jsx ?? []), 'TextField', 'PasswordField'] },
+}
+const trackedSlotRecipes = {
+  ...slotRecipes,
+  dialog: { ...slotRecipes.dialog, jsx: [...(slotRecipes.dialog.jsx ?? []), 'EntityDialog'] },
 }
 
 // Park UI uses Radix 12-step palettes; drop Panda's 50–950 color scale (documented by Park UI).
@@ -72,7 +79,7 @@ export default defineConfig({
     extend: {
       animationStyles,
       recipes: trackedRecipes,
-      slotRecipes,
+      slotRecipes: trackedSlotRecipes,
       keyframes,
       layerStyles,
       textStyles,

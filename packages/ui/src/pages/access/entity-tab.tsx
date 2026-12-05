@@ -309,7 +309,18 @@ export function createEntityTab<
           }}
           title={title}
           description={description}
-          size={size}
+          // Literal values, so Panda records every dialog size the tab can open.
+          size={
+            size === 'xs'
+              ? 'xs'
+              : size === 'sm'
+                ? 'sm'
+                : size === 'md'
+                  ? 'md'
+                  : size === 'xl'
+                    ? 'xl'
+                    : 'lg'
+          }
           finalFocusEl={returnFocus}
         >
           <Fragment key={dialog.key}>{body}</Fragment>
