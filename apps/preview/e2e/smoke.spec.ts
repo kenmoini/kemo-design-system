@@ -129,7 +129,7 @@ test('panel navigates and closes', async ({ page }) => {
   await buttonsLink.click()
 
   await expect(page).toHaveURL(/\/components\/buttons$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Buttons' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible()
   await expect(dialog).not.toBeVisible()
 
   await trigger.click()

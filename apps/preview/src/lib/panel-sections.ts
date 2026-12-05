@@ -1,3 +1,5 @@
+import { componentGroups } from './component-groups'
+
 export interface PanelRoute {
   href: string
   label: string
@@ -66,11 +68,9 @@ export const panelSections: PanelSection[] = [
   },
   {
     title: 'Components',
-    routes: [
-      { href: '/components/buttons', label: 'Buttons' },
-      { href: '/components/forms', label: 'Forms' },
-      { href: '/components/surfaces', label: 'Surfaces' },
-      { href: '/components/typography', label: 'Typography' },
-    ],
+    routes: componentGroups.map((group) => ({
+      href: '/components/' + group.id,
+      label: group.title,
+    })),
   },
 ]

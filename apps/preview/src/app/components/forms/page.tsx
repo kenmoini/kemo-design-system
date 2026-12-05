@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { Checkbox, Field, Fieldset, Input, InputGroup, PasswordInput } from '@kemo/ui'
 import { SearchIcon } from 'lucide-react'
-import { PageHeader } from '@/components/page-header'
-import { Section } from '@/components/section'
+import { ComponentSection } from '@/components/reference/component-section'
+import { ReferenceShell } from '@/components/reference/reference-shell'
 import { Grid, HStack, Stack } from '../../../../styled-system/jsx'
 
 const fieldsets: {
@@ -33,16 +33,12 @@ const fieldsets: {
   },
 ]
 
-export const metadata: Metadata = { title: 'Forms' }
+export const metadata: Metadata = { title: 'Forms · Components' }
 
 export default function FormsPage() {
   return (
-    <>
-      <PageHeader title="Forms">
-        Fields with text and password inputs in their default, invalid and disabled states, input
-        groups, fieldsets and checkboxes.
-      </PageHeader>
-      <Section title="Inputs">
+    <ReferenceShell group="forms">
+      <ComponentSection title="Inputs">
         <Grid columns={{ base: 1, md: 3 }} gap="6">
           <Field.Root>
             <Field.Label>Email</Field.Label>
@@ -75,8 +71,8 @@ export default function FormsPage() {
             <Field.HelperText>Editing is turned off.</Field.HelperText>
           </Field.Root>
         </Grid>
-      </Section>
-      <Section title="Input group">
+      </ComponentSection>
+      <ComponentSection title="Input group">
         <Grid columns={{ base: 1, md: 3 }} gap="6">
           <Field.Root>
             <Field.Label>Search</Field.Label>
@@ -100,8 +96,8 @@ export default function FormsPage() {
             <Field.HelperText>Start and end elements.</Field.HelperText>
           </Field.Root>
         </Grid>
-      </Section>
-      <Section title="Fieldset">
+      </ComponentSection>
+      <ComponentSection title="Fieldset">
         <Stack gap="8">
           {fieldsets.map((fieldset) => (
             <Fieldset.Root
@@ -132,8 +128,8 @@ export default function FormsPage() {
             </Fieldset.Root>
           ))}
         </Stack>
-      </Section>
-      <Section title="Checkbox">
+      </ComponentSection>
+      <ComponentSection title="Checkbox">
         <HStack gap="6">
           <Checkbox.Root>
             <Checkbox.HiddenInput />
@@ -150,7 +146,7 @@ export default function FormsPage() {
             <Checkbox.Label>Accept the terms</Checkbox.Label>
           </Checkbox.Root>
         </HStack>
-      </Section>
-    </>
+      </ComponentSection>
+    </ReferenceShell>
   )
 }

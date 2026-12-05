@@ -1,20 +1,7 @@
 import type { ReactNode } from 'react'
-import { Stack } from '../../../styled-system/jsx'
 
-// Wide column for the component pages; the bottom padding keeps the last section clear of the
-// floating preview-panel button.
+// Each reference page renders its own `ReferenceShell` (the single `main`), so the layout only
+// passes the page through.
 export default function ComponentsLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <Stack
-      as="main"
-      gap="12"
-      maxWidth="4xl"
-      marginInline="auto"
-      paddingInline="6"
-      paddingTop="10"
-      paddingBottom="24"
-    >
-      {children}
-    </Stack>
-  )
+  return children
 }

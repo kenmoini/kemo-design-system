@@ -10,22 +10,18 @@ import {
   Spinner,
   Text,
 } from '@kemo/ui'
-import { PageHeader } from '@/components/page-header'
-import { Section } from '@/components/section'
+import { ComponentSection } from '@/components/reference/component-section'
+import { ReferenceShell } from '@/components/reference/reference-shell'
 import { HStack, Stack } from '../../../../styled-system/jsx'
 
 const spinnerSizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
 
-export const metadata: Metadata = { title: 'Surfaces' }
+export const metadata: Metadata = { title: 'Surfaces · Components' }
 
 export default function SurfacesPage() {
   return (
-    <>
-      <PageHeader title="Surfaces">
-        Cards with a header, body and footer, an alert, and loading indicators: skeletons, spinners
-        and loaders.
-      </PageHeader>
-      <Section title="Card">
+    <ReferenceShell group="surfaces">
+      <ComponentSection title="Card">
         <Card.Root maxWidth="md">
           <Card.Header>
             <Card.Title>Team workspace</Card.Title>
@@ -39,8 +35,8 @@ export default function SurfacesPage() {
             <Button>Invite</Button>
           </Card.Footer>
         </Card.Root>
-      </Section>
-      <Section title="Alert">
+      </ComponentSection>
+      <ComponentSection title="Alert">
         <Alert.Root>
           <Alert.Indicator />
           <Alert.Content>
@@ -50,15 +46,15 @@ export default function SurfacesPage() {
             </Alert.Description>
           </Alert.Content>
         </Alert.Root>
-      </Section>
-      <Section title="Skeleton">
+      </ComponentSection>
+      <ComponentSection title="Skeleton">
         <HStack gap="4" alignItems="flex-start" maxWidth="md">
           <SkeletonCircle boxSize="12" />
           <SkeletonText noOfLines={3} />
         </HStack>
         <Skeleton height="24" maxWidth="md" />
-      </Section>
-      <Section title="Spinner">
+      </ComponentSection>
+      <ComponentSection title="Spinner">
         <HStack gap="6" flexWrap="wrap">
           {spinnerSizes.map((size) => (
             <HStack key={size} gap="2">
@@ -69,8 +65,8 @@ export default function SurfacesPage() {
             </HStack>
           ))}
         </HStack>
-      </Section>
-      <Section title="Loader">
+      </ComponentSection>
+      <ComponentSection title="Loader">
         <Stack gap="3" alignItems="flex-start">
           <HStack gap="3">
             <Text width="32" textStyle="sm" color="fg.muted">
@@ -105,7 +101,7 @@ export default function SurfacesPage() {
             </Button>
           </HStack>
         </Stack>
-      </Section>
-    </>
+      </ComponentSection>
+    </ReferenceShell>
   )
 }

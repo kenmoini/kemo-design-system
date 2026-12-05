@@ -1,21 +1,18 @@
 import type { Metadata } from 'next'
 import { Heading, Icon, Link, Text } from '@kemo/ui'
 import { BellIcon, HeartIcon, StarIcon } from 'lucide-react'
-import { PageHeader } from '@/components/page-header'
-import { Section } from '@/components/section'
+import { ComponentSection } from '@/components/reference/component-section'
+import { ReferenceShell } from '@/components/reference/reference-shell'
 import { HStack, Stack } from '../../../../styled-system/jsx'
 
 const iconSizes = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl'] as const
 
-export const metadata: Metadata = { title: 'Typography' }
+export const metadata: Metadata = { title: 'Type · Components' }
 
 export default function TypographyPage() {
   return (
-    <>
-      <PageHeader title="Typography">
-        Headings, body text, links and icons, all set in DM Sans.
-      </PageHeader>
-      <Section title="Heading">
+    <ReferenceShell group="typography">
+      <ComponentSection title="Heading">
         <Stack gap="3">
           <Heading as="h3" textStyle="3xl">
             Heading 3xl
@@ -27,8 +24,8 @@ export default function TypographyPage() {
             Heading lg
           </Heading>
         </Stack>
-      </Section>
-      <Section title="Text">
+      </ComponentSection>
+      <ComponentSection title="Text">
         <Stack gap="3">
           <Text>
             Body text sets in DM Sans. The quick brown fox jumps over the lazy dog, 0123456789.
@@ -37,13 +34,13 @@ export default function TypographyPage() {
             Muted small text for hints and captions.
           </Text>
         </Stack>
-      </Section>
-      <Section title="Link">
+      </ComponentSection>
+      <ComponentSection title="Link">
         <Text>
           Links look like this: <Link href="https://park-ui.com">Park UI documentation</Link>.
         </Text>
-      </Section>
-      <Section title="Icon">
+      </ComponentSection>
+      <ComponentSection title="Icon">
         <Stack gap="3">
           <HStack gap="4">
             <Text width="20" textStyle="sm" color="fg.muted">
@@ -67,7 +64,7 @@ export default function TypographyPage() {
             </Icon>
           </HStack>
         </Stack>
-      </Section>
-    </>
+      </ComponentSection>
+    </ReferenceShell>
   )
 }

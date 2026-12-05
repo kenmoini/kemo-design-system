@@ -1,24 +1,20 @@
 import type { Metadata } from 'next'
-import { Badge, Button, ButtonGroup, CloseButton, IconButton, Text } from '@kemo/ui'
+import { Button, ButtonGroup, CloseButton, IconButton, Text } from '@kemo/ui'
 import { PlusIcon } from 'lucide-react'
-import { PageHeader } from '@/components/page-header'
-import { Section } from '@/components/section'
+import { ComponentSection } from '@/components/reference/component-section'
+import { ReferenceShell } from '@/components/reference/reference-shell'
 import { HStack, Stack } from '../../../../styled-system/jsx'
 
 const buttonVariants = ['solid', 'subtle', 'surface', 'outline', 'plain'] as const
 const buttonSizes = ['xs', 'sm', 'md', 'lg'] as const
 const groupLabels = ['Day', 'Week', 'Month'] as const
 
-export const metadata: Metadata = { title: 'Buttons' }
+export const metadata: Metadata = { title: 'Buttons · Components' }
 
 export default function ButtonsPage() {
   return (
-    <>
-      <PageHeader title="Buttons">
-        Every button variant at every size, the loading state, button groups, icon and close
-        buttons, and badges.
-      </PageHeader>
-      <Section title="Button">
+    <ReferenceShell group="buttons">
+      <ComponentSection title="Button">
         <Stack gap="3">
           {buttonVariants.map((variant) => (
             <HStack key={variant} gap="3" flexWrap="wrap">
@@ -41,8 +37,8 @@ export default function ButtonsPage() {
             </Button>
           </HStack>
         </Stack>
-      </Section>
-      <Section title="Icon button">
+      </ComponentSection>
+      <ComponentSection title="Icon button">
         <HStack gap="3">
           <IconButton aria-label="Add (solid)">
             <PlusIcon />
@@ -54,8 +50,8 @@ export default function ButtonsPage() {
             <PlusIcon />
           </IconButton>
         </HStack>
-      </Section>
-      <Section title="Button group">
+      </ComponentSection>
+      <ComponentSection title="Button group">
         <Stack gap="3">
           <HStack gap="3">
             <Text width="20" textStyle="sm" color="fg.muted">
@@ -100,8 +96,8 @@ export default function ButtonsPage() {
             </ButtonGroup>
           </HStack>
         </Stack>
-      </Section>
-      <Section title="Close button">
+      </ComponentSection>
+      <ComponentSection title="Close button">
         <Stack gap="3">
           {buttonVariants.map((variant) => (
             <HStack key={variant} gap="3">
@@ -120,15 +116,7 @@ export default function ButtonsPage() {
             ))}
           </HStack>
         </Stack>
-      </Section>
-      <Section title="Badge">
-        <HStack gap="3">
-          <Badge variant="solid">Solid</Badge>
-          <Badge variant="surface">Surface</Badge>
-          <Badge variant="subtle">Subtle</Badge>
-          <Badge variant="outline">Outline</Badge>
-        </HStack>
-      </Section>
-    </>
+      </ComponentSection>
+    </ReferenceShell>
   )
 }
