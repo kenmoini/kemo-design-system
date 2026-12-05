@@ -11,9 +11,12 @@ import {
   findMissingPalettes,
   portSource,
   raiseDropdownLayer,
+  radioCardSubtleBorder,
   requiredIndicatorColor,
   registerRecipe,
   skeletonCircleRadius,
+  sliderOrientation,
+  sliderRing,
   trackPasswordInput,
 } from './port.mjs'
 
@@ -268,4 +271,42 @@ test('portSource gives the accordion focus ring a real token, in accordion.ts on
   assert.equal(portSource(out, path, UI_ROOT), out)
   assert.equal(accordionFocusRing(out), out)
   assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
+})
+
+test('portSource gives the radio card subtle border a real token, in radio-card-group.ts only, once', () => {
+  const src = `item: {\n  background: 'gray.subtle.bg',\n  color: 'gray.subtle.fg',\n},\nitemControl: {\n  borderWidth: '1px',\n  borderColor: 'gray.subtle.border',\n},\n`
+  const path = 'packages/ui/src/theme/recipes/radio-card-group.ts'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(out, /borderColor: 'gray\.outline\.border',/)
+  assert.match(out, /background: 'gray\.subtle\.bg',/)
+  assert.match(out, /color: 'gray\.subtle\.fg',/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(radioCardSubtleBorder(out), out)
+  assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
+})
+
+test('portSource fixes the slider thumb focus ring, in slider.ts only, once', () => {
+  const src = `_focusVisible: {\n        ring: '2px',\n        ringColor: 'colorPalette.solid',\n        ringOffset: '2px',\n        ringOffsetColor: 'bg',\n      },\n`
+  const path = 'packages/ui/src/theme/recipes/slider.ts'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(out, /ringColor: 'colorPalette\.solid\.bg',/)
+  assert.match(out, /ringOffset: '2px',/)
+  assert.doesNotMatch(out, /ringOffsetColor/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(sliderRing(out), out)
+  assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
+})
+
+test('portSource forwards orientation from the slider root, in slider.tsx only, once', () => {
+  const src = `export const Root = withProvider(Slider.Root, 'root')\nexport const RootProvider = withProvider(Slider.RootProvider, 'root')\n`
+  const path = 'packages/ui/src/components/ui/slider.tsx'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(
+    out,
+    /export const Root = withProvider\(Slider\.Root, 'root', \{\n {2}forwardProps: \['orientation'\],\n\}\)/,
+  )
+  assert.match(out, /RootProvider = withProvider\(Slider\.RootProvider, 'root'\)/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(sliderOrientation(out), out)
+  assert.equal(portSource(src, 'packages/ui/src/components/ui/segment-group.tsx', UI_ROOT), src)
 })

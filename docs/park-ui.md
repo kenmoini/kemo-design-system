@@ -35,6 +35,11 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
   token here, so it was invisible with a neutral accent)
 - the accordion recipe's focus ring uses `colorPalette.solid.bg` (Park's `colorPalette.focusRing` is not a
   token here)
+- the radio card recipe's subtle border uses `gray.outline.border` (Park's `gray.subtle.border` is not a
+  token here)
+- the slider recipe's thumb focus ring uses `colorPalette.solid.bg` (Park's `colorPalette.solid` names a
+  group) and drops `ringOffsetColor`, which is not a Panda utility in this setup
+- `Slider.Root` lists `forwardProps: ['orientation']`, so the recipe's vertical variant reaches Ark
 - the skeleton recipe gets a compound variant so `SkeletonCircle` keeps a full radius over the loading
   radius
 - in every recipe under `theme/recipes/`, `zIndex: 'dropdown'` and `'zIndex.dropdown'` become `popover`, so

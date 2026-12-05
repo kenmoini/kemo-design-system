@@ -77,6 +77,26 @@ export function accordionFocusRing(source) {
   return source.replace(/(['"])colorPalette\.focusRing\1/g, "'colorPalette.solid.bg'")
 }
 
+/** Use a token this theme has for the radio card's subtle border (`gray.subtle.border` is not one). Idempotent. */
+export function radioCardSubtleBorder(source) {
+  return source.replace(/(['"])gray\.subtle\.border\1/g, "'gray.outline.border'")
+}
+
+/** Slider thumb focus ring: `colorPalette.solid` names a group, and `ringOffsetColor` is no utility here. Idempotent. */
+export function sliderRing(source) {
+  return source
+    .replace(/(ringColor:\s*)(['"])colorPalette\.solid\2/, "$1'colorPalette.solid.bg'")
+    .replace(/^[ \t]*ringOffsetColor:[^\n]*\n/m, '')
+}
+
+/** Pass `orientation` through the slider root's style context to Ark, as segment-group does. Idempotent. */
+export function sliderOrientation(source) {
+  return source.replace(
+    /(export const Root = withProvider\(Slider\.Root, (['"])root\2)\)/,
+    "$1, {\n  forwardProps: ['orientation'],\n})",
+  )
+}
+
 /** Apply the Panda v1 -> v2 transforms to one registry file. Idempotent. */
 export function portSource(source, filePath, uiRoot) {
   let rel = toPosix(path.relative(path.dirname(filePath), uiRoot))
@@ -92,6 +112,9 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'card.tsx') out = cardFooterAsDiv(out)
   if (path.basename(filePath) === 'field.ts') out = requiredIndicatorColor(out)
   if (path.basename(filePath) === 'accordion.ts') out = accordionFocusRing(out)
+  if (path.basename(filePath) === 'radio-card-group.ts') out = radioCardSubtleBorder(out)
+  if (path.basename(filePath) === 'slider.ts') out = sliderRing(out)
+  if (path.basename(filePath) === 'slider.tsx') out = sliderOrientation(out)
   if (path.basename(filePath) === 'skeleton.ts') out = skeletonCircleRadius(out)
   if (toPosix(filePath).includes('/theme/recipes/')) out = raiseDropdownLayer(out)
   return out

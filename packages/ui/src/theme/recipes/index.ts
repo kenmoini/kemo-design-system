@@ -1,3 +1,7 @@
+import { slider } from './slider'
+import { radioCardGroup } from './radio-card-group'
+import { ratingGroup } from './rating-group'
+import { toggleGroup } from './toggle-group'
 import { clipboard } from './clipboard'
 import { editable } from './editable'
 import { pinInput } from './pin-input'
@@ -85,14 +89,18 @@ export const slotRecipes = {
   pinInput,
   popover,
   progress,
+  radioCardGroup,
   radioGroup,
+  ratingGroup,
   scrollArea,
   segmentGroup,
   select,
+  slider,
   splitter,
   switchRecipe,
   table,
   tabs,
   tagsInput,
+  toggleGroup,
   tooltip,
 }
