@@ -17,7 +17,7 @@ export function SearchField({ variant, binding, size, label }: SearchFieldProps)
   return (
     <SharedSearchField
       binding={binding}
-      placeholder={vocabulary[variant].searchPlaceholder}
+      placeholder={label ?? vocabulary[variant].searchPlaceholder}
       size={size}
       label={label}
     />
