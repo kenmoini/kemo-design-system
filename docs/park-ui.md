@@ -33,6 +33,8 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
 - `Card.Footer` renders a `div` instead of Park's `h3`, so footer buttons are not inside a heading
 - the field recipe's required asterisk uses `colorPalette.solid.bg` (Park's `colorPalette.solid` is not a
   token here, so it was invisible with a neutral accent)
+- the accordion recipe's focus ring uses `colorPalette.solid.bg` (Park's `colorPalette.focusRing` is not a
+  token here)
 - the skeleton recipe gets a compound variant so `SkeletonCircle` keeps a full radius over the loading
   radius
 - in every recipe under `theme/recipes/`, `zIndex: 'dropdown'` and `'zIndex.dropdown'` become `popover`, so

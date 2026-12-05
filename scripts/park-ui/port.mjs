@@ -72,6 +72,11 @@ export function raiseDropdownLayer(source) {
     .replace(/(['"]zIndex\.)dropdown(['"])/g, '$1popover$2')
 }
 
+/** Use a token this theme has for the accordion's focus ring (`colorPalette.focusRing` is not one). Idempotent. */
+export function accordionFocusRing(source) {
+  return source.replace(/(['"])colorPalette\.focusRing\1/g, "'colorPalette.solid.bg'")
+}
+
 /** Apply the Panda v1 -> v2 transforms to one registry file. Idempotent. */
 export function portSource(source, filePath, uiRoot) {
   let rel = toPosix(path.relative(path.dirname(filePath), uiRoot))
@@ -86,6 +91,7 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'input.ts') out = trackPasswordInput(out)
   if (path.basename(filePath) === 'card.tsx') out = cardFooterAsDiv(out)
   if (path.basename(filePath) === 'field.ts') out = requiredIndicatorColor(out)
+  if (path.basename(filePath) === 'accordion.ts') out = accordionFocusRing(out)
   if (path.basename(filePath) === 'skeleton.ts') out = skeletonCircleRadius(out)
   if (toPosix(filePath).includes('/theme/recipes/')) out = raiseDropdownLayer(out)
   return out

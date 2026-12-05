@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  accordionFocusRing,
   appendColor,
   appendExport,
   cardFooterAsDiv,
@@ -256,4 +257,15 @@ test('portSource raises the dropdown layer in recipes, once', () => {
   assert.equal(raiseDropdownLayer(outMenu), outMenu)
   // Not a recipe file: untouched.
   assert.equal(portSource(select, 'packages/ui/src/components/ui/select.tsx', UI_ROOT), select)
+})
+
+test('portSource gives the accordion focus ring a real token, in accordion.ts only, once', () => {
+  const src = `_focusVisible: {\n  outline: '2px solid',\n  outlineColor: 'colorPalette.focusRing',\n},\n`
+  const path = 'packages/ui/src/theme/recipes/accordion.ts'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(out, /outlineColor: 'colorPalette\.solid\.bg',/)
+  assert.doesNotMatch(out, /focusRing/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(accordionFocusRing(out), out)
+  assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
 })

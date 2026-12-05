@@ -1,3 +1,7 @@
+import { accordion } from './accordion'
+import { carousel } from './carousel'
+import { splitter } from './splitter'
+import { collapsible } from './collapsible'
 import { hoverCard } from './hover-card'
 import { popover } from './popover'
 import { code } from './code'
@@ -54,11 +58,14 @@ export const recipes = {
   textarea,
 }
 export const slotRecipes = {
+  accordion,
   alert,
   avatar,
   breadcrumb,
   card,
+  carousel,
   checkbox,
+  collapsible,
   dialog,
   drawer,
   field,
@@ -74,6 +81,7 @@ export const slotRecipes = {
   scrollArea,
   segmentGroup,
   select,
+  splitter,
   switchRecipe,
   table,
   tabs,
