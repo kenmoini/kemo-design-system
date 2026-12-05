@@ -280,6 +280,28 @@ test.describe('component reference pages', () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm install @kemo/ui')
   })
 
+  test('/components/data-display badges and code pick up their colour palette', async ({
+    page,
+  }) => {
+    await open(page, '/components/data-display')
+
+    const section = page.locator('section', { has: page.locator('h2#badge') })
+    const colour = (name: string) =>
+      section
+        .locator('div', { hasText: new RegExp(`^${name}$`) })
+        .last()
+        .evaluate((node) => getComputedStyle(node).color)
+    expect(await colour('orange')).not.toBe(await colour('gray'))
+    expect(await colour('red')).not.toBe(await colour('gray'))
+
+    const code = page.locator('section', { has: page.locator('h2#code') })
+    const codeColour = (name: string) =>
+      code
+        .locator('code', { hasText: new RegExp(`^${name}$`) })
+        .evaluate((node) => getComputedStyle(node).color)
+    expect(await codeColour('orange')).not.toBe(await codeColour('gray'))
+  })
+
   test('the panel lists the nine groups in order', async ({ page }) => {
     await open(page, '/')
     await page.getByTestId('preview-panel-trigger').click()

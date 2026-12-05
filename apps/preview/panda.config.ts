@@ -7,6 +7,11 @@ export default defineConfig({
   include: ['./src/**/*.{ts,tsx}'],
   outdir: 'styled-system',
   jsxFramework: 'react',
-  // The preview renders every recipe variant; the library itself never sets staticCss.
-  staticCss: { recipes: '*' },
+  // The preview renders every recipe variant, and the reference pages and the Settings demo pass a
+  // colour palette chosen at runtime, so every palette's class is generated up front. The library
+  // itself never sets staticCss.
+  staticCss: {
+    recipes: '*',
+    css: [{ properties: { colorPalette: ['gray', 'red', 'green', 'blue', 'orange', 'amber'] } }],
+  },
 })

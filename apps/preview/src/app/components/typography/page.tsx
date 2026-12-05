@@ -15,6 +15,12 @@ export default function TypographyPage() {
     <ReferenceShell group="typography">
       <ComponentSection title="Heading">
         <Stack gap="3">
+          <Heading as="h3" textStyle="7xl" overflowWrap="anywhere">
+            Heading 7xl
+          </Heading>
+          <Heading as="h3" textStyle="6xl" overflowWrap="anywhere">
+            Heading 6xl
+          </Heading>
           <Heading as="h3" textStyle="5xl">
             Heading 5xl
           </Heading>
