@@ -81,6 +81,7 @@ const PUBLIC = [
   'FilterChips',
   'Field',
   'Fieldset',
+  'FileUpload',
   'ForbiddenPage',
   'ForgotPasswordPage',
   'FormError',

@@ -43,6 +43,9 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
 - `Image` passes `fit` and `align` as an inline `style` (`objectFit`, `objectPosition`, then the caller's
   own `style`), because Panda cannot extract runtime style-prop values; the two props are typed as plain
   CSS values (`CSSProperties`), since an inline style takes no responsive value
+- `FileUpload` imports `Span` from `./span` (Park's `@/components/ui` alias would be a cycle through the
+  barrel), guards `acceptedFiles[0]?.name` for `noUncheckedIndexedAccess`, and declares the empty list props
+  as a type alias instead of an empty interface
 - the skeleton recipe gets a compound variant so `SkeletonCircle` keeps a full radius over the loading
   radius
 - the date picker and color picker recipes animate with `fade-in` and `fade-out` (Park's `fadeIn` and

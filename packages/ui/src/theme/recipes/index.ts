@@ -1,3 +1,4 @@
+import { fileUpload } from './file-upload'
 import { colorPicker } from './color-picker'
 import { datePicker } from './date-picker'
 import { combobox } from './combobox'
@@ -87,6 +88,7 @@ export const slotRecipes = {
   editable,
   field,
   fieldset,
+  fileUpload,
   hoverCard,
   inputGroup,
   menu,

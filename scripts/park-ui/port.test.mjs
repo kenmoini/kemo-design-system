@@ -10,6 +10,7 @@ import {
   colorPickerVars,
   datePickerTokens,
   detectRecipeKind,
+  fileUploadFixes,
   findMissingPalettes,
   imageInlineFit,
   pickerKeyframes,
@@ -368,4 +369,18 @@ test('portSource gives the color picker swatch real tokens, in color-picker.ts o
   assert.equal(portSource(out, path, UI_ROOT), out)
   assert.equal(colorPickerVars(out), out)
   assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
+})
+
+test('portSource fixes the file upload component for this library, in file-upload.tsx only, once', () => {
+  const src = `import { Span } from '@/components/ui'\n\ninterface FileUploadListProps extends ItemsBaseProps {}\n\n      if (acceptedFiles.length === 1) {\n        return acceptedFiles[0].name\n      }\n`
+  const path = 'packages/ui/src/components/ui/file-upload.tsx'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(out, /import \{ Span \} from '\.\/span'/)
+  assert.doesNotMatch(out, /@\/components\/ui/)
+  assert.match(out, /type FileUploadListProps = ItemsBaseProps\n/)
+  assert.doesNotMatch(out, /interface FileUploadListProps/)
+  assert.match(out, /return acceptedFiles\[0\]\?\.name \?\? fallback/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(fileUploadFixes(out), out)
+  assert.equal(portSource(src, 'packages/ui/src/components/ui/card.tsx', UI_ROOT), src)
 })

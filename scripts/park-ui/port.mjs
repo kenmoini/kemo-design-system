@@ -144,6 +144,17 @@ export function colorPickerVars(source) {
     .replace(/var\(--colors-bg-default\)/g, 'var(--colors-canvas)')
 }
 
+/**
+ * File upload: import `Span` from its own file (the folder barrel would be a cycle), guard the indexed
+ * read for `noUncheckedIndexedAccess`, and declare the empty list props as a type alias. Idempotent.
+ */
+export function fileUploadFixes(source) {
+  return source
+    .replace(/import \{ Span \} from (['"])@\/components\/ui\1/, "import { Span } from './span'")
+    .replace(/interface (FileUploadListProps) extends (\w+) \{\}/, 'type $1 = $2')
+    .replace(/return acceptedFiles\[0\]\.name\b/, 'return acceptedFiles[0]?.name ?? fallback')
+}
+
 /** Apply the Panda v1 -> v2 transforms to one registry file. Idempotent. */
 export function portSource(source, filePath, uiRoot) {
   let rel = toPosix(path.relative(path.dirname(filePath), uiRoot))
@@ -162,6 +173,7 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'radio-card-group.ts') out = radioCardSubtleBorder(out)
   if (path.basename(filePath) === 'slider.ts') out = sliderRing(out)
   if (path.basename(filePath) === 'slider.tsx') out = sliderOrientation(out)
+  if (path.basename(filePath) === 'file-upload.tsx') out = fileUploadFixes(out)
   if (path.basename(filePath) === 'image.tsx') out = imageInlineFit(out)
   if (['date-picker.ts', 'color-picker.ts'].includes(path.basename(filePath)))
     out = pickerKeyframes(out)
