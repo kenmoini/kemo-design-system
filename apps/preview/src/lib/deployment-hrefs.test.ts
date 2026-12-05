@@ -19,4 +19,10 @@ describe('deployment hrefs', () => {
       '/deployments/created?cluster=prod-us-east&namespace=checkout&name=my-api&tab=events',
     )
   })
+
+  it('keeps a slash in the name instead of dropping what follows it', () => {
+    expect(deploymentHref('prod-us-east/checkout/a/b')).toBe(
+      '/deployments/created?cluster=prod-us-east&namespace=checkout&name=a%2Fb',
+    )
+  })
 })

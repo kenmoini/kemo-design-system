@@ -159,7 +159,8 @@ the build. With both unset the build is the standalone one.
 | `make pages-e2e`   | `make pages-build`, then the smoke suite (`pnpm --filter @kemo/preview test:e2e:pages`)                |
 
 `make pages-build` runs `next build`, which writes `.next` too, replacing the standalone build there.
-Run `make build` again before `make start` or `make e2e`.
+Run `make build` again before `make start`, `pnpm test:e2e` or `pnpm gallery`, which use the build
+as it is (`make e2e` and `make gallery` build first).
 
 `scripts/pages/serve.mjs` is a small server with no dependencies. It answers only under the base
 path, serves a folder through its `index.html`, finds `/page` in `page.html`, redirects a folder
@@ -171,8 +172,10 @@ is styled with DM Sans, that the base path and a page without its trailing slash
 that a panel link navigates client-side, that the forum search reads `?q=`, that a created topic
 and a created Deployment open on their placeholder pages, that the error boundary and an unknown
 address (a 404 with the not-found page) render, and that no link in the pages or the preview panel
-leaves the base path. Each test also fails on a console error. The suite and its Playwright config write the base path `/kemo-design-system` out in
-full, as does the workflow, so changing `PAGES_BASE_PATH` means changing them too.
+leaves the base path. Each test also fails on a console error. The suite and its Playwright config
+read the base path from the `PAGES_BASE_PATH` environment variable, which `make pages-e2e` sets from
+the Makefile's value and which defaults to `/kemo-design-system`; the workflow writes the base path
+out in full, so changing `PAGES_BASE_PATH` means changing the workflow too.
 
 Every page of the export is a folder with an `index.html`, so its address ends with a slash:
 `/dashboard/`, `/forum/boards/`. The host redirects the address without it. Two routes are placeholders
@@ -188,8 +191,11 @@ the 404 page (see [Forum pages](forum-pages.md) and [Deployments pages](deployme
 
 One setting is made once, in the repository: Settings, Pages, Source set to "GitHub Actions". The
 `pages-deploy` job then publishes to the `github-pages` environment, with the `pages: write` and
-`id-token: write` permissions it declares. A fork or a recreated repository has
-to set it again, and serves under its own name, so its base path changes as well.
+`id-token: write` permissions it declares. A fork or a recreated repository has to set it again, and
+a fork must also enable Actions for the workflow to run. A fork keeps the repository name, so its
+base path stays `/kemo-design-system` and only the host changes; the base path changes only if the
+repository is renamed or the site gets a custom domain, and then `PAGES_BASE_PATH` and the workflow
+change with it.
 
 ## Container
 

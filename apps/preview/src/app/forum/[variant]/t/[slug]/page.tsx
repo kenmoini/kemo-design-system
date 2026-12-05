@@ -18,7 +18,8 @@ export function generateStaticParams() {
   )
 }
 
-/** The variation and slug a URL names; an unknown variation is a 404 (the slug is the page's). */
+/** The variation and slug a URL names; an unknown variation is a 404. The slug is not checked here:
+ * `dynamicParams = false` already answers 404 for any slug `generateStaticParams` did not list. */
 async function resolveTopic(params: ForumTopicRouteProps['params']) {
   const { variant, slug } = await params
   if (!Object.hasOwn(forumVariants, variant)) notFound()
@@ -27,6 +28,8 @@ async function resolveTopic(params: ForumTopicRouteProps['params']) {
 
 export async function generateMetadata({ params }: ForumTopicRouteProps): Promise<Metadata> {
   const { slug } = await resolveTopic(params)
+  // `find` can return nothing as far as the types go; every listed slug is a seeded topic's, so the
+  // fallback never shows.
   return { title: forumTopics.find((topic) => topic.slug === slug)?.title ?? 'Topic' }
 }
 

@@ -15,7 +15,9 @@ const seededIds = new Set(
  */
 export function deploymentHref(id: string, tab: DeploymentTab = 'overview') {
   if (seededIds.has(id)) return `/deployments/${id}${tab === 'overview' ? '' : `/${tab}`}`
-  const [cluster = '', namespace = '', name = ''] = id.split('/')
+  // Cluster and namespace never hold a slash; what follows them is the name, whole.
+  const [cluster = '', namespace = '', ...rest] = id.split('/')
+  const name = rest.join('/')
   const query = new URLSearchParams({ cluster, namespace, name })
   if (tab !== 'overview') query.set('tab', tab)
   return `/deployments/created?${query}`
