@@ -1,7 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
 import { guardErrors, hydrated } from '../e2e/helpers'
 
-const BASE = '/kemo-design-system'
+// The base path the export was built with (the Makefile's `PAGES_BASE_PATH`).
+const BASE = process.env.PAGES_BASE_PATH ?? '/kemo-design-system'
 
 const errors = guardErrors(test)
 
@@ -43,6 +44,22 @@ test('a panel link navigates client-side and stays under the base path', async (
   await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible()
   // The document was not reloaded.
   expect(await page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept)).toBe(true)
+  // The pathname ends in a slash here, the link's href does not: the page you are on is still marked.
+  await page.getByTestId('preview-panel-trigger').click()
+  await expect(dialog.getByRole('link', { name: 'Buttons', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+})
+
+test('the site nav marks the page you are on', async ({ page }) => {
+  await open(page, `${BASE}/blank/site/`)
+  const nav = page.getByRole('navigation', { name: 'Site' })
+  await expect(nav.getByRole('link', { name: 'Starter', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
 })
 
 test('the forum search reads its text from the URL', async ({ page }) => {
@@ -79,6 +96,26 @@ test('a created deployment opens, and its YAML tab shows the editor', async ({ p
   await page.getByRole('tab', { name: 'YAML', exact: true }).click()
   await expect(page).toHaveURL(/&tab=yaml$/)
   await expect(page.getByRole('textbox', { name: /yaml/i })).toBeVisible()
+})
+
+test('the list menu opens a created deployment on its YAML tab', async ({ page }) => {
+  await open(page, `${BASE}/deployments/new/`)
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'my-app' })).toBeVisible()
+  // The breadcrumb is a client-side link, so the created Deployment stays in the state.
+  await page.getByRole('link', { name: 'Deployments', exact: true }).first().click()
+  await expect(page).toHaveURL(`${BASE}/deployments/`)
+  // The list is paged and sorted by name, so narrow it to the new row.
+  await page.getByRole('searchbox', { name: 'Search deployments' }).fill('my-app')
+  await page.getByRole('button', { name: 'Actions for my-app' }).click()
+  await page.getByRole('menuitem', { name: 'Edit YAML' }).click()
+
+  await expect(page).toHaveURL(/\/deployments\/created\/\?.*name=my-app&tab=yaml$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'my-app' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'YAML', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
 })
 
 test('the error boundary shows the status page', async ({ page }) => {
@@ -126,9 +163,10 @@ for (const path of [
 test('no link in the preview panel leaves the base path', async ({ page }) => {
   await open(page, `${BASE}/`)
   await page.getByTestId('preview-panel-trigger').click()
-  const links = page.getByRole('dialog').getByRole('link')
+  const links = page.getByRole('dialog').locator(`a[href^="${BASE}/"]`)
   await expect(links.first()).toBeVisible()
-  expect(await links.count()).toBeGreaterThan(0)
+  // Every link of the panel is under the base path, so the check below has something to examine.
+  expect(await links.count()).toBe(await page.getByRole('dialog').getByRole('link').count())
   expect(await linksOutsideBase(page, '[role="dialog"]')).toEqual([])
 })
 

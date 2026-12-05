@@ -36,7 +36,7 @@ pages-serve: ## Serve apps/preview/out the way GitHub Pages does (http://localho
 	node scripts/pages/serve.mjs apps/preview/out --base $(PAGES_BASE_PATH) --port 3101
 
 pages-e2e: pages-build ## Build the static export, then run the Pages smoke suite
-	$(PNPM) --filter @kemo/preview test:e2e:pages
+	PAGES_BASE_PATH=$(PAGES_BASE_PATH) $(PNPM) --filter @kemo/preview test:e2e:pages
 
 lint: ## Run ESLint
 	$(PNPM) lint

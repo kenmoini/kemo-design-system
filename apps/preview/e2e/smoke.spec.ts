@@ -995,6 +995,8 @@ test.describe('deployments', () => {
   for (const href of [
     '/deployments/created',
     '/deployments/created?cluster=prod-us-east&namespace=checkout&name=nope',
+    // A namespace the cluster does not have (notifications is another cluster's).
+    '/deployments/created?cluster=prod-us-east&namespace=notifications&name=checkout-api',
     '/deployments/created?cluster=prod-us-east&namespace=checkout&name=checkout-api&tab=bogus',
   ]) {
     test(`${href} shows the 404 page once hydrated`, async ({ page }) => {
@@ -1036,6 +1038,27 @@ test.describe('deployments', () => {
     await expect(page).toHaveURL(`${baseURL}${CREATED}`)
     await expect(tab(page, 'Overview')).toHaveAttribute('aria-selected', 'true')
     await expect(heading).toBeVisible()
+  })
+
+  test('Edit YAML in the list menu opens a created deployment on its YAML tab', async ({
+    page,
+  }) => {
+    await open(page, '/deployments/new')
+    await editor(page)
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'my-app' })).toBeVisible()
+
+    // The breadcrumb is a client-side link: the Deployment lives in the state, which a reload drops.
+    await page.getByRole('main').getByRole('link', { name: 'Deployments', exact: true }).click()
+    await expect(page).toHaveURL(/\/deployments$/)
+    // The list is paged and sorted by name, so narrow it to the new row.
+    await page.getByRole('searchbox', { name: 'Search deployments' }).fill('my-app')
+    await page.getByRole('button', { name: 'Actions for my-app' }).click()
+    await page.getByRole('menuitem', { name: 'Edit YAML' }).click()
+
+    await expect(page).toHaveURL(/\/deployments\/created\?.*name=my-app&tab=yaml$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'my-app' })).toBeVisible()
+    await expect(tab(page, 'YAML')).toHaveAttribute('aria-selected', 'true')
   })
 
   test('deployments at 375', async ({ page }) => {
