@@ -1,6 +1,7 @@
 export * from './components/ui'
 export * from './components/dialogs'
 export * from './components/forms'
+export * from './components/link-button'
 export * from './pages/auth'
 export * from './pages/status'
 export * from './pages/console'

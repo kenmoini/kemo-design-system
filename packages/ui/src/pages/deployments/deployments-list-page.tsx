@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { Box, Stack } from '../../../styled-system/jsx'
-import { Button, Link, Text } from '../../components/ui'
+import { Link, Text } from '../../components/ui'
+import { LinkButton } from '../../components/link-button'
 import { PageHeader } from '../../layouts/app-shell'
 import type { ClusterOption, DeploymentSummary, ScopeValue } from '../../lib/kubernetes'
 import {
@@ -338,14 +339,9 @@ export function DeploymentsListPage({
         title="Deployments"
         context="apps/v1 Deployments across the clusters you can see"
         actions={
-          // Without a host link, a bare anchor: Park's `Link` recipe would override the button's.
-          <Button asChild variant="solid">
-            {HostLink ? (
-              <HostLink href={createHref}>+ Create deployment</HostLink>
-            ) : (
-              <a href={createHref}>+ Create deployment</a>
-            )}
-          </Button>
+          <LinkButton href={createHref} variant="solid" linkComponent={HostLink}>
+            + Create deployment
+          </LinkButton>
         }
       />
       <ScopeBar clusters={clusters} value={scope} onChange={onScopeChange} />

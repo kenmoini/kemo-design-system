@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Button } from '../../components/ui'
+import { LinkButton } from '../../components/link-button'
 import {
   cleanYaml,
   type DeploymentResource,
@@ -119,14 +120,9 @@ export function DeploymentDetailPage({
       <Button variant="outline" size="sm" onClick={() => onSetPaused([id], !summary.paused)}>
         {summary.paused ? 'Resume' : 'Pause'}
       </Button>
-      {/* Without a host link, a bare anchor: Park's `Link` recipe would override the button's. */}
-      <Button asChild variant="outline" size="sm">
-        {HostLink ? (
-          <HostLink href={yamlHref}>Edit YAML</HostLink>
-        ) : (
-          <a href={yamlHref}>Edit YAML</a>
-        )}
-      </Button>
+      <LinkButton href={yamlHref} variant="outline" size="sm" linkComponent={HostLink}>
+        Edit YAML
+      </LinkButton>
       <Button variant="outline" size="sm" colorPalette="red" onClick={() => setDialog('delete')}>
         Delete
       </Button>

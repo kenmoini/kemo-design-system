@@ -1,6 +1,7 @@
 'use client'
 import { Box, Grid, HStack, Stack, styled } from '../../../styled-system/jsx'
-import { Button, Heading, Link } from '../../components/ui'
+import { Heading, Link } from '../../components/ui'
+import { ActionButton } from '../../components/link-button'
 import { PageHeader } from '../../layouts/app-shell'
 import { FaqIndex } from './faq-index'
 import type { FaqPageProps } from './types'
@@ -13,8 +14,6 @@ import { useCurrentSection } from '../../lib/use-current-section'
 export function FaqPage({ title, description, topics, action, linkComponent }: FaqPageProps) {
   const currentSection = useCurrentSection(topics.map((topic) => `topic-${topic.id}`))
   const currentId = topics.find((topic) => `topic-${topic.id}` === currentSection)?.id
-  // Without a host link the action is a bare anchor: Park's `Link` recipe would override the button's.
-  const HostLink = linkComponent
 
   return (
     <Stack gap="6">
@@ -22,20 +21,7 @@ export function FaqPage({ title, description, topics, action, linkComponent }: F
         title={title ?? 'Frequently asked questions'}
         context={description}
         actions={
-          action &&
-          (action.href !== undefined ? (
-            <Button asChild variant="outline">
-              {HostLink ? (
-                <HostLink href={action.href}>{action.label}</HostLink>
-              ) : (
-                <a href={action.href}>{action.label}</a>
-              )}
-            </Button>
-          ) : (
-            <Button variant="outline" onClick={action.onSelect}>
-              {action.label}
-            </Button>
-          ))
+          action && <ActionButton action={action} variant="outline" linkComponent={linkComponent} />
         }
       />
       <Grid
