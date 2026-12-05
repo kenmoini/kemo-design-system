@@ -1,16 +1,16 @@
 # Settings demo
 
-A five-tab Settings page for the preview app, built to exercise the Park UI components that the earlier example families do not use: inputs with addons, an editable field, a file upload, a pin input, a segment group, a radio card group, a color picker, a slider, a select, date pickers, toggle groups, an accordion of switches, a rating group, dialogs and toasts. It lives only in `apps/preview` and is not exported from `@kemo/ui`. Copy what you need from it; do not import it.
+A five-tab Settings page for the preview app, built to exercise the Park UI components that the earlier example families do not use: inputs with addons, an editable field, a file upload with an avatar, clipboards, a pin input, a hover card, a popover, toggle groups, a color picker, a radio card group, a slider, a combobox, date pickers, an accordion of switches, a collapsible, a radio group, a rating group, a confirm dialog and toasts. It lives only in `apps/preview` and is not exported from `@kemo/ui`. Copy what you need from it; do not import it.
 
 Screenshots: [gallery](gallery/README.md#settings-demo).
 
-| Tab           | Route                     | What it holds                                                                                                                   |
-| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Profile       | `/settings`               | A picture upload, an editable display name, a read-only user ID with Copy, and a website with an `https://` addon               |
-| Appearance    | `/settings/appearance`    | Theme, accent colour, layout cards, a text size slider and a preview strip                                                      |
-| Security      | `/settings/security`      | Two-step verification (a six-digit code, and recovery codes to copy) and the list of sessions, each other device with Sign out  |
-| Notifications | `/settings/notifications` | Delivery (channels, time zone, a "Pause until" date) and an accordion of switches for deployments, incidents and access changes |
-| Data          | `/settings/data`          | An audit-trail export over a date range with presets, a rating and Send, and a confirmed Delete workspace                       |
+| Tab           | Route                     | What it holds                                                                                                                                                      |
+| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Profile       | `/settings`               | A picture upload, an editable display name, a read-only user ID with Copy, and a website with an `https://` addon                                                  |
+| Appearance    | `/settings/appearance`    | Theme, accent colour, layout cards, a text size slider and a preview strip                                                                                         |
+| Security      | `/settings/security`      | Two-step verification (a six-digit code beside recovery codes to copy) and the sessions: each device's details in a hover card, and Sign out on every other device |
+| Notifications | `/settings/notifications` | Delivery (channels, time zone, a "Pause until" date) and an accordion of switches for deployments, incidents and access changes                                    |
+| Data          | `/settings/data`          | An audit-trail export over a date range with presets and advanced options, a rating and Send, and a confirmed Delete workspace                                     |
 
 ## How it is built
 
@@ -19,7 +19,8 @@ Screenshots: [gallery](gallery/README.md#settings-demo).
   (`apps/preview/src/components/settings/settings-shell.tsx`): the console frame, the page header, the
   tab strip and the reducer with its context. They sit above the page because Next remounts a page when
   its params change, so state held in the page would reset on every tab switch. That is what keeps a
-  draft while you move between tabs; a reload resets everything. The page renders `SettingsDemo`
+  draft, and every other choice (the Export card's advanced options too), while you move between
+  tabs; a reload resets everything. The page renders `SettingsDemo`
   (`settings-demo.tsx`), which picks the tab's component from the URL.
 - State is one reducer, `apps/preview/src/lib/settings-reducer.ts`, over the mock data in
   `apps/preview/src/lib/mock-settings.ts`. Each tab is a client component in
@@ -32,12 +33,20 @@ Screenshots: [gallery](gallery/README.md#settings-demo).
   The picture check is not one of them: it is the file upload's own size and type options in
   `profile-tab.tsx`. The export range is checked by a private `isRange` in the reducer.
 - Toasts go through the preview's `notify` and `notifyTask` helpers over Park's `toaster`. Every toast
-  can be closed and lasts five seconds; a loading toast always resolves into a success or an error.
+  lasts five seconds and has a close button, except the loading toast: it has none and stays until
+  its work ends, then turns into a success or an error toast (a new one, if it was dismissed with
+  Escape meanwhile). `notifyTask` rethrows a failure after its error toast, so its caller catches.
+- The Security tab sets the code and the recovery codes side by side from `sm` up (the recovery
+  codes truncate) and stacks them below. A session's name opens its hover card on hover or focus,
+  and a click or tap toggles it, so a touch screen reaches the details too.
 
 ## Failure paths
 
-These are on purpose, so each error state can be seen without a network. The words below are the ones
-the page shows.
+The demo fails on purpose, without a network. The first list is what a visitor can trigger. The
+second is the reducer's guards: the controls never let a visitor reach them, but they keep the
+reducer total, and its unit tests cover them. The words are the ones the page shows.
+
+### What a visitor can trigger
 
 Profile (Save; a refused save changes nothing, and the toast is titled "Could not save profile"):
 
@@ -45,7 +54,8 @@ Profile (Save; a refused save changes nothing, and the toast is titled "Could no
 - A website that is not a bare host name (a scheme, a port, a path or a single word): "Enter a host
   name, such as kemo.example." under the field.
 - "fail" in the display name or the website, in any case: the card shows "Could not save your profile:
-  the demo refuses a display name or website that contains "fail"."
+  the demo refuses a display name or website that contains "fail"." A bare "fail" in Website is a
+  single word, so it gets the host-name error first; `fail.example` reaches the refusal.
 - A picture that is not a PNG or JPEG, or is over 2 MB: "Use a PNG or JPEG up to 2 MB." under the drop
   zone. Two files at once: "Choose one picture."
 
@@ -53,19 +63,22 @@ Security:
 
 - A verification code that ends in `0`: the toast "Could not turn on two-step verification" and, in
   the card, "That code is not right. Check your authenticator app and try again." The boxes clear.
-  Turn on stays off until all six boxes hold digits, so a shorter code cannot be sent; the
-  outcome function would answer it with "Enter the six digits from your authenticator app."
-
-Notifications (each refusal is the toast "Not saved" with the reason as its description, and nothing
-changes):
-
-- A "Pause until" day before 5 Dec 2026: "Pick a day from 5 Dec 2026 onwards." The calendar greys out
-  earlier days, so this is the guard behind it.
-- A time zone that is not in the list: "Choose a time zone from the list." The combobox offers only
-  the list, so this too is a guard.
 
 The Export card has no failure a visitor can trigger: Export is off until a range with both ends is
 picked, and the mock export always succeeds.
+
+### Guards behind the controls
+
+- Security: a code shorter than six digits would get "Enter the six digits from your authenticator
+  app." Turn on stays off until all six boxes hold digits, so it is never sent.
+- Notifications (each refusal would be the toast "Not saved" with the reason as its description, and
+  nothing would change):
+  - A "Pause until" day before 5 Dec 2026: "Pick a day from 5 Dec 2026 onwards." The calendar greys
+    out earlier days, and the date picker moves a typed earlier day to 5 Dec 2026: typing
+    `12/01/2026` and leaving the field shows `12/05/2026` and saves it, with the toast "Paused until
+    5 Dec 2026".
+  - A time zone that is not in the list: "Choose a time zone from the list." The combobox offers only
+    the list, and leaving it with words typed but nothing chosen shows the saved zone again.
 
 ## What it is not
 

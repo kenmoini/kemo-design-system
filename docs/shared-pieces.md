@@ -60,10 +60,11 @@ These are shared between modules inside `@kemo/ui` and are **not** exported. Do 
 
 ### Re-exported from Park and Ark
 
-`createListCollection` and `Portal` (for `Select` and `Combobox`) and the two value parsers
-`parseColor` (for `ColorPicker`) and `parseDate` (for `DatePicker`) are exported from `@kemo/ui`, so a
-host never imports `@ark-ui/react`. Toasts are Park's `Toaster` and `toaster`: the host mounts the
-`Toaster` once and fires toasts itself; library pages never fire them.
+`createListCollection` and `Portal` (for `Select` and `Combobox`), the two value parsers `parseColor`
+(for `ColorPicker`) and `parseDate` (for `DatePicker`), and the types of the values they make, `Color`
+and `DateValue`, are exported from `@kemo/ui`, so a host never imports `@ark-ui/react`. Toasts are
+Park's `Toaster` and `toaster`: the host mounts the `Toaster` once and fires toasts itself; library
+pages never fire them.
 
 ## Using them
 

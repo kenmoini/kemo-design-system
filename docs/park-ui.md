@@ -58,6 +58,21 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
   `--colors-border-emphasized` and `--colors-bg-default` are not tokens here)
 - in every recipe under `theme/recipes/`, `zIndex: 'dropdown'` and `'zIndex.dropdown'` become `popover`, so
   the select and menu lists stack above the Drawer and Dialog (`modal`) they can open inside
+- the slider, rating group and radio card recipes draw a disabled state with upstream's own rule
+  (`_disabled: { layerStyle: 'disabled' }`, as the accordion and combobox recipes have it), on the part
+  that carries `data-disabled` and holds the rest of the control, so it dims once: the slider's root,
+  the rating group's control (Zag marks no root) and each radio card. Park drew none, so a disabled one
+  looked enabled. A disabled `FileUpload` still draws no disabled drop zone (known issue K22)
+
+After every sync the script checks what the transforms left, from two tables in
+`scripts/park-ui/port.mjs`. `PORT_ABSENT` is Park's text that a transform rewrites, which no ported
+file may still hold (`zIndex: 'dropdown'`, `colorPalette.focusRing`, an animation naming `fadeIn`, a
+quoted `'colorPalette.solid'`, `ringOffsetColor`, `@/components/ui`, `objectFit={` and the rest).
+`PORT_REQUIRED` is the text a transform adds, which its file must hold, because a transform that adds
+something leaves nothing wrong to find when it stops matching (`forwardProps: ['orientation']` in
+`slider.tsx`, `compoundVariants` in `skeleton.ts`, `'PasswordInput'` in `input.ts`, the disabled rule in
+the three recipes above). A transform that stops matching after an upstream change then fails the sync
+with the transform's name, instead of passing every check. A new transform adds its row to one table.
 
 It also scans the incoming recipes for color palettes the theme does not ship. Park's alert recipe,
 for example, needs blue and orange. A missing palette stops the add and tells you to re-run with
@@ -76,7 +91,11 @@ close button in several components (the date picker, the color picker, the popov
 close triggers). Those slots are hosts: render the library's `Input`, `IconButton` or `Button` into them
 with `asChild`. The nine reference pages (`apps/preview/src/app/components/*/page.tsx` and
 `apps/preview/src/components/reference/*.tsx`) and `apps/preview/src/components/date-picker-calendar.tsx`
-hold a working composition of every component.
+hold a working composition of every component. Their style props and colour palettes are literal,
+with one exception: a row that loops over a recipe's variants or sizes (`variant={variant}`) renders in
+the preview because the preview's Panda config pre-generates every recipe variant
+(`staticCss: { recipes: '*' }`). When you copy such a row, write the variant you use literally, or set
+the same `staticCss` in your app.
 
 **Panda extracts styles statically.** A recipe variant or style prop whose value comes from a variable
 is not generated in a host app. Pass literal values or a conditional between literals. A wrapper that
@@ -85,6 +104,8 @@ with the `track` helper (which keeps the recipe's default name), and
 `packages/ui/src/panda-manifest.test.ts` gains a row. A value that is truly free at runtime goes in an
 inline `style`.
 
-**Values have types.** A color picker's value is a `Color` and a date picker's a `DateValue`;
-`parseColor` and `parseDate` are exported from `@kemo/ui`. Ark reads the real clock for the calendar's
-"today" marker with no override, so give a date picker a value when a page must not depend on the day.
+**Values have types.** A color picker's value is a `Color` and a date picker's a `DateValue`.
+`parseColor` and `parseDate` make them, and the two types are exported beside them from `@kemo/ui`,
+so a host's state (`useState<Color>`, a `DateValue[]`) needs nothing from `@ark-ui/react`. Ark reads
+the real clock for the calendar's "today" marker with no override, so give a date picker a value when
+a page must not depend on the day.

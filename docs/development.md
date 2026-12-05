@@ -76,7 +76,11 @@ runs against a built preview, so build first (`make e2e` does). Playwright serve
 3100 (`next start -p 3100`) and never reuses a running server, so a `next dev` on 3000 is left alone.
 `apps/preview/e2e/components.spec.ts` checks the nine component pages: their tabs, one `h2` per
 section with a matching rail, and the live examples. `apps/preview/e2e/settings.spec.ts` checks the
-Settings demo: the five tabs, drafts across tabs, every failure path and each toast. The specs share
+Settings demo: the five tabs as links, a draft and the Export card's options across tabs, the
+refusals a visitor can reach (a name or website with "fail", an empty name, a picture too large or
+two at once, a code ending in 0) but not the website's host-name error, a typed "Pause until" day
+before the demo's today, the toasts, the sessions' hover card by pointer and by touch, focus after
+Sign out and Delete workspace, and no horizontal scroll at 375px. The specs share
 `apps/preview/e2e/helpers.ts` (`hydrated`, `open`, `watchErrors` and, for new specs, `guardErrors`),
 and `apps/preview/e2e/starters.spec.ts` covers the three starter routes: the console starter in fill
 mode (`/blank/fill`) and the standalone starters (`/blank/site`, `/blank/site-fill`). The screenshot
@@ -111,9 +115,11 @@ commit, not against the committed PNGs: those can differ from any new capture by
 anti-aliasing pixels.
 
 Every page or component phase ends with a gallery entry: add the route (and a `setup` for a state
-worth showing) to the manifest, capture it, check the PNG, and commit it with the code. Mock data
-is what the pages show, so keep the manifest's ids (the Deployment name, the post slug) in step
-with the mocks; an entry with a `heading` fails instead of saving a client-side 404.
+worth showing) to the manifest, capture it, check the PNG, and commit it with the code. The
+component pages' shots come from the registry (`apps/preview/src/lib/component-groups.ts`), so a
+new group gets its shot without an entry; only a `setup` or a note goes in `componentShotExtras`.
+Mock data is what the pages show, so keep the manifest's ids (the Deployment name, the post slug)
+in step with the mocks; an entry with a `heading` fails instead of saving a client-side 404.
 
 ## CI
 
