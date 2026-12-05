@@ -73,7 +73,7 @@ test.describe('blog routes', () => {
     ).toBeVisible()
   })
 
-  test('the preview panel lists the blog between pages and the forum', async ({ page }) => {
+  test('the preview panel lists the blog section with its six routes', async ({ page }) => {
     await page.goto('/blog/editorial-list')
     await hydrated(page)
     await page.getByTestId('preview-panel-trigger').click()

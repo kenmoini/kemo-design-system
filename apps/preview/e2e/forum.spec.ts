@@ -129,7 +129,7 @@ test.describe('forum routes', () => {
     ).toBeVisible()
   })
 
-  test('the preview panel lists the forum after the blog', async ({ page }) => {
+  test('the preview panel lists the forum section with its nine routes', async ({ page }) => {
     await page.goto('/forum/boards')
     await hydrated(page)
     await page.getByTestId('preview-panel-trigger').click()

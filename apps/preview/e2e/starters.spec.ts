@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { open, watchErrors } from './helpers'
+import { guardErrors, open } from './helpers'
 
 const ROUTES = ['/blank/fill', '/blank/site', '/blank/site-fill']
 const FILL = ['/blank/fill', '/blank/site-fill']
@@ -9,15 +9,16 @@ const SIZES = [
 ]
 
 test.describe('starter routes', () => {
+  // Every console error and uncaught error fails these tests.
+  guardErrors(test)
+
   for (const route of ROUTES) {
     test(`${route} renders one h1 without console errors`, async ({ page }) => {
-      const errors = watchErrors(page)
       const response = await page.goto(route)
 
       expect(response?.status()).toBe(200)
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      expect(errors).toEqual([])
     })
 
     test(`${route} has no horizontal scroll at 375px`, async ({ page }) => {

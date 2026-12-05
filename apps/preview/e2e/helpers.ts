@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page, type test } from '@playwright/test'
 
 /**
  * Resolves once React has hydrated the page (the root layout sets `<html data-hydrated>`). A click or
@@ -21,4 +21,30 @@ export const watchErrors = (page: Page): string[] => {
   })
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
   return errors
+}
+
+/**
+ * Fails every test of the calling `describe` that logs a console error or throws an uncaught page
+ * error, unless each error contains a substring the test declared with `expect(text)` (matched
+ * against `message [source url]`). Call once at the top of the block; for new specs.
+ */
+export const guardErrors = (t: typeof test): { expect(text: string): void } => {
+  let errors: string[] = []
+  let expected: string[] = []
+  t.beforeEach(({ page }) => {
+    errors = []
+    expected = []
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(`${message.text()} [${message.location().url}]`)
+    })
+    page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
+  })
+  t.afterEach(() => {
+    expect(errors.filter((error) => !expected.some((text) => error.includes(text)))).toEqual([])
+  })
+  return {
+    expect(text: string) {
+      expected.push(text)
+    },
+  }
 }

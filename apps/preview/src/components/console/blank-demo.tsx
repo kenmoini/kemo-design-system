@@ -16,7 +16,8 @@ export function BlankDemo({ content = 'page' }: Readonly<{ content?: 'page' | 'f
   return (
     <ConsoleFrame content={content}>
       {content === 'fill' ? (
-        <Box p="6" h="full" minH="0" flex="1" overflowY="auto">
+        // The console shell's page gutter, which fill mode leaves to the page.
+        <Box px={{ base: '4', md: '6' }} py="6" h="full" minH="0" flex="1" overflowY="auto">
           {page}
         </Box>
       ) : (
