@@ -74,7 +74,7 @@ order that runs down the page, Copy link and dark mode. The forum suite
 replies, reactions, votes, accept, follow, comments, topic creation, the failure path and 375px. It
 runs against a built preview, so build first (`make e2e` does). Playwright serves it itself on port
 3100 (`next start -p 3100`) and never reuses a running server, so a `next dev` on 3000 is left alone.
-The specs share `apps/preview/e2e/helpers.ts` (`hydrated`, `open`, `watchErrors` and, for new specs,
+`apps/preview/e2e/components.spec.ts` checks the nine component pages: their tabs, one `h2` per section with a matching rail, and the live examples. `apps/preview/e2e/settings.spec.ts` checks the Settings demo: the five tabs, drafts across tabs, every failure path and each toast. The specs share `apps/preview/e2e/helpers.ts` (`hydrated`, `open`, `watchErrors` and, for new specs,
 `guardErrors`), and `apps/preview/e2e/starters.spec.ts` covers the three starter routes: the console
 starter in fill mode (`/blank/fill`) and the standalone starters (`/blank/site`, `/blank/site-fill`). The screenshot gallery uses 3100 too, so the two cannot run at the same time.
 
@@ -98,6 +98,10 @@ limits a run to family ids, shot ids or both (`GALLERY_ONLY=blog,deployments/yam
 or `make gallery ONLY=blog`) and `GALLERY_THEMES=dark` to one theme; the index is still rewritten in full, with a "not captured yet" cell
 for any shot whose PNG is missing. Live widgets (event streams, the demo clock) make a re-capture
 differ pixel for pixel, so re-run only the family you changed and commit its PNGs with the index.
+
+A visual check after a phase compares the new capture against a same-day capture of the previous
+commit, not against the committed PNGs: those can differ from any new capture by scattered
+anti-aliasing pixels.
 
 Every page or component phase ends with a gallery entry: add the route (and a `setup` for a state
 worth showing) to the manifest, capture it, check the PNG, and commit it with the code. Mock data

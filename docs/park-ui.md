@@ -1,5 +1,7 @@
 # Adding Park UI components
 
+Screenshots: [component pages](gallery/README.md#component-pages).
+
 Components are copied from Park UI's public registry into `packages/ui/src/components/ui` and owned
 in-repo.
 
@@ -64,3 +66,25 @@ every consumer's CSS.
 
 `make park-ui-port` re-applies the port to files already in the repo. Run `pnpm format` after an
 add, because the barrel files are written unformatted.
+
+## Composing the components
+
+Three things this phase learned the hard way.
+
+**Park leaves many slots unstyled on purpose.** Its recipes style no input, trigger, calendar cell or
+close button in several components (the date picker, the color picker, the popover, dialog and drawer
+close triggers). Those slots are hosts: render the library's `Input`, `IconButton` or `Button` into them
+with `asChild`. The nine reference pages (`apps/preview/src/app/components/*/page.tsx` and
+`apps/preview/src/components/reference/*.tsx`) and `apps/preview/src/components/date-picker-calendar.tsx`
+hold a working composition of every component.
+
+**Panda extracts styles statically.** A recipe variant or style prop whose value comes from a variable
+is not generated in a host app. Pass literal values or a conditional between literals. A wrapper that
+forwards a variant has to be added to that recipe's tracked `jsx` names in `packages/ui/panda.config.ts`
+with the `track` helper (which keeps the recipe's default name), and
+`packages/ui/src/panda-manifest.test.ts` gains a row. A value that is truly free at runtime goes in an
+inline `style`.
+
+**Values have types.** A color picker's value is a `Color` and a date picker's a `DateValue`;
+`parseColor` and `parseDate` are exported from `@kemo/ui`. Ark reads the real clock for the calendar's
+"today" marker with no override, so give a date picker a value when a page must not depend on the day.

@@ -49,7 +49,7 @@ Open http://localhost:3000. Every preview page renders on its own, without a hea
 button in the bottom-right corner opens the preview panel, a drawer with links to the overview
 dashboard (`/dashboard`), the auth pages (`/login`, `/register`, `/forgot-password`,
 `/complete-profile`), the component pages
-(`/components/buttons`, `/components/forms`, `/components/surfaces`, `/components/typography`)
+(nine pages from `/components/buttons` to `/components/layout`)
 and the theme toggle. `make help` lists every target. Every target is a thin wrapper over a
 `pnpm` script, so `pnpm dev`, `pnpm build` and so on work the same way.
 
@@ -58,7 +58,7 @@ and the theme toggle. `make help` lists every target. Every target is a thin wra
 | Guide                                                                        | What it covers                                                                    |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [Development](docs/development.md)                                           | The dev loop (`make dev`, codegen vs `lib`), testing, CI and the container        |
-| [Adding Park UI components](docs/park-ui.md)                                 | The registry sync script and the Panda v2 port                                    |
+| [Adding Park UI components](docs/park-ui.md)                                 | The registry sync script, the Panda v2 port and composing the components          |
 | [Consuming @kemo/ui from another app](docs/consuming.md)                     | Wiring the design system into another Next.js app                                 |
 | [Auth pages](docs/auth-pages.md)                                             | Login, Register, Forgot Password and Complete Profile                             |
 | [Application shell and dashboard widgets](docs/dashboard.md)                 | `AppShell`, the widget family and the chart rules                                 |
@@ -67,6 +67,7 @@ and the theme toggle. `make help` lists every target. Every target is a thin wra
 | [Deployments pages, YamlEditor and SchemaBrowser](docs/deployments-pages.md) | The list and detail pages, the CodeMirror editor and the pluggable schema browser |
 | [Blog pages](docs/blog-pages.md)                                             | Three blog variations with comments                                               |
 | [Forum pages](docs/forum-pages.md)                                           | Three forum variations: Boards, Discussions feed and Q&A desk                     |
+| [Settings demo](docs/settings-demo.md)                                       | The preview-only five-tab Settings page built from the Park components            |
 | [Shared pieces](docs/shared-pieces.md)                                       | The components, layouts and helpers that more than one page family uses           |
 | [Gallery](docs/gallery/README.md)                                            | A screenshot of every page, by family (`make gallery` regenerates it)             |
 
@@ -106,5 +107,7 @@ Design specs and implementation plans for each phase live under `docs/superpower
    remaining Park UI components, About, Contact, Careers, Pricing, Docs, a Markdown and HTML editor,
    a storefront, a plugin marketplace, support tickets, project management, email, chat, LLM chat and
    a learning platform. Order, shared pieces and scope are in
-   `docs/superpowers/specs/2026-12-04-example-families-roadmap.md`.
+   `docs/superpowers/specs/2026-12-04-example-families-roadmap.md`. Done so far: the shared pieces,
+   and the remaining Park components with their nine reference pages and the Settings demo (see
+   [Settings demo](docs/settings-demo.md)).
 10. Publishing `@kemo/ui`, once the package prefix is decided.

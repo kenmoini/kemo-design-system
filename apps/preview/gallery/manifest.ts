@@ -133,6 +133,38 @@ export const families: GalleryFamily[] = [
     ],
   },
   {
+    id: 'settings',
+    title: 'Settings demo',
+    description:
+      'The preview-only Settings demo: five tabs built from the Park components, with a toast in frame on the Profile tab.',
+    guide: '../settings-demo.md',
+    shots: [
+      {
+        id: 'profile',
+        title: 'Profile',
+        route: '/settings',
+        note: 'After saving a changed display name, so the "Profile saved" toast is in frame.',
+        setup: async (page) => {
+          const card = page
+            .locator('.card__root')
+            .filter({ has: page.getByRole('heading', { level: 2, name: 'Profile', exact: true }) })
+          await card.getByLabel('Edit display name').click()
+          const input = card.getByRole('textbox', { name: 'Display name' })
+          await input.waitFor({ state: 'visible' })
+          await input.fill('Ken Moini-Lee')
+          await input.press('Enter')
+          await input.waitFor({ state: 'hidden' })
+          await card.getByRole('button', { name: 'Save profile' }).click()
+          await page.getByRole('status', { name: 'Profile saved', exact: true }).waitFor()
+        },
+      },
+      { id: 'appearance', title: 'Appearance', route: '/settings/appearance' },
+      { id: 'security', title: 'Security', route: '/settings/security' },
+      { id: 'notifications', title: 'Notifications', route: '/settings/notifications' },
+      { id: 'data', title: 'Data', route: '/settings/data' },
+    ],
+  },
+  {
     id: 'deployments',
     title: 'Deployments pages',
     description:
@@ -244,13 +276,29 @@ export const families: GalleryFamily[] = [
     id: 'components',
     title: 'Component pages',
     description:
-      'The preview pages that render every variant of the Park UI components: buttons and button groups, forms and fieldsets, surfaces and loaders, typography and icons.',
-    guide: '../../README.md#quickstart',
+      'The nine preview pages that render every variant of the Park UI components: buttons, forms, pickers, overlays, navigation, data display, surfaces, typography and layout.',
+    guide: '../park-ui.md',
     shots: [
       { id: 'buttons', title: 'Buttons', route: '/components/buttons' },
       { id: 'forms', title: 'Forms', route: '/components/forms' },
+      {
+        id: 'pickers',
+        title: 'Pickers',
+        route: '/components/pickers',
+        note: 'Zag measures the slider thumbs after load, so the capture waits for one.',
+        setup: async (page) => {
+          await page
+            .locator('[data-scope="slider"][data-part="thumb"]')
+            .first()
+            .waitFor({ state: 'visible' })
+        },
+      },
+      { id: 'overlays', title: 'Overlays', route: '/components/overlays' },
+      { id: 'navigation', title: 'Navigation', route: '/components/navigation' },
+      { id: 'data-display', title: 'Data display', route: '/components/data-display' },
       { id: 'surfaces', title: 'Surfaces', route: '/components/surfaces' },
       { id: 'typography', title: 'Typography', route: '/components/typography' },
+      { id: 'layout', title: 'Layout', route: '/components/layout' },
     ],
   },
 ]

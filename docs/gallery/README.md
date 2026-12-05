@@ -16,10 +16,11 @@ To add a page or component, add it to `apps/preview/gallery/manifest.ts` and run
 | [Dashboard](#dashboard) | 2 | [Dashboard](../dashboard.md) |
 | [Status pages and console pages](#status-pages-and-console-pages) | 16 | [Status pages and console pages](../status-pages.md) |
 | [Access page](#access-page) | 20 | [Access page](../access-page.md) |
+| [Settings demo](#settings-demo) | 10 | [Settings demo](../settings-demo.md) |
 | [Deployments pages](#deployments-pages) | 10 | [Deployments pages](../deployments-pages.md) |
 | [Blog pages](#blog-pages) | 12 | [Blog pages](../blog-pages.md) |
 | [Forum pages](#forum-pages) | 24 | [Forum pages](../forum-pages.md) |
-| [Component pages](#component-pages) | 8 | [README](../../README.md#quickstart) |
+| [Component pages](#component-pages) | 18 | [Component pages](../park-ui.md) |
 
 ## Auth pages
 
@@ -130,6 +131,33 @@ The ten-tab Access page: Overview, the six object tables on DataTable (users, gr
 <tr>
 <td width="50%" valign="top"><a href="access/settings.png"><img src="access/settings.png" width="420" alt="Settings"></a><br><strong>Settings</strong> · <code>/access/settings</code></td>
 <td width="50%" valign="top"><a href="access/settings.dark.png"><img src="access/settings.dark.png" width="420" alt="Settings (dark)"></a><br><strong>Settings (dark)</strong> · <code>/access/settings</code></td>
+</tr>
+</table>
+
+## Settings demo
+
+The preview-only Settings demo: five tabs built from the Park components, with a toast in frame on the Profile tab. Guide: [Settings demo](../settings-demo.md).
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="settings/profile.png"><img src="settings/profile.png" width="420" alt="Profile"></a><br><strong>Profile</strong> · <code>/settings</code><br><em>After saving a changed display name, so the &quot;Profile saved&quot; toast is in frame.</em></td>
+<td width="50%" valign="top"><a href="settings/profile.dark.png"><img src="settings/profile.dark.png" width="420" alt="Profile (dark)"></a><br><strong>Profile (dark)</strong> · <code>/settings</code><br><em>After saving a changed display name, so the &quot;Profile saved&quot; toast is in frame.</em></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="settings/appearance.png"><img src="settings/appearance.png" width="420" alt="Appearance"></a><br><strong>Appearance</strong> · <code>/settings/appearance</code></td>
+<td width="50%" valign="top"><a href="settings/appearance.dark.png"><img src="settings/appearance.dark.png" width="420" alt="Appearance (dark)"></a><br><strong>Appearance (dark)</strong> · <code>/settings/appearance</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="settings/security.png"><img src="settings/security.png" width="420" alt="Security"></a><br><strong>Security</strong> · <code>/settings/security</code></td>
+<td width="50%" valign="top"><a href="settings/security.dark.png"><img src="settings/security.dark.png" width="420" alt="Security (dark)"></a><br><strong>Security (dark)</strong> · <code>/settings/security</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="settings/notifications.png"><img src="settings/notifications.png" width="420" alt="Notifications"></a><br><strong>Notifications</strong> · <code>/settings/notifications</code></td>
+<td width="50%" valign="top"><a href="settings/notifications.dark.png"><img src="settings/notifications.dark.png" width="420" alt="Notifications (dark)"></a><br><strong>Notifications (dark)</strong> · <code>/settings/notifications</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="settings/data.png"><img src="settings/data.png" width="420" alt="Data"></a><br><strong>Data</strong> · <code>/settings/data</code></td>
+<td width="50%" valign="top"><a href="settings/data.dark.png"><img src="settings/data.dark.png" width="420" alt="Data (dark)"></a><br><strong>Data (dark)</strong> · <code>/settings/data</code></td>
 </tr>
 </table>
 
@@ -248,7 +276,7 @@ Three forum variations (Boards, Discussions feed, Q&A desk), each with a front p
 
 ## Component pages
 
-The preview pages that render every variant of the Park UI components: buttons and button groups, forms and fieldsets, surfaces and loaders, typography and icons. Guide: [README](../../README.md#quickstart).
+The nine preview pages that render every variant of the Park UI components: buttons, forms, pickers, overlays, navigation, data display, surfaces, typography and layout. Guide: [Component pages](../park-ui.md).
 
 <table>
 <tr>
@@ -260,11 +288,31 @@ The preview pages that render every variant of the Park UI components: buttons a
 <td width="50%" valign="top"><a href="components/forms.dark.png"><img src="components/forms.dark.png" width="420" alt="Forms (dark)"></a><br><strong>Forms (dark)</strong> · <code>/components/forms</code></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/pickers.png"><img src="components/pickers.png" width="420" alt="Pickers"></a><br><strong>Pickers</strong> · <code>/components/pickers</code><br><em>Zag measures the slider thumbs after load, so the capture waits for one.</em></td>
+<td width="50%" valign="top"><a href="components/pickers.dark.png"><img src="components/pickers.dark.png" width="420" alt="Pickers (dark)"></a><br><strong>Pickers (dark)</strong> · <code>/components/pickers</code><br><em>Zag measures the slider thumbs after load, so the capture waits for one.</em></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="components/overlays.png"><img src="components/overlays.png" width="420" alt="Overlays"></a><br><strong>Overlays</strong> · <code>/components/overlays</code></td>
+<td width="50%" valign="top"><a href="components/overlays.dark.png"><img src="components/overlays.dark.png" width="420" alt="Overlays (dark)"></a><br><strong>Overlays (dark)</strong> · <code>/components/overlays</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="components/navigation.png"><img src="components/navigation.png" width="420" alt="Navigation"></a><br><strong>Navigation</strong> · <code>/components/navigation</code></td>
+<td width="50%" valign="top"><a href="components/navigation.dark.png"><img src="components/navigation.dark.png" width="420" alt="Navigation (dark)"></a><br><strong>Navigation (dark)</strong> · <code>/components/navigation</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="components/data-display.png"><img src="components/data-display.png" width="420" alt="Data display"></a><br><strong>Data display</strong> · <code>/components/data-display</code></td>
+<td width="50%" valign="top"><a href="components/data-display.dark.png"><img src="components/data-display.dark.png" width="420" alt="Data display (dark)"></a><br><strong>Data display (dark)</strong> · <code>/components/data-display</code></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/surfaces.png"><img src="components/surfaces.png" width="420" alt="Surfaces"></a><br><strong>Surfaces</strong> · <code>/components/surfaces</code></td>
 <td width="50%" valign="top"><a href="components/surfaces.dark.png"><img src="components/surfaces.dark.png" width="420" alt="Surfaces (dark)"></a><br><strong>Surfaces (dark)</strong> · <code>/components/surfaces</code></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="components/typography.png"><img src="components/typography.png" width="420" alt="Typography"></a><br><strong>Typography</strong> · <code>/components/typography</code></td>
 <td width="50%" valign="top"><a href="components/typography.dark.png"><img src="components/typography.dark.png" width="420" alt="Typography (dark)"></a><br><strong>Typography (dark)</strong> · <code>/components/typography</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="components/layout.png"><img src="components/layout.png" width="420" alt="Layout"></a><br><strong>Layout</strong> · <code>/components/layout</code></td>
+<td width="50%" valign="top"><a href="components/layout.dark.png"><img src="components/layout.dark.png" width="420" alt="Layout (dark)"></a><br><strong>Layout (dark)</strong> · <code>/components/layout</code></td>
 </tr>
 </table>
