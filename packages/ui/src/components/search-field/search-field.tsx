@@ -33,7 +33,8 @@ export function SearchField({ binding, placeholder, size = 'sm', label }: Search
       <HStack gap="2">
         <Input
           type="search"
-          size={size}
+          // Literal values, so Panda records both input sizes.
+          size={size === 'lg' ? 'lg' : 'sm'}
           placeholder={placeholder}
           aria-label={name}
           value={binding.value}

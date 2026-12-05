@@ -35,7 +35,7 @@ network access.
 | `pnpm test:scripts`       | Only the `scripts/park-ui` tests                                                                                                 |
 | `make e2e-install`        | Once: installs Chromium for Playwright (`pnpm e2e:install`)                                                                      |
 | `make e2e`                | Builds, then runs the Playwright suite on port 3100; `pnpm test:e2e` alone needs a prior build                                   |
-| `make check`              | Lint, format check, typecheck and unit tests                                                                                     |
+| `make check`              | Builds the Panda manifest (the unit tests read it), then lint, format check, typecheck and unit tests                            |
 | `make gallery`            | Builds, then captures the screenshot gallery into `docs/gallery` (see below); `pnpm gallery` captures against the existing build |
 
 The e2e suite loads every route (landing page, auth pages, component pages, dashboard, Access tabs,

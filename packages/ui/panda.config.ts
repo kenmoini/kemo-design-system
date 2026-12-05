@@ -17,6 +17,15 @@ import { gradients } from '~/theme/tokens/gradients'
 import { shadows } from '~/theme/tokens/shadows'
 import { zIndex } from '~/theme/tokens/z-index'
 
+// `LinkButton` and `ActionButton` forward `variant` and `size` to Park's Button: track them for the
+// button recipe so their call sites' variants are extracted. `theme.extend` concatenates arrays only
+// across config layers, and this recipe is declared in this config, so its own `jsx` list is extended
+// here (the synced recipe file stays as Park ships it).
+const trackedRecipes = {
+  ...recipes,
+  button: { ...recipes.button, jsx: [...(recipes.button.jsx ?? []), 'LinkButton', 'ActionButton'] },
+}
+
 // Park UI uses Radix 12-step palettes; drop Panda's 50–950 color scale (documented by Park UI).
 const removePandaPresetColors = definePlugin({
   name: 'Remove Panda Preset Colors',
@@ -62,7 +71,7 @@ export default defineConfig({
   theme: {
     extend: {
       animationStyles,
-      recipes,
+      recipes: trackedRecipes,
       slotRecipes,
       keyframes,
       layerStyles,

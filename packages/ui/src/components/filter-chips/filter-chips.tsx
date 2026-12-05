@@ -26,7 +26,8 @@ export function FilterChips<T extends string>({
       {options.map((o) => (
         <Button
           key={o.id}
-          size={size}
+          // Literal values, so Panda records both sizes.
+          size={size === 'xs' ? 'xs' : 'sm'}
           variant={value === o.id ? 'solid' : 'outline'}
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}

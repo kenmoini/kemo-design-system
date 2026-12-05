@@ -55,7 +55,7 @@ e2e-install: ## Install the Playwright Chromium browser (once)
 gallery: build ## Build, then capture the screenshot gallery into docs/gallery (ONLY=blog for one family)
 	GALLERY_ONLY="$(ONLY)" $(PNPM) gallery
 
-check: lint format-check typecheck test ## Lint, format check, typecheck and unit tests
+check: lib lint format-check typecheck test ## Build the Panda manifest, then lint, format check, typecheck and unit tests
 
 clean: ## Remove node_modules and generated output
 	$(PNPM) clean

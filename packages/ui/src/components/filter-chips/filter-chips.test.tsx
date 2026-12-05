@@ -37,6 +37,28 @@ describe('FilterChips', () => {
     expect(onChange).toHaveBeenCalledWith('all')
   })
 
+  it('uses the sm size by default and xs when asked', () => {
+    const { rerender } = render(
+      <FilterChips label="Filter" options={options} value="all" onChange={() => {}} />,
+    )
+    expect(screen.getByRole('button', { name: 'All' })).toHaveClass('button--size_sm')
+    rerender(
+      <FilterChips label="Filter" options={options} value="all" onChange={() => {}} size="xs" />,
+    )
+    expect(screen.getByRole('button', { name: 'All' })).toHaveClass('button--size_xs')
+    expect(screen.getByRole('button', { name: 'All' })).not.toHaveClass('button--size_sm')
+  })
+
+  it('draws the selected option solid and the others outlined', () => {
+    render(<FilterChips label="Filter" options={options} value="open" onChange={() => {}} />)
+    const open = screen.getByRole('button', { name: 'Open' })
+    const closed = screen.getByRole('button', { name: 'Closed' })
+    expect(open).toHaveClass('button--variant_solid')
+    expect(open).not.toHaveClass('button--variant_outline')
+    expect(closed).toHaveClass('button--variant_outline')
+    expect(closed).not.toHaveClass('button--variant_solid')
+  })
+
   it('wraps by default and drops the wrap class with wrap={false}', () => {
     const { rerender } = render(
       <FilterChips label="Filter" options={options} value="all" onChange={() => {}} />,

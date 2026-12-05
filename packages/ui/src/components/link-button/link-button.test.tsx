@@ -27,19 +27,28 @@ test('LinkButton hands the href to a host link component', () => {
 
 test('LinkButton passes button variants to the anchor classes', () => {
   render(<LinkButton href="/x">Plain</LinkButton>)
-  const plain = screen.getByRole('link', { name: 'Plain' }).className
+  const plain = screen.getByRole('link', { name: 'Plain' })
+  expect(plain).toHaveClass('button', 'button--variant_solid')
   render(
-    <LinkButton href="/y" variant="outline">
+    <LinkButton href="/y" variant="outline" size="sm">
       Outlined
     </LinkButton>,
   )
-  const outlined = screen.getByRole('link', { name: 'Outlined' }).className
-  expect(outlined).not.toBe(plain)
+  const outlined = screen.getByRole('link', { name: 'Outlined' })
+  expect(outlined).toHaveClass('button--variant_outline', 'button--size_sm')
+  expect(outlined).not.toHaveClass('button--variant_solid')
 })
 
 test('ActionButton with an href renders a link', () => {
   render(<ActionButton action={{ label: 'Go', href: '/x' }} />)
   expect(screen.getByRole('link', { name: 'Go' })).toHaveAttribute('href', '/x')
+})
+
+test('ActionButton hands the href to a host link component on its link branch', () => {
+  render(<ActionButton action={{ label: 'Go', href: '/x' }} linkComponent={HostAnchor} />)
+  const link = screen.getByRole('link', { name: 'Go' })
+  expect(link).toHaveAttribute('data-host', 'yes')
+  expect(link).toHaveAttribute('href', '/x')
 })
 
 test('ActionButton with onSelect renders a button that calls it once', async () => {

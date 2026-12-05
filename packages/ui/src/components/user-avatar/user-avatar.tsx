@@ -7,7 +7,8 @@ export interface UserAvatarProps {
 
 export function UserAvatar({ user, size }: UserAvatarProps) {
   return (
-    <Avatar.Root size={size}>
+    // Literal values, so Panda records each avatar size.
+    <Avatar.Root size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'}>
       {user.avatarSrc ? <Avatar.Image src={user.avatarSrc} alt={user.name} /> : null}
       <Avatar.Fallback name={user.name} />
     </Avatar.Root>
