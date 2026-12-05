@@ -69,6 +69,7 @@ const PUBLIC = [
   'EntityDialog',
   'EventStream',
   'FaqPage',
+  'FilterChips',
   'Field',
   'Fieldset',
   'ForbiddenPage',

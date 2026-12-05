@@ -2,7 +2,8 @@
 import { CheckIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
-import { Button, Text } from '../../../components/ui'
+import { Text } from '../../../components/ui'
+import { FilterChips } from '../../../components/filter-chips/filter-chips'
 import { HostLink } from '../../../components/host-link/host-link'
 import { abbreviate, groupReplies, hotTags, relatedTopics } from '../content'
 import { Crumbs } from '../../../components/crumbs/crumbs'
@@ -143,19 +144,13 @@ export function QaTopic(props: ForumTopicPageProps) {
                 <styled.h2 textStyle="lg" fontWeight="semibold">
                   {answers} {answers === 1 ? 'answer' : 'answers'}
                 </styled.h2>
-                <HStack role="group" aria-label="Sort answers" gap="2">
-                  {sorts.map((s) => (
-                    <Button
-                      key={s.id}
-                      size="sm"
-                      variant={sort === s.id ? 'solid' : 'outline'}
-                      aria-pressed={sort === s.id}
-                      onClick={() => setSort(s.id)}
-                    >
-                      {s.label}
-                    </Button>
-                  ))}
-                </HStack>
+                <FilterChips
+                  label="Sort answers"
+                  options={sorts}
+                  value={sort}
+                  onChange={setSort}
+                  wrap={false}
+                />
               </HStack>
               {ordered.length === 0 ? (
                 <Text color="fg.muted">No answers yet.</Text>

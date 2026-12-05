@@ -1,7 +1,8 @@
 'use client'
 import { useRef, useState } from 'react'
 import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
-import { Button, Text } from '../../../components/ui'
+import { Text } from '../../../components/ui'
+import { FilterChips } from '../../../components/filter-chips/filter-chips'
 import { EmptyState } from '../../../widgets/empty-state'
 import { pageOf, searchTopics, sortTopics } from '../content'
 import { formatCount } from '../../../lib/format-count'
@@ -118,19 +119,13 @@ export function BoardsCategory(props: ForumCategoryPageProps) {
                 <Text textStyle="sm" color="fg.muted">
                   {formatCount(sorted.length)} topics
                 </Text>
-                <HStack role="group" aria-label="Filter topics" gap="2">
-                  {filters.map((f) => (
-                    <Button
-                      key={f.id}
-                      size="sm"
-                      variant={filter === f.id ? 'solid' : 'outline'}
-                      aria-pressed={filter === f.id}
-                      onClick={() => setFilter(f.id)}
-                    >
-                      {f.label}
-                    </Button>
-                  ))}
-                </HStack>
+                <FilterChips
+                  label="Filter topics"
+                  options={filters}
+                  value={filter}
+                  onChange={setFilter}
+                  wrap={false}
+                />
               </Box>
               {sorted.length === 0 ? (
                 filter === 'all' ? (

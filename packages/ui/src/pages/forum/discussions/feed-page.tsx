@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
 import { Button, Text } from '../../../components/ui'
+import { FilterChips } from '../../../components/filter-chips/filter-chips'
 import { EmptyState } from '../../../widgets/empty-state'
 import { useReveal } from '../../../lib/use-reveal'
 import { searchTopics, sortTopics, topContributors, weekStats } from '../content'
@@ -174,19 +175,12 @@ export function DiscussionsFeed(props: DiscussionsFeedProps) {
                     borderBottomWidth="1px"
                     borderColor="border"
                   >
-                    <HStack role="group" aria-label="Filter" gap="2" flexWrap="wrap">
-                      {filters.map((f) => (
-                        <Button
-                          key={f.id}
-                          size="sm"
-                          variant={filter === f.id ? 'solid' : 'outline'}
-                          aria-pressed={filter === f.id}
-                          onClick={() => setFilter(f.id)}
-                        >
-                          {f.label}
-                        </Button>
-                      ))}
-                    </HStack>
+                    <FilterChips
+                      label="Filter"
+                      options={filters}
+                      value={filter}
+                      onChange={setFilter}
+                    />
                     <Text color="fg.muted" textStyle="sm">
                       {countLabel(filter, list.length)}
                     </Text>
