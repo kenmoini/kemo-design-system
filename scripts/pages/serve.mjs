@@ -40,19 +40,29 @@ export function createPagesServer({ root, basePath }) {
   const rootDir = path.resolve(root)
   const base = basePath.replace(/\/+$/, '')
 
+  const plainNotFound = (req, res) => {
+    res.writeHead(404, { 'content-type': TYPES['.txt'] })
+    res.end(req.method === 'HEAD' ? undefined : 'Not found')
+  }
+
+  // A file can vanish between the lookup and here (a rebuild replaces the folder while the server
+  // runs): answer 404 when it is gone before the headers go out, and cut the response off when it
+  // goes after, rather than crash.
   const send = (req, res, status, file, headers = {}) => {
+    const info = stat(file)
+    if (!info?.isFile()) return status === 404 ? plainNotFound(req, res) : notFound(req, res)
     const type = TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream'
-    const size = fs.statSync(file).size
-    res.writeHead(status, { 'content-type': type, 'content-length': size, ...headers })
+    res.writeHead(status, { 'content-type': type, 'content-length': info.size, ...headers })
     if (req.method === 'HEAD') return res.end()
-    fs.createReadStream(file).pipe(res)
+    const stream = fs.createReadStream(file)
+    stream.on('error', () => res.destroy())
+    stream.pipe(res)
   }
 
   const notFound = (req, res) => {
     const file = path.join(rootDir, '404.html')
     if (isFile(file)) return send(req, res, 404, file)
-    res.writeHead(404, { 'content-type': TYPES['.txt'] })
-    res.end(req.method === 'HEAD' ? undefined : 'Not found')
+    plainNotFound(req, res)
   }
 
   return http.createServer((req, res) => {

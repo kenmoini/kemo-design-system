@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { connect } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
@@ -17,7 +18,7 @@ before(async () => {
   const root = path.join(tmp, 'root')
   fs.mkdirSync(path.join(root, 'dashboard'), { recursive: true })
   fs.mkdirSync(path.join(root, 'reference'))
-  fs.writeFileSync(path.join(tmp, 'secret.txt'), 'secret')
+  fs.writeFileSync(path.join(tmp, 'secret.txt'), 'the-secret-file-content')
   fs.writeFileSync(path.join(root, 'index.html'), '<p>home</p>')
   fs.writeFileSync(path.join(root, '404.html'), '<p>missing</p>')
   fs.writeFileSync(path.join(root, 'dashboard', 'index.html'), '<p>dashboard</p>')
@@ -86,18 +87,36 @@ test('a path that leaves the root is a 404', async () => {
   assert.equal((await get('/site/..%2fsecret.txt')).status, 404)
   // fetch normalises a literal `..`, so send the raw request line.
   const raw = await new Promise((resolve, reject) => {
-    import('node:net').then(({ connect }) => {
-      const socket = connect(server.address().port, '127.0.0.1', () =>
-        socket.write('GET /site/../secret.txt HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'),
-      )
-      let data = ''
-      socket.on('data', (chunk) => (data += chunk))
-      socket.on('end', () => resolve(data))
-      socket.on('error', reject)
-    })
+    const socket = connect(server.address().port, '127.0.0.1', () =>
+      socket.write('GET /site/../secret.txt HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'),
+    )
+    let data = ''
+    socket.on('data', (chunk) => (data += chunk))
+    socket.on('end', () => resolve(data))
+    socket.on('error', reject)
   })
   assert.match(raw, /^HTTP\/1\.1 404/)
-  assert.doesNotMatch(raw, /secret$/)
+  assert.ok(!raw.includes('the-secret-file-content'))
+})
+
+test('a malformed encoding or a NUL byte is a 404', async () => {
+  assert.equal((await get('/site/%zz')).status, 404)
+  assert.equal((await get('/site/%00')).status, 404)
+})
+
+test('a root without 404.html answers 404 in plain text', async () => {
+  const bare = path.join(tmp, 'bare')
+  fs.mkdirSync(bare)
+  const other = createPagesServer({ root: bare, basePath: '/site' })
+  await new Promise((resolve) => other.listen(0, '127.0.0.1', resolve))
+  try {
+    const res = await fetch(`http://127.0.0.1:${other.address().port}/site/nope/`)
+    assert.equal(res.status, 404)
+    assert.match(res.headers.get('content-type'), /^text\/plain/)
+    assert.equal(await res.text(), 'Not found')
+  } finally {
+    await new Promise((resolve) => other.close(resolve))
+  }
 })
 
 test('HEAD answers like GET without a body', async () => {
