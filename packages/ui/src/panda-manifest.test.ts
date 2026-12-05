@@ -67,6 +67,15 @@ const EXPECTED: [file: string, names: string[]][] = [
     'src/components/dialogs/entity-dialog.tsx',
     ['xs', 'sm', 'md', 'lg', 'xl'].map((s) => `dialog__content--size_${s}`),
   ],
+  // The Access tab passes `EntityDialog` a conditional between the five literal sizes.
+  [
+    'src/pages/access/entity-tab.tsx',
+    ['xs', 'sm', 'md', 'lg', 'xl'].map((s) => `dialog__content--size_${s}`),
+  ],
+  // A call site of `EntityDialog`, which the dialog recipe's `jsx` list tracks.
+  ['src/components/dialogs/confirm-dialog.tsx', ['dialog__content--size_sm']],
+  // Guards Park's own default names: `Dialog.Root` with a literal size.
+  ['src/pages/blog/subscribe-dialog.tsx', ['dialog__content--size_sm']],
 ]
 
 describe('the Panda manifest', () => {
@@ -95,9 +104,14 @@ async function loadPreset(): Promise<Preset> {
 }
 
 describe('the built preset', () => {
-  it('tracks EntityDialog for the dialog recipe', async () => {
+  it('tracks Dialog and EntityDialog for the dialog recipe', async () => {
     const { slotRecipes } = (await loadPreset()).theme.extend
-    expect(slotRecipes.dialog?.jsx).toContain('EntityDialog')
+    expect(slotRecipes.dialog?.jsx).toEqual(expect.arrayContaining(['Dialog', 'EntityDialog']))
+  })
+
+  it('tracks Textarea and TextareaField for the textarea recipe', async () => {
+    const { recipes } = (await loadPreset()).theme.extend
+    expect(recipes.textarea?.jsx).toEqual(expect.arrayContaining(['Textarea', 'TextareaField']))
   })
 
   it('tracks the form fields that spread Input props for the input recipe', async () => {
@@ -113,8 +127,10 @@ describe('the built preset', () => {
     )
   })
 
-  it('still tracks LinkButton and ActionButton for the button recipe', async () => {
+  it('still tracks Button, LinkButton and ActionButton for the button recipe', async () => {
     const { recipes } = (await loadPreset()).theme.extend
-    expect(recipes.button?.jsx).toEqual(expect.arrayContaining(['LinkButton', 'ActionButton']))
+    expect(recipes.button?.jsx).toEqual(
+      expect.arrayContaining(['Button', 'LinkButton', 'ActionButton']),
+    )
   })
 })

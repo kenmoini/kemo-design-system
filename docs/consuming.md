@@ -65,11 +65,12 @@ defines its own `jsxMatchTag` must include that rule in it.
 
 Panda's `jsx` tracking covers the Park components by name, and the library extends it where its own
 components forward variants: the button recipe also tracks `LinkButton` and `ActionButton`, the dialog
-recipe tracks `EntityDialog`, and the input recipe tracks the form fields that spread the Park
-`Input`'s props (`TextField` and `PasswordField`). So the `variant` and `size` your code passes
-literally to any of them are extracted. `SearchField`, `FilterChips`, `UserAvatar` and `StatusBadge`
-pass the Park components literal values only, and `EntityDialog` records every dialog size it can
-render, so the library's manifest covers every variant they can render. A variant your own code
-passes as a runtime value (`size={size}`) is still not extracted: write a conditional between
-literal values instead, or add `staticCss: { recipes: '*' }` to the app config to pre-generate every
-recipe variant; the preview does, for its component pages.
+recipe tracks `EntityDialog`, the input recipe tracks `TextField` and `PasswordField` (which forwards
+to `PasswordInput`, styled by the input recipe), and the textarea recipe tracks `TextareaField`. So
+the `variant` and `size` your code passes literally to any of them are extracted. `SearchField`,
+`FilterChips`, `UserAvatar` and `StatusBadge` pass the Park components literal values only, and
+`EntityDialog` records every dialog size it can render, so the library's manifest covers every
+variant they can render. A variant your own code passes as a runtime value (`size={size}`) is still
+not extracted: write a conditional between literal values instead, or add
+`staticCss: { recipes: '*' }` to the app config to pre-generate every recipe variant; the preview
+does, for its component pages.
