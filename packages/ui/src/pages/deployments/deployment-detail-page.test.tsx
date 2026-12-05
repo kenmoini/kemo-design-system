@@ -58,7 +58,7 @@ afterEach(() => {
 describe('DeploymentDetailPage', () => {
   it('renders the breadcrumb, the name with its status, the context and the tabs', () => {
     renderPage()
-    const nav = screen.getByRole('navigation', { name: 'breadcrumb' })
+    const nav = screen.getByRole('navigation', { name: 'Breadcrumb' })
     expect(within(nav).getByRole('link', { name: 'Deployments' })).toHaveAttribute(
       'href',
       '/deployments',

@@ -52,6 +52,7 @@ const PUBLIC = [
   'Code',
   'CompleteProfilePage',
   'ConfirmDialog',
+  'Crumbs',
   'DataTable',
   'DataTableCard',
   'DataTableFilters',

@@ -35,7 +35,7 @@ function renderShell(props: Partial<ResourceDetailShellProps> = {}) {
 describe('ResourceDetailShell', () => {
   it('renders the breadcrumb: links up the tree, the resource as the current page', () => {
     renderShell()
-    const nav = screen.getByRole('navigation', { name: 'breadcrumb' })
+    const nav = screen.getByRole('navigation', { name: 'Breadcrumb' })
     expect(within(nav).getByRole('link', { name: 'Gateways' })).toHaveAttribute('href', '/gateways')
     expect(within(nav).getAllByRole('link')).toHaveLength(1)
     expect(within(nav).getByText('public')).toHaveAttribute('aria-current', 'page')

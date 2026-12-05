@@ -1,21 +1,24 @@
 import { Fragment } from 'react'
-import { Breadcrumb } from '../../components/ui'
+import { Breadcrumb } from '../ui'
 import type { LinkComponent } from '../../lib/link-component'
-import { HostLink } from '../../components/host-link/host-link'
+import { HostLink } from '../host-link/host-link'
 
 export function Crumbs({
   items,
   linkComponent,
   currentIsLast = true,
+  wrap = false,
 }: {
   items: { label: string; href?: string }[]
   linkComponent?: LinkComponent
   /** false: a trail of ancestors only; every item with an href is a link and none is current. */
   currentIsLast?: boolean
+  /** Lets a long trail wrap onto further lines. */
+  wrap?: boolean
 }) {
   return (
     <Breadcrumb.Root aria-label="Breadcrumb">
-      <Breadcrumb.List>
+      <Breadcrumb.List flexWrap={wrap ? 'wrap' : undefined}>
         {items.map((item, i) => {
           const last = currentIsLast && i === items.length - 1
           return (

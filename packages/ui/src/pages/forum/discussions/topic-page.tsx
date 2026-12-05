@@ -11,7 +11,7 @@ import {
   vocabulary,
   formatCount,
 } from '../content'
-import { Crumbs } from '../crumbs'
+import { Crumbs } from '../../../components/crumbs/crumbs'
 import { FollowButton } from '../follow-button'
 import { ForumLayout } from '../forum-layout'
 import {

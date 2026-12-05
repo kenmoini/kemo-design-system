@@ -1,6 +1,6 @@
-import { Fragment } from 'react'
 import { HStack, Stack } from '../../../styled-system/jsx'
-import { Breadcrumb, Heading, Text } from '../../components/ui'
+import { Heading, Text } from '../../components/ui'
+import { Crumbs } from '../../components/crumbs/crumbs'
 import { RouteTabs } from '../../components/route-tabs/route-tabs'
 import { StatusBadge } from './status-badge'
 import type { ResourceDetailShellProps } from './types'
@@ -20,35 +20,12 @@ export function ResourceDetailShell({
   tabs,
   activeTab,
   tabHref,
-  linkComponent: HostLink,
+  linkComponent,
   children,
 }: ResourceDetailShellProps) {
-  const link = (href: string, label: string) =>
-    HostLink ? <HostLink href={href}>{label}</HostLink> : <a href={href}>{label}</a>
-
   return (
     <Stack gap="6">
-      <Breadcrumb.Root>
-        <Breadcrumb.List flexWrap="wrap">
-          {breadcrumb.map((item, index) => {
-            const last = index === breadcrumb.length - 1
-            return (
-              <Fragment key={`${index}-${item.label}`}>
-                <Breadcrumb.Item>
-                  {last ? (
-                    <span aria-current="page">{item.label}</span>
-                  ) : item.href ? (
-                    <Breadcrumb.Link asChild>{link(item.href, item.label)}</Breadcrumb.Link>
-                  ) : (
-                    item.label
-                  )}
-                </Breadcrumb.Item>
-                {last ? null : <Breadcrumb.Separator />}
-              </Fragment>
-            )
-          })}
-        </Breadcrumb.List>
-      </Breadcrumb.Root>
+      <Crumbs items={breadcrumb} linkComponent={linkComponent} wrap />
 
       <HStack justify="space-between" alignItems="flex-start" flexWrap="wrap" gap="4">
         <Stack gap="1" minW="0">
@@ -80,7 +57,7 @@ export function ResourceDetailShell({
         ) : null}
       </HStack>
 
-      <RouteTabs tabs={tabs} activeTab={activeTab} tabHref={tabHref} linkComponent={HostLink}>
+      <RouteTabs tabs={tabs} activeTab={activeTab} tabHref={tabHref} linkComponent={linkComponent}>
         {children}
       </RouteTabs>
     </Stack>
