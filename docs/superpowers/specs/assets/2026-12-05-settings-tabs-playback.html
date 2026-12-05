@@ -1,0 +1,192 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .sp { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; }
+  .sp .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 18px; }
+  .sp .full { grid-column: 1 / -1; }
+  .pane { border: 1px solid #dcdcdc; border-radius: 6px; overflow: hidden; background: #fcfcfc; color: #202020; font-size: 11px; }
+  .pane * { box-sizing: border-box; }
+  .pane .cap { background: #f3f3f3; border-bottom: 1px solid #e3e3e3; padding: 6px 12px; font-size: 10.5px; color: #5a5a5a; display: flex; justify-content: space-between; gap: 10px; }
+  .pane .cap b { color: #202020; font-weight: 600; }
+  .pane .in0 { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .tabs { display: flex; gap: 14px; border-bottom: 1px solid #e3e3e3; color: #6b6b6b; }
+  .tabs span { padding: 0 0 7px; }
+  .tabs .on { color: #202020; font-weight: 600; box-shadow: inset 0 -2px 0 #202020; }
+  .card2 { background: #fff; border: 1px solid #e3e3e3; border-radius: 4px; }
+  .ch { padding: 8px 12px; border-bottom: 1px solid #ececec; }
+  .ch .t { font-weight: 600; font-size: 12px; }
+  .ch .d { color: #7a7a7a; font-size: 10px; margin-top: 1px; }
+  .cb { padding: 12px; display: flex; flex-direction: column; gap: 11px; }
+  .cf { padding: 8px 12px; border-top: 1px solid #ececec; display: flex; justify-content: flex-end; gap: 6px; }
+  .lab { font-size: 10px; font-weight: 500; margin-bottom: 4px; }
+  .hint { font-size: 9.5px; color: #8d8d8d; margin-top: 3px; }
+  .btn { font-size: 10px; font-weight: 500; padding: 5px 9px; border-radius: 2px; border: 1px solid #d9d9d9; background: #fff; color: #202020; display: inline-block; white-space: nowrap; }
+  .btn.solid, .btn.on { background: #202020; color: #fff; border-color: #202020; }
+  .btn.red { color: #b42318; border-color: #f0c4bf; }
+  .in { height: 26px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; color: #4a4a4a; }
+  .in .ic { color: #a0a0a0; white-space: nowrap; }
+  .addon { display: flex; }
+  .addon .pre { height: 26px; padding: 0 8px; display: flex; align-items: center; border: 1px solid #d9d9d9; border-right: 0; border-radius: 2px 0 0 2px; background: #f5f5f5; color: #6b6b6b; }
+  .addon .in { border-radius: 0 2px 2px 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .avt { width: 40px; height: 40px; border-radius: 50%; background: #e8e8e8; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: none; }
+  .drop { border: 1px dashed #cfcfcf; border-radius: 4px; padding: 8px 10px; color: #7a7a7a; flex: 1; }
+  .sw { width: 18px; height: 18px; border-radius: 2px; border: 1px solid rgba(0,0,0,.1); }
+  .sw.sel { outline: 2px solid #202020; outline-offset: 1px; }
+  .sl { position: relative; width: 150px; height: 4px; background: #e6e6e6; border-radius: 2px; }
+  .sl i { position: absolute; left: 0; top: 0; height: 4px; width: 40%; background: #202020; border-radius: 2px; }
+  .sl b { position: absolute; left: 40%; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; border: 1.5px solid #202020; }
+  .grp { display: inline-flex; }
+  .grp .btn { border-radius: 0; margin-left: -1px; }
+  .grp .btn:first-child { border-radius: 2px 0 0 2px; margin-left: 0; }
+  .grp .btn:last-child { border-radius: 0 2px 2px 0; }
+  .rc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .rc div { border: 1px solid #d9d9d9; border-radius: 4px; padding: 7px 8px; background: #fff; }
+  .rc div.on { border-color: #202020; box-shadow: inset 0 0 0 1px #202020; }
+  .rc .k { font-weight: 600; font-size: 10.5px; }
+  .rc .d { color: #7a7a7a; font-size: 9px; }
+  .pin { display: flex; gap: 5px; }
+  .pin span { width: 24px; height: 28px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; display: grid; place-items: center; font-weight: 600; }
+  .tgl { width: 26px; height: 14px; border-radius: 7px; background: #202020; position: relative; flex: none; }
+  .tgl::after { content: ''; position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+  .tgl.off { background: #d6d6d6; }
+  .tgl.off::after { right: auto; left: 2px; }
+  .acc { border: 1px solid #e3e3e3; border-radius: 4px; background: #fff; }
+  .acc .it { padding: 7px 10px; border-bottom: 1px solid #ececec; display: flex; justify-content: space-between; align-items: center; }
+  .acc .it:last-child { border-bottom: 0; }
+  .acc .open { background: #fafafa; flex-direction: column; align-items: stretch; gap: 7px; }
+  .acc .hd { display: flex; justify-content: space-between; font-weight: 500; }
+  .hc { position: relative; }
+  .hcard { position: absolute; left: 150px; top: -6px; width: 170px; background: #fff; border: 1px solid #d9d9d9; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.1); padding: 8px 10px; font-size: 9.5px; color: #5a5a5a; z-index: 2; }
+  .hcard b { color: #202020; }
+  .toast { position: absolute; right: 12px; top: 44px; background: #202020; color: #fff; border-radius: 4px; padding: 7px 10px; font-size: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .stars { letter-spacing: 2px; font-size: 14px; }
+  .uses { font-size: 12px; color: #6b6b6b; margin: 6px 0 0; }
+  .uses b { color: #333; font-weight: 600; }
+</style>
+
+<div class="sp">
+<h2>Settings, tab by tab</h2>
+<p class="subtitle">Option B, played back: what each of the five tabs holds and which of the new components it puts to work. The console shell around it is as in the last screen. Tell me what to move, add or drop.</p>
+
+<div class="grid">
+
+  <div>
+    <div class="pane">
+      <div class="cap"><b>/settings</b><span>Profile</span></div>
+      <div class="in0" style="position:relative">
+        <div class="tabs"><span class="on">Profile</span><span>Appearance</span><span>Security</span><span>Notifications</span><span>Data</span></div>
+        <div class="toast">✓ Profile saved</div>
+        <div class="card2">
+          <div class="ch"><div class="t">Profile</div><div class="d">How you appear to your team</div></div>
+          <div class="cb">
+            <div class="row"><div class="avt">KM</div><div class="drop">Drop a picture here or <u>browse</u> · PNG or JPG, up to 2 MB</div></div>
+            <div class="two"><div><div class="lab">Display name</div><div class="in">Ken Moini <span class="ic">✎</span></div><div class="hint">Click to edit, Enter to save</div></div><div><div class="lab">User ID</div><div class="in">usr_8f2c41 <span class="ic">⧉ Copy</span></div></div></div>
+            <div><div class="lab">Website</div><div class="addon"><span class="pre">https://</span><div class="in">kemo.example</div></div></div>
+          </div>
+          <div class="cf"><span class="btn">Reset</span><span class="btn solid">Save profile</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="uses"><b>Uses:</b> file upload, image, editable, clipboard, input addon, toast</p>
+  </div>
+
+  <div>
+    <div class="pane">
+      <div class="cap"><b>/settings/appearance</b><span>Appearance</span></div>
+      <div class="in0">
+        <div class="tabs"><span>Profile</span><span class="on">Appearance</span><span>Security</span><span>Notifications</span><span>Data</span></div>
+        <div class="card2">
+          <div class="ch"><div class="t">Appearance</div><div class="d">Applies to this browser</div></div>
+          <div class="cb">
+            <div class="two"><div><div class="lab">Theme</div><div class="grp"><span class="btn">Light</span><span class="btn on">Dark</span><span class="btn">System</span></div></div><div><div class="lab">Accent</div><div class="row"><span class="sw sel" style="background:#202020"></span><span class="sw" style="background:#2563eb"></span><span class="sw" style="background:#16a34a"></span><span class="sw" style="background:#f59e0b"></span><div class="in" style="height:20px;font-size:9.5px">#202020</div></div></div></div>
+            <div><div class="lab">Layout</div><div class="rc"><div class="on"><div class="k">Comfortable</div><div class="d">Roomy rows</div></div><div><div class="k">Compact</div><div class="d">More per screen</div></div><div><div class="k">Wide</div><div class="d">Full-width tables</div></div></div></div>
+            <div><div class="lab">Text size</div><div class="row" style="gap:14px"><div class="sl"><i></i><b></b></div><span class="hint" style="margin:0">14 px</span></div></div>
+          </div>
+          <div class="cf"><span class="btn">Reset</span><span class="btn solid">Save appearance</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="uses"><b>Uses:</b> toggle group, color picker, radio cards, slider</p>
+  </div>
+
+  <div>
+    <div class="pane">
+      <div class="cap"><b>/settings/security</b><span>Security</span></div>
+      <div class="in0">
+        <div class="tabs"><span>Profile</span><span>Appearance</span><span class="on">Security</span><span>Notifications</span><span>Data</span></div>
+        <div class="card2">
+          <div class="ch"><div class="t">Two-step verification</div><div class="d">Enter the six-digit code from your authenticator app</div></div>
+          <div class="cb">
+            <div class="two"><div><div class="lab">Verification code</div><div class="pin"><span>4</span><span>1</span><span>9</span><span></span><span></span><span></span></div></div><div><div class="lab">Recovery codes</div><div class="in">k7fq-22mx · … <span class="ic">⧉ Copy</span></div></div></div>
+          </div>
+          <div class="cf"><span class="btn">Cancel</span><span class="btn solid">Turn on</span></div>
+        </div>
+        <div class="card2">
+          <div class="ch"><div class="t">Sessions</div><div class="d">Sign out devices you do not recognise</div></div>
+          <div class="cb" style="gap:8px">
+            <div class="row hc" style="justify-content:space-between"><span><u>MacBook Pro · Chrome</u></span><span class="hint" style="margin:0">This device</span>
+              <div class="hcard"><b>MacBook Pro</b><br>Chrome 143 · London, UK<br>Signed in 2 Dec 2026, 09:14 UTC</div></div>
+            <div class="row" style="justify-content:space-between"><span><u>iPhone · Safari</u></span><span class="btn">Sign out</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="uses"><b>Uses:</b> pin input, clipboard, hover card, popover (the "Sign out" confirmation)</p>
+  </div>
+
+  <div>
+    <div class="pane">
+      <div class="cap"><b>/settings/notifications</b><span>Notifications</span></div>
+      <div class="in0">
+        <div class="tabs"><span>Profile</span><span>Appearance</span><span>Security</span><span class="on">Notifications</span><span>Data</span></div>
+        <div class="card2">
+          <div class="ch"><div class="t">Delivery</div><div class="d">Where and when alerts reach you</div></div>
+          <div class="cb">
+            <div class="two"><div><div class="lab">Channels</div><div class="grp"><span class="btn on">Email</span><span class="btn on">Slack</span><span class="btn">SMS</span></div></div><div><div class="lab">Time zone</div><div class="in">Europe/London <span class="ic">▾</span></div></div></div>
+            <div class="two"><div><div class="lab">Pause until</div><div class="in">12 Dec 2026 <span class="ic">▦</span></div></div><div></div></div>
+          </div>
+        </div>
+        <div class="acc">
+          <div class="it open"><div class="hd"><span>Deployments</span><span>▴</span></div><div class="row" style="justify-content:space-between"><span>A rollout fails</span><span class="tgl"></span></div><div class="row" style="justify-content:space-between"><span>A rollout finishes</span><span class="tgl off"></span></div></div>
+          <div class="it"><span style="font-weight:500">Incidents</span><span>▾</span></div>
+          <div class="it"><span style="font-weight:500">Access changes</span><span>▾</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="uses"><b>Uses:</b> toggle group, combobox, date picker, accordion (switches save on change, with a toast)</p>
+  </div>
+
+  <div class="full">
+    <div class="pane">
+      <div class="cap"><b>/settings/data</b><span>Data</span></div>
+      <div class="in0">
+        <div class="tabs"><span>Profile</span><span>Appearance</span><span>Security</span><span>Notifications</span><span class="on">Data</span></div>
+        <div class="two">
+          <div class="card2">
+            <div class="ch"><div class="t">Export</div><div class="d">Download your audit trail as CSV</div></div>
+            <div class="cb">
+              <div><div class="lab">Date range</div><div class="row"><div class="in" style="min-width:200px">1 Nov 2026 – 30 Nov 2026 <span class="ic">▦</span></div><span class="btn">Last 30 days</span></div></div>
+              <div class="hint" style="margin:0"><u>Advanced options ▾</u> (a collapsible: delimiter, include system events)</div>
+            </div>
+            <div class="cf"><span class="btn solid">Export</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card2">
+              <div class="ch"><div class="t">Feedback</div><div class="d">How is the console working for you?</div></div>
+              <div class="cb"><div class="row" style="justify-content:space-between"><span class="stars">★★★★☆</span><span class="btn">Send</span></div></div>
+            </div>
+            <div class="card2">
+              <div class="ch"><div class="t">Delete workspace</div><div class="d">Removes every service, deployment and user. This cannot be undone.</div></div>
+              <div class="cf" style="border-top:0"><span class="btn red">Delete workspace…</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="uses"><b>Uses:</b> date picker (range with presets), collapsible, rating group, and the existing confirm dialog. <b>Not in Settings, reference pages only:</b> carousel, splitter, display value.</p>
+  </div>
+
+</div>
+</div>

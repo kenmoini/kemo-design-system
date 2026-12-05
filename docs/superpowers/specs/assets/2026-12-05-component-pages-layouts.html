@@ -1,0 +1,173 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .cr { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; }
+  .cr .cards { grid-template-columns: 1fr; gap: 28px; }
+  .cr .card-image { display: block; aspect-ratio: auto; padding: 0; }
+  .fr { width: 100%; height: 470px; overflow: hidden; background: #fcfcfc; color: #202020; font-size: 11px; box-sizing: border-box; position: relative; }
+  .fr * { box-sizing: border-box; }
+  .col { max-width: 640px; margin: 0 auto; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .h1 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; margin: 0; }
+  .ctx { color: #7a7a7a; font-size: 11px; margin-top: 3px; }
+  .h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+  .h3 { font-size: 10px; font-weight: 600; color: #6b6b6b; margin: 0 0 6px; text-transform: none; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .box { background: #fff; border: 1px solid #e3e3e3; border-radius: 4px; padding: 12px; }
+  .btn { font-size: 10px; font-weight: 500; padding: 5px 9px; border-radius: 2px; border: 1px solid #d9d9d9; background: #fff; color: #202020; display: inline-block; }
+  .btn.solid { background: #202020; color: #fff; border-color: #202020; }
+  .in { height: 26px; min-width: 150px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; color: #6b6b6b; }
+  .in .ic { color: #a0a0a0; }
+  .cal { width: 150px; border: 1px solid #e3e3e3; border-radius: 4px; background: #fff; padding: 6px; }
+  .cal .hd { display: flex; justify-content: space-between; font-weight: 600; font-size: 10px; margin-bottom: 4px; }
+  .cal .g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 8px; text-align: center; color: #5a5a5a; }
+  .cal .g span { padding: 2px 0; border-radius: 2px; }
+  .cal .g .on { background: #202020; color: #fff; }
+  .sw { width: 18px; height: 18px; border-radius: 2px; border: 1px solid rgba(0,0,0,.1); }
+  .sl { position: relative; width: 170px; height: 4px; background: #e6e6e6; border-radius: 2px; }
+  .sl i { position: absolute; left: 0; top: 0; height: 4px; width: 60%; background: #202020; border-radius: 2px; }
+  .sl b { position: absolute; left: 60%; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; border: 1.5px solid #202020; }
+  .tag { font-size: 9px; background: #f0f0f0; border-radius: 2px; padding: 2px 5px; color: #4a4a4a; }
+  /* A: panel hint */
+  .panelhint { position: absolute; right: 12px; bottom: 12px; width: 150px; background: #fff; border: 1px solid #d9d9d9; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.08); padding: 8px 10px; font-size: 9.5px; }
+  .panelhint .t { font-weight: 600; margin-bottom: 4px; }
+  .panelhint .l { padding: 2px 0; color: #5a5a5a; }
+  .panelhint .l.on { color: #202020; font-weight: 600; }
+  /* B: sidebar reference */
+  .ref { display: grid; grid-template-columns: 170px 1fr; height: 100%; }
+  .side { border-right: 1px solid #e3e3e3; background: #fff; padding: 12px 10px; overflow: hidden; }
+  .side .find { height: 24px; border: 1px solid #e0e0e0; border-radius: 2px; color: #9a9a9a; display: flex; align-items: center; padding: 0 8px; margin-bottom: 8px; }
+  .side .g { font-size: 9px; color: #8d8d8d; margin: 8px 6px 3px; }
+  .side .i { padding: 3.5px 6px; border-radius: 2px; color: #3a3a3a; }
+  .side .i.on { background: #f0f0f0; color: #202020; font-weight: 500; }
+  .refmain { padding: 20px 26px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .crumb { color: #8d8d8d; font-size: 10px; }
+  .pn { margin-top: auto; display: flex; justify-content: space-between; border-top: 1px solid #e3e3e3; padding-top: 8px; color: #5a5a5a; }
+  /* C: tabs + rail */
+  .tabs { display: flex; gap: 14px; border-bottom: 1px solid #e3e3e3; font-size: 11px; color: #6b6b6b; }
+  .tabs span { padding: 0 0 7px; }
+  .tabs .on { color: #202020; font-weight: 600; box-shadow: inset 0 -2px 0 #202020; }
+  .wrail { max-width: 800px; margin: 0 auto; padding: 22px 20px; display: grid; grid-template-columns: 1fr 130px; gap: 26px; }
+  .rail { font-size: 10px; }
+  .rail .t { color: #8d8d8d; margin-bottom: 6px; }
+  .rail .l { padding: 3px 8px; border-left: 2px solid #e3e3e3; color: #6b6b6b; }
+  .rail .l.on { border-left-color: #202020; color: #202020; font-weight: 500; }
+  .note { font-size: 13px; color: #6b6b6b; margin: 8px 0 0; line-height: 1.5; }
+  .note b { color: #333; font-weight: 600; }
+</style>
+
+<div class="cr">
+<h2>Component reference pages: how should 44 components be organised?</h2>
+<p class="subtitle">Today there are four pages (Buttons, Forms, Surfaces, Typography) showing about 20 components. This phase adds the 23 that are installed but not shown and 21 new ones. Each option below shows the same content, the pickers. Click the one you prefer, or tell me in the terminal what to mix.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="fr">
+        <div class="col">
+          <div>
+            <p class="h1">Pickers</p>
+            <p class="ctx">Combobox, date picker, color picker, slider, rating group, pin input</p>
+          </div>
+          <div>
+            <p class="h2">Combobox</p>
+            <div class="row"><div class="in">Search a framework <span class="ic">▾</span></div><div class="in">React <span class="ic">×</span></div><div class="in" style="opacity:.5">Disabled <span class="ic">▾</span></div></div>
+          </div>
+          <div>
+            <p class="h2">Date picker</p>
+            <div class="row" style="align-items:flex-start"><div class="in">5 Dec 2026 <span class="ic">▦</span></div>
+              <div class="cal"><div class="hd"><span>‹</span><span>December 2026</span><span>›</span></div><div class="g"><span>30</span><span>1</span><span>2</span><span>3</span><span>4</span><span class="on">5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span></div></div></div>
+          </div>
+          <div>
+            <p class="h2">Color picker</p>
+            <div class="row"><div class="in" style="min-width:110px"><span class="sw" style="background:#7c3aed;width:14px;height:14px"></span> #7C3AED</div><span class="sw" style="background:#dc2626"></span><span class="sw" style="background:#f59e0b"></span><span class="sw" style="background:#16a34a"></span><span class="sw" style="background:#2563eb"></span></div>
+          </div>
+        </div>
+        <div class="panelhint"><div class="t">Components</div><div class="l">Buttons</div><div class="l">Forms</div><div class="l on">Pickers</div><div class="l">Overlays</div><div class="l">Navigation</div><div class="l">Data display</div><div class="l">Surfaces</div><div class="l">Typography</div><div class="l">Layout</div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. More group pages, same layout as today</h3>
+      <p>Nine pages by group, each a single column of sections, reached from the preview panel (bottom right). One section per component with its variants, sizes and states in rows.</p>
+      <p class="note"><b>For:</b> smallest change; the four existing pages keep their look. <b>Against:</b> long pages with nothing to jump around in, and no way to link to one component except a heading anchor.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="fr">
+        <div class="ref">
+          <div class="side">
+            <div class="find">Find a component</div>
+            <div class="g">Forms</div><div class="i">Field</div><div class="i">Input</div><div class="i">Checkbox</div>
+            <div class="g">Pickers</div><div class="i">Combobox</div><div class="i on">Date picker</div><div class="i">Color picker</div><div class="i">Slider</div><div class="i">Rating group</div><div class="i">Pin input</div>
+            <div class="g">Overlays</div><div class="i">Dialog</div><div class="i">Drawer</div><div class="i">Popover</div><div class="i">Hover card</div><div class="i">Tooltip</div>
+            <div class="g">Navigation</div><div class="i">Tabs</div>
+          </div>
+          <div class="refmain">
+            <div>
+              <div class="crumb">Components › Pickers</div>
+              <p class="h1" style="margin-top:4px">Date picker</p>
+              <p class="ctx">Pick a day or a range from a calendar popover. <span class="tag">DatePicker</span></p>
+            </div>
+            <div class="box">
+              <p class="h3">Single date</p>
+              <div class="row" style="align-items:flex-start"><div class="in">5 Dec 2026 <span class="ic">▦</span></div>
+                <div class="cal"><div class="hd"><span>‹</span><span>December 2026</span><span>›</span></div><div class="g"><span>30</span><span>1</span><span>2</span><span>3</span><span>4</span><span class="on">5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span></div></div></div>
+            </div>
+            <div class="box">
+              <p class="h3">Range, with presets</p>
+              <div class="row"><div class="in" style="min-width:210px">1 Dec 2026 – 5 Dec 2026 <span class="ic">▦</span></div><span class="btn">Last 7 days</span><span class="btn">This month</span></div>
+            </div>
+            <div class="pn"><span>‹ Combobox</span><span>Color picker ›</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. A reference with a sidebar, one page per component</h3>
+      <p>A persistent sidebar lists every component by group, with a filter box. Each component has its own page and URL, with its examples in boxes and previous/next links.</p>
+      <p class="note"><b>For:</b> every component is one click away and linkable; reads like Park's own docs. <b>Against:</b> the biggest change: 44 routes, the four existing pages are split up, and the gallery grows from 8 component screenshots to about 88.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="fr">
+        <div class="wrail">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <p class="h1">Components</p>
+              <p class="ctx">Every Park UI component in the design system, by group</p>
+            </div>
+            <div class="tabs"><span>Buttons</span><span>Forms</span><span class="on">Pickers</span><span>Overlays</span><span>Navigation</span><span>Data</span><span>Surfaces</span><span>Type</span><span>Layout</span></div>
+            <div>
+              <p class="h2">Combobox</p>
+              <div class="row"><div class="in">Search a framework <span class="ic">▾</span></div><div class="in">React <span class="ic">×</span></div></div>
+            </div>
+            <div>
+              <p class="h2">Date picker</p>
+              <div class="row" style="align-items:flex-start"><div class="in">5 Dec 2026 <span class="ic">▦</span></div>
+                <div class="cal"><div class="hd"><span>‹</span><span>December 2026</span><span>›</span></div><div class="g"><span>30</span><span>1</span><span>2</span><span>3</span><span>4</span><span class="on">5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span></div></div></div>
+            </div>
+            <div>
+              <p class="h2">Slider</p>
+              <div class="row" style="gap:16px"><div class="sl"><i></i><b></b></div><span class="ctx" style="margin:0">60</span></div>
+            </div>
+          </div>
+          <div class="rail" style="padding-top:78px">
+            <div class="t">On this page</div>
+            <div class="l">Combobox</div><div class="l on">Date picker</div><div class="l">Color picker</div><div class="l">Slider</div><div class="l">Rating group</div><div class="l">Pin input</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Group pages with tabs across the top and an "On this page" rail</h3>
+      <p>Nine group pages as in A, joined by a tab strip so you can move between groups without the preview panel, plus a sticky rail that lists the components on the page and follows your scroll.</p>
+      <p class="note"><b>For:</b> navigable without splitting into 44 pages; reuses the shared route tabs and "On this page" pieces from the last phase; nine pages keep the gallery small. <b>Against:</b> a component still has no page of its own, only an anchor.</p>
+    </div>
+  </div>
+
+</div>
+</div>

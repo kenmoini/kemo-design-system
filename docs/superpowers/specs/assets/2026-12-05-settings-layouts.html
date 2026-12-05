@@ -1,0 +1,178 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .st { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; }
+  .st .cards { grid-template-columns: 1fr; gap: 28px; }
+  .st .card-image { display: block; aspect-ratio: auto; padding: 0; }
+  .fr { position: relative; width: 100%; height: 500px; overflow: hidden; background: #fcfcfc; color: #202020; display: grid; grid-template-rows: 40px 1fr; grid-template-columns: 150px 1fr; font-size: 11px; box-sizing: border-box; }
+  .fr * { box-sizing: border-box; }
+  .tb { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid #e3e3e3; background: #fff; }
+  .tb .brand { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .tb .mark { width: 16px; height: 16px; border-radius: 2px; background: #202020; color: #fff; display: grid; place-items: center; font-size: 9px; font-weight: 700; }
+  .tb .search { flex: 0 0 200px; height: 24px; border: 1px solid #e0e0e0; border-radius: 2px; color: #9a9a9a; display: flex; align-items: center; padding: 0 8px; margin-left: 6px; }
+  .tb .sp { flex: 1; }
+  .tb .av { width: 20px; height: 20px; border-radius: 50%; background: #e8e8e8; display: grid; place-items: center; font-size: 8px; font-weight: 600; }
+  .nav { border-right: 1px solid #e3e3e3; background: #fff; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .nav .g { font-size: 9px; color: #8d8d8d; margin: 6px 6px 3px; }
+  .nav .i { padding: 5px 6px; border-radius: 2px; color: #3a3a3a; }
+  .nav .i.on { background: #f0f0f0; color: #202020; font-weight: 500; }
+  .main { padding: 14px 18px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
+  .ph { display: flex; justify-content: space-between; align-items: flex-start; }
+  .h1 { font-size: 17px; font-weight: 600; letter-spacing: -.02em; margin: 0; }
+  .ctx { color: #7a7a7a; font-size: 10px; margin: 2px 0 0; }
+  .btn { font-size: 10px; font-weight: 500; padding: 5px 9px; border-radius: 2px; border: 1px solid #d9d9d9; background: #fff; color: #202020; display: inline-block; white-space: nowrap; }
+  .btn.solid { background: #202020; color: #fff; border-color: #202020; }
+  .btn.on { background: #202020; color: #fff; border-color: #202020; }
+  .card2 { background: #fff; border: 1px solid #e3e3e3; border-radius: 4px; }
+  .ch { padding: 9px 12px; border-bottom: 1px solid #ececec; }
+  .ch .t { font-weight: 600; font-size: 12px; }
+  .ch .d { color: #7a7a7a; font-size: 10px; margin-top: 1px; }
+  .cb { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .cf { padding: 8px 12px; border-top: 1px solid #ececec; display: flex; justify-content: flex-end; gap: 6px; }
+  .lab { font-size: 10px; font-weight: 500; margin-bottom: 4px; }
+  .hint { font-size: 9.5px; color: #8d8d8d; margin-top: 3px; }
+  .in { height: 26px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; color: #4a4a4a; }
+  .in .ic { color: #a0a0a0; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .avt { width: 40px; height: 40px; border-radius: 50%; background: #e8e8e8; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+  .drop { border: 1px dashed #cfcfcf; border-radius: 4px; padding: 8px 10px; color: #7a7a7a; flex: 1; }
+  .sw { width: 18px; height: 18px; border-radius: 2px; border: 1px solid rgba(0,0,0,.1); }
+  .sw.sel { outline: 2px solid #202020; outline-offset: 1px; }
+  .sl { position: relative; width: 160px; height: 4px; background: #e6e6e6; border-radius: 2px; }
+  .sl i { position: absolute; left: 0; top: 0; height: 4px; width: 40%; background: #202020; border-radius: 2px; }
+  .sl b { position: absolute; left: 40%; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; border: 1.5px solid #202020; }
+  .grp { display: inline-flex; }
+  .grp .btn { border-radius: 0; margin-left: -1px; }
+  .grp .btn:first-child { border-radius: 2px 0 0 2px; margin-left: 0; }
+  .grp .btn:last-child { border-radius: 0 2px 2px 0; }
+  .pin { display: flex; gap: 5px; }
+  .pin span { width: 24px; height: 28px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; display: grid; place-items: center; font-weight: 600; }
+  .tgl { width: 26px; height: 14px; border-radius: 7px; background: #202020; position: relative; flex: none; }
+  .tgl::after { content: ''; position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+  .tgl.off { background: #d6d6d6; }
+  .tgl.off::after { right: auto; left: 2px; }
+  /* A: index + sections */
+  .idx { display: grid; grid-template-columns: 110px 1fr; gap: 16px; min-height: 0; }
+  .toc { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; }
+  .toc .t { padding: 4px 8px; border-left: 2px solid transparent; color: #5a5a5a; }
+  .toc .t.on { border-left-color: #202020; color: #202020; font-weight: 500; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  /* B: tabs */
+  .tabs { display: flex; gap: 16px; border-bottom: 1px solid #e3e3e3; color: #6b6b6b; }
+  .tabs span { padding: 0 0 7px; }
+  .tabs .on { color: #202020; font-weight: 600; box-shadow: inset 0 -2px 0 #202020; }
+  /* C: rows */
+  .sec { font-size: 12px; font-weight: 600; margin: 4px 0 0; }
+  .srow { display: grid; grid-template-columns: 200px 1fr; gap: 18px; padding: 10px 0; border-top: 1px solid #ececec; align-items: center; }
+  .srow .k { font-weight: 500; }
+  .srow .d { color: #7a7a7a; font-size: 9.5px; margin-top: 1px; }
+  .note { font-size: 13px; color: #6b6b6b; margin: 8px 0 0; line-height: 1.5; }
+  .note b { color: #333; font-weight: 600; }
+</style>
+
+<div class="st">
+<h2>Console Settings demo: which layout?</h2>
+<p class="subtitle">One screen on the side nav's existing "Settings" item that puts the new components to work in context: file upload, editable text, clipboard, color picker, slider, toggle group, radio cards, pin input, combobox, date picker, accordion and toasts. Same five sections in each option (Profile, Appearance, Security, Notifications, Data). Click the one you prefer, or tell me what to mix.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="fr">
+        <div class="tb"><div class="brand"><span class="mark">K</span>Kemo Console</div><div class="search">Search services, deployments, users</div><div class="sp"></div><div class="av">KM</div></div>
+        <div class="nav"><div class="g">Platform</div><div class="i">Overview</div><div class="i">Services</div><div class="i">Deployments</div><div class="i">Incidents</div><div class="g">Manage</div><div class="i">Environments</div><div class="i">Access</div><div class="i on">Settings</div><div class="i">Help</div></div>
+        <div class="main">
+          <div class="ph"><div><p class="h1">Settings</p><p class="ctx">Your profile, how the console looks, and how it reaches you</p></div></div>
+          <div class="idx">
+            <div class="toc"><div class="t on">Profile</div><div class="t">Appearance</div><div class="t">Security</div><div class="t">Notifications</div><div class="t">Data</div></div>
+            <div class="stack">
+              <div class="card2">
+                <div class="ch"><div class="t">Profile</div><div class="d">How you appear to your team</div></div>
+                <div class="cb">
+                  <div class="row"><div class="avt">KM</div><div class="drop">Drop a picture here or <u>browse</u> · PNG or JPG, up to 2 MB</div></div>
+                  <div class="two"><div><div class="lab">Display name</div><div class="in">Ken Moini <span class="ic">✎</span></div><div class="hint">Click to edit, Enter to save</div></div><div><div class="lab">User ID</div><div class="in">usr_8f2c41 <span class="ic">⧉ Copy</span></div></div></div>
+                </div>
+                <div class="cf"><span class="btn">Reset</span><span class="btn solid">Save profile</span></div>
+              </div>
+              <div class="card2">
+                <div class="ch"><div class="t">Appearance</div><div class="d">Applies to this browser</div></div>
+                <div class="cb">
+                  <div class="two"><div><div class="lab">Theme</div><div class="grp"><span class="btn">Light</span><span class="btn on">Dark</span><span class="btn">System</span></div></div><div><div class="lab">Accent</div><div class="row"><span class="sw sel" style="background:#202020"></span><span class="sw" style="background:#2563eb"></span><span class="sw" style="background:#16a34a"></span><span class="sw" style="background:#f59e0b"></span><span class="sw" style="background:#dc2626"></span><div class="in" style="height:20px;font-size:9.5px">#202020</div></div></div></div>
+                  <div><div class="lab">Density</div><div class="row" style="gap:14px"><div class="sl"><i></i><b></b></div><span class="ctx" style="margin:0">Comfortable</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. One page, a section index on the left, a card per section</h3>
+      <p>Everything on one scrolling page. The index on the left follows your scroll and jumps to a section; each section is a card with its own Save. It follows the FAQ page's "index plus open sections" pattern.</p>
+      <p class="note"><b>For:</b> shows the most components in one screenshot; reuses the section index. <b>Against:</b> a long page, and five separate Save buttons.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="fr">
+        <div class="tb"><div class="brand"><span class="mark">K</span>Kemo Console</div><div class="search">Search services, deployments, users</div><div class="sp"></div><div class="av">KM</div></div>
+        <div class="nav"><div class="g">Platform</div><div class="i">Overview</div><div class="i">Services</div><div class="i">Deployments</div><div class="i">Incidents</div><div class="g">Manage</div><div class="i">Environments</div><div class="i">Access</div><div class="i on">Settings</div><div class="i">Help</div></div>
+        <div class="main">
+          <div class="ph"><div><p class="h1">Settings</p><p class="ctx">Your profile, how the console looks, and how it reaches you</p></div></div>
+          <div class="tabs"><span>Profile</span><span>Appearance</span><span class="on">Security</span><span>Notifications</span><span>Data</span></div>
+          <div class="card2" style="max-width:520px">
+            <div class="ch"><div class="t">Two-step verification</div><div class="d">Enter the six-digit code from your authenticator app to turn it on</div></div>
+            <div class="cb">
+              <div><div class="lab">Verification code</div><div class="pin"><span>4</span><span>1</span><span>9</span><span></span><span></span><span></span></div><div class="hint">Codes refresh every 30 seconds</div></div>
+              <div><div class="lab">Recovery codes</div><div class="in" style="max-width:260px">k7fq-22mx · p9dl-8c0a · … <span class="ic">⧉ Copy</span></div></div>
+            </div>
+            <div class="cf"><span class="btn">Cancel</span><span class="btn solid">Turn on</span></div>
+          </div>
+          <div class="card2" style="max-width:520px">
+            <div class="ch"><div class="t">Sessions</div><div class="d">Sign out devices you do not recognise</div></div>
+            <div class="cb" style="gap:8px">
+              <div class="row" style="justify-content:space-between"><span>MacBook Pro · Chrome · this device</span><span class="ctx" style="margin:0">Active now</span></div>
+              <div class="row" style="justify-content:space-between"><span>iPhone · Safari</span><span class="btn">Sign out</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Tabs across the top, one section per route</h3>
+      <p>Five tabs that are links (<code>/settings/security</code> and so on), like the Access page. Each tab is a short, focused form with one Save.</p>
+      <p class="note"><b>For:</b> matches Access, short pages, each section has its own URL; reuses the shared route tabs. <b>Against:</b> the new components are spread across five screens, so the gallery needs five shots to show them all.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="fr">
+        <div class="tb"><div class="brand"><span class="mark">K</span>Kemo Console</div><div class="search">Search services, deployments, users</div><div class="sp"></div><div class="av">KM</div></div>
+        <div class="nav"><div class="g">Platform</div><div class="i">Overview</div><div class="i">Services</div><div class="i">Deployments</div><div class="i">Incidents</div><div class="g">Manage</div><div class="i">Environments</div><div class="i">Access</div><div class="i on">Settings</div><div class="i">Help</div></div>
+        <div class="main">
+          <div class="ph"><div><p class="h1">Settings</p><p class="ctx">Changes save as you make them</p></div><span class="ctx">Saved 2 min ago</span></div>
+          <div style="max-width:640px">
+            <p class="sec">Notifications</p>
+            <div class="srow"><div><div class="k">Channels</div><div class="d">Where alerts are sent</div></div><div class="grp"><span class="btn on">Email</span><span class="btn on">Slack</span><span class="btn">SMS</span></div></div>
+            <div class="srow"><div><div class="k">Time zone</div><div class="d">Used for digests and quiet hours</div></div><div class="in" style="max-width:220px">Europe/London <span class="ic">▾</span></div></div>
+            <div class="srow"><div><div class="k">Pause until</div><div class="d">No alerts before this date</div></div><div class="in" style="max-width:160px">12 Dec 2026 <span class="ic">▦</span></div></div>
+            <div class="srow"><div><div class="k">Weekly digest</div><div class="d">A summary every Monday</div></div><div class="tgl"></div></div>
+            <p class="sec" style="margin-top:12px">Appearance</p>
+            <div class="srow"><div><div class="k">Accent</div><div class="d">Buttons, links and focus rings</div></div><div class="row"><span class="sw sel" style="background:#202020"></span><span class="sw" style="background:#2563eb"></span><span class="sw" style="background:#16a34a"></span><span class="sw" style="background:#f59e0b"></span></div></div>
+            <div class="srow"><div><div class="k">Density</div><div class="d">Row height in tables and lists</div></div><div class="row" style="gap:14px"><div class="sl"><i></i><b></b></div><span class="ctx" style="margin:0">Comfortable</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. One page of setting rows, saved as you go</h3>
+      <p>No cards and no Save buttons: each setting is a row with its name and a one-line description on the left and its control on the right, grouped under headings. A change saves at once and confirms with a toast.</p>
+      <p class="note"><b>For:</b> the densest and calmest; the natural home for toasts. <b>Against:</b> saving on change suits switches better than text fields and uploads, which still need a confirm step; no jump navigation unless the index from A is added.</p>
+    </div>
+  </div>
+
+</div>
+</div>
