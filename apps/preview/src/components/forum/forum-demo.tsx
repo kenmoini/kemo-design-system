@@ -11,23 +11,15 @@ import {
 } from '@kemo/ui'
 import NextLink from 'next/link'
 import { notFound, useRouter, useSearchParams } from 'next/navigation'
-import { Fragment, Suspense, useSyncExternalStore } from 'react'
+import { Fragment, Suspense } from 'react'
 import { BrandMark } from '@/components/brand-mark'
 import { useForumDemo } from '@/components/forum/forum-demo-shell'
 import type { ForumState } from '@/lib/forum-reducer'
 import { footerLinks, forumDocs } from '@/lib/mock-forum'
+import { useHydrated } from '@/lib/use-hydrated'
 
 /** Which forum page the chrome is for. */
 type ForumPage = 'front' | 'category' | 'topic' | 'composer'
-
-const noSubscription = () => () => {}
-/** False on the server and while hydrating, true after: the browser's state is only known then. */
-const useHydrated = () =>
-  useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  )
 
 const indexHrefOf = (variant: ForumVariant) => `/forum/${variant}`
 const topicHrefOf = (variant: ForumVariant, slug: string) => `${indexHrefOf(variant)}/t/${slug}`

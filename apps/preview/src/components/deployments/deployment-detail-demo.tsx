@@ -11,24 +11,16 @@ import {
 } from '@kemo/ui'
 import NextLink from 'next/link'
 import { notFound, useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDeploymentsDemo } from '@/components/deployments/deployments-demo'
 import { type DeploymentItem, LIVE_TICK_MS } from '@/lib/deployments-reducer'
 import { eventRotation, relatedFor } from '@/lib/mock-deployments'
+import { useHydrated } from '@/lib/use-hydrated'
 
 /** The YAML tab's schema: the registry's entry for the kind (the bundled one). */
 const schema = schemaFor(defaultSchemaRegistry, 'apps/v1', 'Deployment') ?? deploymentSchema
 
 const EMPTY: never[] = []
-
-const noSubscription = () => () => {}
-/** False on the server and while hydrating, true after: the browser's state is only known then. */
-const useHydrated = () =>
-  useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  )
 
 export interface DeploymentDetailDemoProps {
   cluster: string

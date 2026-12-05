@@ -528,18 +528,17 @@ test.describe('status and console pages', () => {
     await expect(page).toHaveURL(/\/dashboard$/)
   })
 
-  test('error boundary uses the status page', async ({ page, baseURL }) => {
+  test('error boundary uses the status page', async ({ page }) => {
     const intentional = 'intentional render error'
     expected = [
-      // The page throws during the server render too, so the document comes back 500 and the
-      // browser renders the boundary.
-      `status of 500 (Internal Server Error) [${baseURL}/errors/throw]`,
       // React logs the error the boundary caught.
       intentional,
     ]
     const thrown = () => errors.filter((error) => error.includes(intentional)).length
 
-    await page.goto('/errors/throw')
+    const response = await page.goto('/errors/throw')
+    // The build renders nothing for this page; only the browser throws.
+    expect(response?.status()).toBe(200)
 
     const heading = page.getByRole('heading', {
       level: 1,
