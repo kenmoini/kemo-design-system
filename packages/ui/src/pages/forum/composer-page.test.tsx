@@ -28,8 +28,12 @@ const goodTitle = '  Schema browser is empty  '
 const goodBody = '  The schema panel shows nothing after upgrading.  '
 
 async function pickCategory(user: ReturnType<typeof userEvent.setup>, label: string) {
-  await user.click(screen.getByRole('combobox', { name: 'Category' }))
+  const trigger = screen.getByRole('combobox', { name: 'Category' })
+  await user.click(trigger)
   await user.click(await screen.findByRole('option', { name: label }))
+  // The closing select hands focus back to its trigger a moment later: typing into the next field
+  // before then races it, and the keys land in the wrong place.
+  await waitFor(() => expect(trigger).toHaveFocus())
 }
 
 describe('ForumComposerPage', () => {
