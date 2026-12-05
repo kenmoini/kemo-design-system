@@ -75,7 +75,6 @@ stay as the record. Dates are the phase that left the item.
 
 | #    | Item                                                                                                                                                       | Proposed | Why                                                                                       |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| H1   | A Park `Select` inside the mobile nav `Drawer` needs `zIndex: 'popover'` on its Content (recipe stacks at `dropdown`)                                      | Document | Candidate port transform; the demo sets it per select                                     |
 | H4   | Recharts `ResponsiveContainer initialDimension` is 600px until ResizeObserver fires                                                                        | Document |                                                                                           |
 | H5   | Line-chart end labels have no collision avoidance; `Legend align` is deprecated in Recharts 3.10; a stacked column is not rounded when the top series is 0 | Document |                                                                                           |
 | H6   | `StatusGrid` mounts one lazy Ark Tooltip per cell (48 on the demo)                                                                                         | Document |                                                                                           |
@@ -100,6 +99,6 @@ stay as the record. Dates are the phase that left the item.
 
 ## Park UI upstream quirks
 
-| #   | Item                                                                                                        | Proposed | Why                       |
-| --- | ----------------------------------------------------------------------------------------------------------- | -------- | ------------------------- |
-| P4  | `Alert.Indicator` has no children slot; the `select` recipe's `dropdown` layer sits below `Drawer` (see H1) | Document | Candidate port transforms |
+| #   | Item                                   | Proposed | Why                       |
+| --- | -------------------------------------- | -------- | ------------------------- |
+| P4  | `Alert.Indicator` has no children slot | Document | Candidate port transforms |

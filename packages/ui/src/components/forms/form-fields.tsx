@@ -429,9 +429,7 @@ const SelectFieldInner = forwardRef<HTMLButtonElement, SelectFieldInnerProps>(
           </Select.Control>
           <Portal>
             <Select.Positioner>
-              {/* These fields live in dialogs: the recipe's `dropdown` layer is below `modal`, so the
-                  list stacks at `popover` (Zag lifts the positioner to the content's z-index). */}
-              <Select.Content zIndex="popover">
+              <Select.Content>
                 {collection.items.map((item) => (
                   <Select.Item key={item.value} item={item}>
                     <Select.ItemText>{item.label}</Select.ItemText>

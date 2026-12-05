@@ -65,6 +65,13 @@ export function skeletonCircleRadius(source) {
   )
 }
 
+/** Stack the select and menu recipes' floating content at `popover`, above the drawer and dialog (`modal`). Idempotent. */
+export function raiseDropdownLayer(source) {
+  return source
+    .replace(/(zIndex:\s*['"])dropdown(['"])/g, '$1popover$2')
+    .replace(/(['"]zIndex\.)dropdown(['"])/g, '$1popover$2')
+}
+
 /** Apply the Panda v1 -> v2 transforms to one registry file. Idempotent. */
 export function portSource(source, filePath, uiRoot) {
   let rel = toPosix(path.relative(path.dirname(filePath), uiRoot))
@@ -80,6 +87,7 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'card.tsx') out = cardFooterAsDiv(out)
   if (path.basename(filePath) === 'field.ts') out = requiredIndicatorColor(out)
   if (path.basename(filePath) === 'skeleton.ts') out = skeletonCircleRadius(out)
+  if (toPosix(filePath).includes('/theme/recipes/')) out = raiseDropdownLayer(out)
   return out
 }
 

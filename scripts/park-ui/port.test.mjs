@@ -9,6 +9,7 @@ import {
   detectRecipeKind,
   findMissingPalettes,
   portSource,
+  raiseDropdownLayer,
   requiredIndicatorColor,
   registerRecipe,
   skeletonCircleRadius,
@@ -239,4 +240,20 @@ test('portSource lets the skeleton circle win over the loading radius, once', ()
   assert.equal(portSource(out, SKELETON, UI_ROOT), out)
   assert.equal(skeletonCircleRadius(out), out)
   assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
+})
+
+test('portSource raises the dropdown layer in recipes, once', () => {
+  const select = `content: {\n  zIndex: 'dropdown',\n},\n`
+  const menu = `content: {\n  '--menu-z-index': 'zIndex.dropdown',\n},\n`
+  const dq = `a: { zIndex: "dropdown" }, b: "zIndex.dropdown"`
+  const path = 'packages/ui/src/theme/recipes/select.ts'
+  const outSelect = portSource(select, path, UI_ROOT)
+  assert.match(outSelect, /zIndex: 'popover'/)
+  const outMenu = portSource(menu, 'packages/ui/src/theme/recipes/menu.ts', UI_ROOT)
+  assert.match(outMenu, /'--menu-z-index': 'zIndex\.popover'/)
+  assert.equal(raiseDropdownLayer(dq), `a: { zIndex: "popover" }, b: "zIndex.popover"`)
+  assert.equal(portSource(outSelect, path, UI_ROOT), outSelect)
+  assert.equal(raiseDropdownLayer(outMenu), outMenu)
+  // Not a recipe file: untouched.
+  assert.equal(portSource(select, 'packages/ui/src/components/ui/select.tsx', UI_ROOT), select)
 })

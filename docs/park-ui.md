@@ -35,6 +35,8 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
   token here, so it was invisible with a neutral accent)
 - the skeleton recipe gets a compound variant so `SkeletonCircle` keeps a full radius over the loading
   radius
+- in every recipe under `theme/recipes/`, `zIndex: 'dropdown'` and `'zIndex.dropdown'` become `popover`, so
+  the select and menu lists stack above the Drawer and Dialog (`modal`) they can open inside
 
 It also scans the incoming recipes for color palettes the theme does not ship. Park's alert recipe,
 for example, needs blue and orange. A missing palette stops the add and tells you to re-run with

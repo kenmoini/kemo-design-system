@@ -117,20 +117,24 @@ describe('SelectField and MultiSelectField', () => {
     vi.restoreAllMocks()
   })
 
-  // The select recipe stacks a list at `dropdown`, below dialogs and drawers (`modal`), and these
-  // fields live in dialogs: their lists stack at `popover` (Zag lifts the positioner to match).
-  it('opens its list on the popover layer, above a dialog', async () => {
+  // The select recipe itself stacks a list at `popover`, above dialogs and drawers (`modal`), and
+  // these fields live in dialogs; the layer comes from the recipe class, not an inline prop.
+  it('opens its list with the recipe class, which carries the layer', async () => {
     const user = userEvent.setup()
     render(<SelectField label="Role" options={roleOptions} value="" onChange={() => {}} />)
     await user.click(screen.getByRole('combobox', { name: 'Role' }))
-    expect(await screen.findByRole('listbox')).toHaveClass('z_popover')
+    const list = await screen.findByRole('listbox')
+    expect(list).toHaveClass('select__content')
+    expect(list.className).not.toMatch(/\bz_/)
   })
 
-  it('opens a multiple list on the popover layer too', async () => {
+  it('opens a multiple list with the recipe class too', async () => {
     const user = userEvent.setup()
     render(<MultiSelectField label="Roles" options={roleOptions} value={[]} onChange={() => {}} />)
     await user.click(screen.getByRole('combobox', { name: 'Roles' }))
-    expect(await screen.findByRole('listbox')).toHaveClass('z_popover')
+    const list = await screen.findByRole('listbox')
+    expect(list).toHaveClass('select__content')
+    expect(list.className).not.toMatch(/\bz_/)
   })
 
   const clusterOptions = ['east', 'west', 'north', 'south'].map((value) => ({

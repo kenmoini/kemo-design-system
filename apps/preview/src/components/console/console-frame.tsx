@@ -31,11 +31,6 @@ interface DemoSelectProps {
   value: string
   onChange: (value: string) => void
   placement?: 'bottom-start' | 'bottom-end' | 'top-start'
-  /**
-   * Lift the list above modal layers. The select recipe stacks its content at `dropdown`, below the
-   * navigation drawer, so the side navigation's copy (also rendered in the drawer) needs this.
-   */
-  raised?: boolean
 }
 
 /** A small Park `Select` holding a local value, built the way `TopBar`'s environment select is. */
@@ -45,7 +40,6 @@ export function DemoSelect({
   value,
   onChange,
   placement = 'bottom-end',
-  raised = false,
 }: DemoSelectProps) {
   const collection = useMemo(() => createListCollection({ items: options }), [options])
   return (
@@ -68,7 +62,7 @@ export function DemoSelect({
       </Select.Control>
       <Portal>
         <Select.Positioner>
-          <Select.Content zIndex={raised ? 'popover' : undefined}>
+          <Select.Content>
             {collection.items.map((item) => (
               <Select.Item key={item.value} item={item}>
                 <Select.ItemText>{item.label}</Select.ItemText>
@@ -154,7 +148,6 @@ export function ConsoleFrame({ active, content, children }: ConsoleFrameProps) {
               value={workspace}
               onChange={setWorkspace}
               placement="top-start"
-              raised
             />
           }
         />

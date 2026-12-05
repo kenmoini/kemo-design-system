@@ -458,6 +458,24 @@ test.describe('dashboard', () => {
     await expect(primary).toHaveCount(1)
   })
 
+  test('a select inside the mobile nav drawer opens above it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await open(page, '/dashboard')
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+    const drawer = page.getByRole('dialog', { name: 'Navigation' })
+    await expect(drawer).toBeVisible()
+
+    const trigger = drawer.getByRole('combobox', { name: 'Workspace' })
+    await expect(trigger).toContainText('Core team')
+    await trigger.click()
+    // Clicking an option only lands if the list is on top of the drawer.
+    const option = page.getByRole('listbox').getByRole('option').last()
+    const label = (await option.textContent())?.trim() ?? ''
+    await option.click()
+    await expect(trigger).toContainText(label)
+    await expect(trigger).not.toContainText('Core team')
+  })
+
   test('live events append', async ({ page }) => {
     await page.goto('/dashboard')
     const events = card(page, 'Event stream').getByRole('listitem')

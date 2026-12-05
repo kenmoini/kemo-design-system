@@ -475,15 +475,17 @@ describe('DataTable', () => {
     expect(within(dialog).getByRole('searchbox', { name: 'Search users' })).toBeInTheDocument()
   })
 
-  it('opens a select filter in the drawer above the drawer', async () => {
+  it('opens a select filter in the drawer with the recipe class', async () => {
     setMediaMatches(MEDIA_LG, false)
     const user = userEvent.setup()
     renderTable()
     await user.click(screen.getByRole('button', { name: 'Filters' }))
     const dialog = await screen.findByRole('dialog', { name: 'Filters' })
     await user.click(within(dialog).getByRole('combobox', { name: 'Role' }))
-    // The select recipe stacks a list at `dropdown`, below the drawer (`modal`).
-    expect(await screen.findByRole('listbox')).toHaveClass('z_popover')
+    // The select recipe stacks a list at `popover`, above the drawer (`modal`); no inline layer.
+    const list = await screen.findByRole('listbox')
+    expect(list).toHaveClass('select__content')
+    expect(list.className).not.toMatch(/\bz_/)
   })
 
   it('shows the active filter count on the Filters button', async () => {
