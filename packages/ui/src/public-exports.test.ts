@@ -278,3 +278,7 @@ const PUBLIC = [
 test('the package barrel still exports every published name', () => {
   expect(Object.keys(ui)).toEqual(expect.arrayContaining(PUBLIC))
 })
+
+test('does not leak internal helpers', () => {
+  expect(Object.keys(ui)).not.toContain('DAY')
+})
