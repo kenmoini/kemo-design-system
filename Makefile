@@ -5,7 +5,7 @@ IMAGE ?= kemo-design-system:local
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install codegen lib dev build start pages-build lint lint-fix format format-check typecheck test \
+.PHONY: help install codegen lib dev build start pages-build pages-serve pages-e2e lint lint-fix format format-check typecheck test \
 	e2e e2e-install gallery check clean container-build container-run park-ui-add park-ui-port
 
 help: ## Show this help
@@ -31,6 +31,12 @@ start: ## Serve the built preview app (next start)
 
 pages-build: ## Build the static export for GitHub Pages (apps/preview/out)
 	NEXT_OUTPUT=export NEXT_PUBLIC_BASE_PATH=$(PAGES_BASE_PATH) $(PNPM) build
+
+pages-serve: ## Serve apps/preview/out the way GitHub Pages does (http://localhost:3101/kemo-design-system/)
+	node scripts/pages/serve.mjs apps/preview/out --base $(PAGES_BASE_PATH) --port 3101
+
+pages-e2e: pages-build ## Build the static export, then run the Pages smoke suite
+	$(PNPM) --filter @kemo/preview test:e2e:pages
 
 lint: ## Run ESLint
 	$(PNPM) lint

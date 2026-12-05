@@ -10,8 +10,10 @@
   "include": [
     "next-env.d.ts",
     "e2e/**/*.ts",
+    "e2e-pages/**/*.ts",
     "gallery/**/*.ts",
     "playwright.config.ts",
+    "playwright.pages.config.ts",
     "playwright.gallery.config.ts",
     "vitest.config.ts",
     "test/**/*.ts",
