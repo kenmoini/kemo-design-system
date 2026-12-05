@@ -166,6 +166,27 @@ test.describe('settings demo', () => {
       await hydrated(page)
       await expect(name).toHaveText('Ken Moini')
     })
+
+    test("the Export card's advanced options survive a tab change", async ({ page }) => {
+      await open(page, '/settings/data')
+      const card = cardOf(page, 'Export')
+      const advanced = card.getByRole('button', { name: 'Advanced options' })
+      const semicolon = card.getByRole('radio', { name: 'Semicolon', exact: true })
+      const systemEvents = card.getByRole('switch', { name: 'Include system events' })
+      await advanced.click()
+      await card.getByText('Semicolon', { exact: true }).click()
+      await card.getByText('Include system events', { exact: true }).click()
+      await expect(semicolon).toBeChecked()
+      await expect(systemEvents).toBeChecked()
+
+      await tabStrip(page).getByRole('tab', { name: 'Profile', exact: true }).click()
+      await expect(cardOf(page, 'Profile')).toBeVisible()
+      await tabStrip(page).getByRole('tab', { name: 'Data', exact: true }).click()
+      await advanced.click()
+
+      await expect(semicolon).toBeChecked()
+      await expect(systemEvents).toBeChecked()
+    })
   })
 
   test.describe('profile', () => {
@@ -309,12 +330,18 @@ test.describe('settings demo', () => {
       const saving = card.locator('button[data-loading]')
 
       await website.fill('kemo.dev')
+      // The save lands 300 ms after the click. The page's clock stands still from here, so the edit
+      // is made inside that window however slow the runner is; then the clock moves on 300 ms, and
+      // runs freely again for the toast.
+      const now = Date.now()
+      await page.clock.install({ time: now })
+      await page.clock.pauseAt(now + 1000)
       await card.getByRole('button', { name: 'Save profile' }).click()
-      // The save lands 300 ms after the click; this edit must happen inside that window, so it
-      // follows the click at once, and the check after it shows it did.
       await expect(saving).toHaveCount(1)
       await website.fill('fail.example')
-      expect(await saving.count(), 'the edit landed while the save was running').toBe(1)
+      await expect(saving, 'the save is still running after the edit').toHaveCount(1)
+      await page.clock.runFor(300)
+      await page.clock.resume()
       await expect(saving).toHaveCount(0)
 
       // The save took the draft as it was when it landed: refused, by toast and in the card alike.
@@ -515,6 +542,31 @@ test.describe('settings demo', () => {
       await expect(details).toContainText('Signed in 30 Nov 2026, 21:05 UTC')
     })
 
+    test.describe('on a touch screen', () => {
+      test.use({ hasTouch: true })
+
+      test("tapping a device's name shows its details, and tapping it again hides them", async ({
+        page,
+      }) => {
+        await open(page, '/settings/security')
+        const name = cardOf(page, 'Sessions').getByRole('button', {
+          name: 'iPhone · Safari',
+          exact: true,
+        })
+        const details = page.locator(
+          '[data-scope="hover-card"][data-part="content"][data-state="open"]',
+        )
+
+        await name.tap()
+        await expect(details).toBeVisible()
+        await expect(details).toContainText('Safari 26.1 · Lisbon, Portugal')
+        await expect(details).toContainText('Signed in 30 Nov 2026, 21:05 UTC')
+
+        await name.tap()
+        await expect(details).toHaveCount(0)
+      })
+    })
+
     test("Sign out's Cancel closes the popover with focus back on Sign out", async ({ page }) => {
       await open(page, '/settings/security')
       const card = cardOf(page, 'Sessions')
@@ -620,6 +672,19 @@ test.describe('settings demo', () => {
 
       await expect(input).toHaveValue('12/20/2026')
       await closeToast(page, 'Paused until 20 Dec 2026')
+    })
+
+    test("a typed day before the demo's today becomes today, and is saved", async ({ page }) => {
+      await open(page, '/settings/notifications')
+      const input = page.getByRole('textbox', { name: 'Pause until' })
+      await expect(input).toHaveValue('12/12/2026')
+
+      await input.fill('12/01/2026')
+      await input.press('Tab')
+
+      await expect(input).toHaveValue('12/05/2026')
+      await closeToast(page, 'Paused until 5 Dec 2026')
+      await expect(toast(page, 'Not saved')).toHaveCount(0)
     })
 
     test('a switch saves with a toast', async ({ page }) => {

@@ -121,7 +121,8 @@ function PauseUntilField({
                 <Input
                   aria-describedby={hintId}
                   // Emptying the field clears nothing (the pause keeps its day), so leaving it
-                  // shows that day again.
+                  // shows that day again. Ark owns the input's text, so React state cannot restore
+                  // it: the handler writes the input's value directly.
                   onBlur={(event) => {
                     const input = event.currentTarget
                     if (!input.value) input.value = api.valueAsString[0] ?? ''

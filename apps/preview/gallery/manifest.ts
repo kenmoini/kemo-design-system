@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { componentGroups } from '../src/lib/component-groups'
 
 /**
  * The screenshot gallery under docs/gallery: one entry per preview page, grouped by the page family
@@ -56,6 +57,19 @@ const DEPLOYMENT = '/deployments/prod-us-east/checkout/checkout-api'
 const POST = 'cold-start-62'
 const THREAD = 'schema-browser-crd'
 const THREAD_TITLE = 'Schema browser shows no CRD fields after 4.2'
+
+/** What a component page's shot needs beyond its registry entry, by group id. */
+const componentShotExtras: Record<string, Pick<GalleryShot, 'note' | 'setup'>> = {
+  pickers: {
+    note: 'Zag measures the slider thumbs after load, so the capture waits for one.',
+    setup: async (page) => {
+      await page
+        .locator('[data-scope="slider"][data-part="thumb"]')
+        .first()
+        .waitFor({ state: 'visible' })
+    },
+  },
+}
 
 export const families: GalleryFamily[] = [
   {
@@ -278,27 +292,12 @@ export const families: GalleryFamily[] = [
     description:
       'The nine preview pages that render every variant of the Park UI components: buttons, forms, pickers, overlays, navigation, data display, surfaces, typography and layout.',
     guide: '../park-ui.md',
-    shots: [
-      { id: 'buttons', title: 'Buttons', route: '/components/buttons' },
-      { id: 'forms', title: 'Forms', route: '/components/forms' },
-      {
-        id: 'pickers',
-        title: 'Pickers',
-        route: '/components/pickers',
-        note: 'Zag measures the slider thumbs after load, so the capture waits for one.',
-        setup: async (page) => {
-          await page
-            .locator('[data-scope="slider"][data-part="thumb"]')
-            .first()
-            .waitFor({ state: 'visible' })
-        },
-      },
-      { id: 'overlays', title: 'Overlays', route: '/components/overlays' },
-      { id: 'navigation', title: 'Navigation', route: '/components/navigation' },
-      { id: 'data-display', title: 'Data display', route: '/components/data-display' },
-      { id: 'surfaces', title: 'Surfaces', route: '/components/surfaces' },
-      { id: 'typography', title: 'Typography', route: '/components/typography' },
-      { id: 'layout', title: 'Layout', route: '/components/layout' },
-    ],
+    // One shot per reference page, from the registry the pages and the tabs come from.
+    shots: componentGroups.map((group) => ({
+      id: group.id,
+      title: group.title,
+      route: `/components/${group.id}`,
+      ...componentShotExtras[group.id],
+    })),
   },
 ]

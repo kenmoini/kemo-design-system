@@ -80,11 +80,18 @@ export default function FormsPage() {
   return (
     <ReferenceShell group="forms">
       <ComponentSection title="Field">
-        <Grid columns={{ base: 1, md: 3 }} gap="6">
+        <Grid columns={{ base: 1, md: 2 }} gap="6">
           <Field.Root>
             <Field.Label>Email</Field.Label>
             <Input type="email" placeholder="you@example.com" />
             <Field.HelperText>We never share your email.</Field.HelperText>
+          </Field.Root>
+          <Field.Root required>
+            <Field.Label>
+              Email (required) <Field.RequiredIndicator />
+            </Field.Label>
+            <Input type="email" placeholder="you@example.com" />
+            <Field.HelperText>The asterisk shows only when the field is required.</Field.HelperText>
           </Field.Root>
           <Field.Root invalid>
             <Field.Label>Email (invalid)</Field.Label>

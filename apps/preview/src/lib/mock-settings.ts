@@ -254,6 +254,10 @@ export interface DateRange {
 export interface DataValues {
   /** The export's range; none while only one end (or neither) is picked. */
   range: DateRange | null
+  /** The export's delimiter, under "Advanced options". */
+  delimiter: Delimiter
+  /** Whether the export includes system events, under "Advanced options". */
+  systemEvents: boolean
   /** The feedback rating, 0 (none yet) to `RATING_MAX`. */
   stars: number
 }
@@ -262,6 +266,8 @@ export const RATING_MAX = 5
 
 export const dataDefaults: DataValues = {
   range: { from: '2026-11-01', to: '2026-11-30' },
+  delimiter: 'comma',
+  systemEvents: false,
   stars: 0,
 }
 

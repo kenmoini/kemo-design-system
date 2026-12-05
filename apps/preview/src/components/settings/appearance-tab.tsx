@@ -1,6 +1,7 @@
 'use client'
 import {
   Button,
+  type Color,
   ColorPicker,
   Input,
   parseColor,
@@ -23,8 +24,6 @@ import {
 import { notify } from '@/lib/notify'
 import { appearanceChanged } from '@/lib/settings-reducer'
 import { SaveFooter, SettingsCard, useCardSave, useSettings } from './settings-shell'
-
-type Color = ReturnType<typeof parseColor>
 
 /** The state keeps the accent as `#rrggbb` in lower case. */
 const hexOf = (color: Color) => color.toString('hex').toLowerCase()

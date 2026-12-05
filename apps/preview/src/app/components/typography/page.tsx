@@ -82,11 +82,15 @@ export default function TypographyPage() {
             </Link>
           </ExampleRow>
           <ExampleRow label="Colors">
-            {(['blue', 'green', 'red'] as const).map((palette) => (
-              <Link key={palette} href="#link" colorPalette={palette}>
-                {palette} link
-              </Link>
-            ))}
+            <Link href="#link" colorPalette="blue">
+              blue link
+            </Link>
+            <Link href="#link" colorPalette="green">
+              green link
+            </Link>
+            <Link href="#link" colorPalette="red">
+              red link
+            </Link>
           </ExampleRow>
           <ExampleRow label="In a sentence">
             <Text>

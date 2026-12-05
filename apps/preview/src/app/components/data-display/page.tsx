@@ -20,7 +20,6 @@ import { Box, HStack, Stack } from '../../../../styled-system/jsx'
 
 const badgeVariants = ['solid', 'surface', 'subtle', 'outline'] as const
 const badgeSizes = ['sm', 'md', 'lg', 'xl', '2xl'] as const
-const palettes = ['gray', 'blue', 'green', 'orange', 'red'] as const
 const avatarSizes = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
 const avatarVariants = ['solid', 'surface', 'subtle', 'outline'] as const
 const avatarShapes = ['square', 'rounded', 'full'] as const
@@ -135,11 +134,11 @@ export default function DataDisplayPage() {
             ))}
           </ExampleRow>
           <ExampleRow label="Colors">
-            {palettes.map((palette) => (
-              <Badge key={palette} colorPalette={palette}>
-                {palette}
-              </Badge>
-            ))}
+            <Badge colorPalette="gray">gray</Badge>
+            <Badge colorPalette="blue">blue</Badge>
+            <Badge colorPalette="green">green</Badge>
+            <Badge colorPalette="orange">orange</Badge>
+            <Badge colorPalette="red">red</Badge>
           </ExampleRow>
         </Stack>
       </ComponentSection>
@@ -264,11 +263,11 @@ export default function DataDisplayPage() {
             ))}
           </ExampleRow>
           <ExampleRow label="Colors">
-            {palettes.map((palette) => (
-              <Code key={palette} colorPalette={palette}>
-                {palette}
-              </Code>
-            ))}
+            <Code colorPalette="gray">gray</Code>
+            <Code colorPalette="blue">blue</Code>
+            <Code colorPalette="green">green</Code>
+            <Code colorPalette="orange">orange</Code>
+            <Code colorPalette="red">red</Code>
           </ExampleRow>
         </Stack>
       </ComponentSection>

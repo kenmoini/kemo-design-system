@@ -155,7 +155,8 @@ function DrawerExample({
             <Drawer.Body>
               <Text>This is the drawer body.</Text>
             </Drawer.Body>
-            <Drawer.Footer>
+            {/* At the start, so the preview panel's floating trigger (bottom end) does not cover Done. */}
+            <Drawer.Footer justifyContent="flex-start">
               <Button variant="outline" onClick={() => setOpen(false)}>
                 Done
               </Button>
@@ -430,11 +431,12 @@ export function ToastExamples() {
           variant="outline"
           size="sm"
           onClick={() =>
-            void notifyTask(new Promise<void>((resolve) => setTimeout(resolve, 2000)), {
+            // notifyTask rethrows after its error toast; the toast has said it all.
+            notifyTask(new Promise<void>((resolve) => setTimeout(resolve, 2000)), {
               loading: 'Deploying',
               success: 'Deployed',
               error: 'Deploy failed',
-            })
+            }).catch(() => {})
           }
         >
           Loading toast

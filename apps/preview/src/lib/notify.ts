@@ -15,18 +15,40 @@ export function notify(input: { title: string; description?: string; type?: Noti
   })
 }
 
-/** Shows a loading toast while `work` runs, then turns it into a success or error toast. */
+/**
+ * Shows a loading toast while `work` runs, then turns it into a success or error toast. Resolves
+ * with the work's value; when the work fails it shows the error toast and rethrows, so the caller
+ * catches.
+ */
 export async function notifyTask<T>(
   work: Promise<T>,
   text: { loading: string; success: string; error: string },
 ): Promise<T> {
-  const id = toaster.create({ title: text.loading, type: 'loading' })
+  // Escape closes any toast, the loading one too. The store drops an update to a toast that is
+  // closing (and `toaster.isVisible` still answers yes until it is gone), so once the loading
+  // toast starts to close the result comes as a toast of its own.
+  let closed = false
+  const id = toaster.create({
+    title: text.loading,
+    type: 'loading',
+    onStatusChange: (details) => {
+      if (details.status !== 'visible') closed = true
+    },
+  })
+  const settle = (title: string, type: 'success' | 'error') => {
+    const options = { title, type, closable: true, duration: DURATION }
+    if (closed) toaster.create(options)
+    else toaster.update(id, options)
+  }
+
+  let result: T
   try {
-    const result = await work
-    toaster.update(id, { title: text.success, type: 'success', closable: true, duration: DURATION })
-    return result
+    result = await work
   } catch (error) {
-    toaster.update(id, { title: text.error, type: 'error', closable: true, duration: DURATION })
+    settle(text.error, 'error')
     throw error
   }
+  // Outside the `try`: a toaster error is not the work failing.
+  settle(text.success, 'success')
+  return result
 }

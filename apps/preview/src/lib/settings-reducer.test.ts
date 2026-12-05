@@ -314,6 +314,8 @@ describe('the seed of the other tabs', () => {
     expect(initialSettingsState.data).toEqual(dataDefaults)
     expect(dataDefaults.range).toEqual({ from: '2026-11-01', to: '2026-11-30' })
     expect(dataDefaults.stars).toBe(0)
+    expect(dataDefaults.delimiter).toBe('comma')
+    expect(dataDefaults.systemEvents).toBe(false)
   })
 
   it('has a switch for every event the accordion lists, and nothing else', () => {
@@ -473,6 +475,30 @@ describe('Data', () => {
         dataDefaults.range,
       )
     }
+  })
+
+  it("the export's options are kept in the state: a listed delimiter, and system events", () => {
+    const state = run(
+      initialSettingsState,
+      { type: 'data/setDelimiter', delimiter: 'semicolon' },
+      { type: 'data/setSystemEvents', on: true },
+    )
+    expect(state.data.delimiter).toBe('semicolon')
+    expect(state.data.systemEvents).toBe(true)
+    expect(run(state, { type: 'data/setSystemEvents', on: false }).data.systemEvents).toBe(false)
+    // Another change to the export keeps them.
+    const later = run(
+      state,
+      { type: 'data/setRange', range: lastDaysRange(7) },
+      { type: 'data/rate', stars: 3 },
+    )
+    expect(later.data.delimiter).toBe('semicolon')
+    expect(later.data.systemEvents).toBe(true)
+  })
+
+  it('refuses a delimiter the export does not list', () => {
+    const state = run(initialSettingsState, { type: 'data/setDelimiter', delimiter: 'pipe' })
+    expect(state).toBe(initialSettingsState)
   })
 
   it('a rating is a whole number of stars from 0 to 5', () => {

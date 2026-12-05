@@ -5,6 +5,7 @@ import {
   Collapsible,
   ConfirmDialog,
   DatePicker,
+  type DateValue,
   IconButton,
   Input,
   parseDate,
@@ -18,25 +19,17 @@ import { CalendarIcon, ChevronDownIcon } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { Grid, HStack, Stack } from '../../../styled-system/jsx'
 import { DatePickerCalendar } from '@/components/date-picker-calendar'
-import {
-  type DateRange,
-  type Delimiter,
-  delimiterOptions,
-  exportPresets,
-  RATING_MAX,
-} from '@/lib/mock-settings'
+import { type DateRange, delimiterOptions, exportPresets, RATING_MAX } from '@/lib/mock-settings'
 import { notify, notifyTask } from '@/lib/notify'
 import { formatDay, lastDaysRange, pickedDay } from '@/lib/settings-reducer'
 import { offOutline, offSolid, SettingsCard, useSettings } from './settings-shell'
-
-type DateValue = NonNullable<DatePicker.RootProps['value']>[number]
 
 /** How long the mock export takes; its toast shows "Preparing export…" meanwhile. */
 const EXPORT_MS = 1500
 
 /**
- * The export: a date range (picked, or filled by a preset), advanced options that stay in the
- * card, and Export, which needs both ends of the range. Nothing downloads.
+ * The export: a date range (picked, or filled by a preset), advanced options (kept in the demo's
+ * state, like the range), and Export, which needs both ends of the range. Nothing downloads.
  */
 function ExportCard() {
   const { state, dispatch } = useSettings()
@@ -50,8 +43,6 @@ function ExportCard() {
     dispatch({ type: 'data/setRange', range: next })
   }
 
-  const [delimiter, setDelimiter] = useState<Delimiter>('comma')
-  const [systemEvents, setSystemEvents] = useState(false)
   const [exporting, setExporting] = useState(false)
   const exportOff = !range || exporting
   const startExport = async () => {
@@ -63,6 +54,8 @@ function ExportCard() {
         success: 'Export ready',
         error: 'Export failed',
       })
+    } catch {
+      // The error toast has told the visitor; nothing else waits on the export.
     } finally {
       setExporting(false)
     }
@@ -159,10 +152,9 @@ function ExportCard() {
         <Collapsible.Content>
           <Stack gap="4" pt="3">
             <RadioGroup.Root
-              value={delimiter}
+              value={state.data.delimiter}
               onValueChange={(details) => {
-                const chosen = delimiterOptions.find((option) => option.value === details.value)
-                if (chosen) setDelimiter(chosen.value)
+                if (details.value) dispatch({ type: 'data/setDelimiter', delimiter: details.value })
               }}
             >
               <RadioGroup.Label>Delimiter</RadioGroup.Label>
@@ -177,8 +169,10 @@ function ExportCard() {
               </HStack>
             </RadioGroup.Root>
             <Switch.Root
-              checked={systemEvents}
-              onCheckedChange={(details) => setSystemEvents(details.checked)}
+              checked={state.data.systemEvents}
+              onCheckedChange={(details) =>
+                dispatch({ type: 'data/setSystemEvents', on: details.checked })
+              }
               gap="3"
             >
               <Switch.Control />

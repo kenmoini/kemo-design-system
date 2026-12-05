@@ -5,6 +5,7 @@ import {
   dataDefaults,
   type DataValues,
   type DateRange,
+  delimiterOptions,
   notificationDefaults,
   type NotificationValues,
   profileDefaults,
@@ -63,6 +64,8 @@ export type SettingsAction =
   | { type: 'security/signOut'; sessionId: string }
   | { type: 'notifications/set'; patch: NotificationsPatch }
   | { type: 'data/setRange'; range: DateRange | null }
+  | { type: 'data/setDelimiter'; delimiter: string }
+  | { type: 'data/setSystemEvents'; on: boolean }
   | { type: 'data/rate'; stars: number }
 
 export const initialSettingsState: SettingsState = {
@@ -314,6 +317,12 @@ export function settingsReducer(state: SettingsState, action: SettingsAction): S
     case 'data/setRange':
       if (action.range && !isRange(action.range)) return state
       return { ...state, data: { ...state.data, range: action.range } }
+    case 'data/setDelimiter': {
+      const option = delimiterOptions.find((o) => o.value === action.delimiter)
+      return option ? { ...state, data: { ...state.data, delimiter: option.value } } : state
+    }
+    case 'data/setSystemEvents':
+      return { ...state, data: { ...state.data, systemEvents: action.on } }
     case 'data/rate': {
       const stars = Number.isFinite(action.stars) ? Math.round(action.stars) : 0
       return { ...state, data: { ...state.data, stars: Math.min(RATING_MAX, Math.max(0, stars)) } }
