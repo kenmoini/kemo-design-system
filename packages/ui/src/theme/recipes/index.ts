@@ -1,3 +1,5 @@
+import { hoverCard } from './hover-card'
+import { popover } from './popover'
 import { code } from './code'
 import { scrollArea } from './scroll-area'
 import { breadcrumb } from './breadcrumb'
@@ -61,10 +63,12 @@ export const slotRecipes = {
   drawer,
   field,
   fieldset,
+  hoverCard,
   inputGroup,
   menu,
   numberInput,
   pagination,
+  popover,
   progress,
   radioGroup,
   scrollArea,
