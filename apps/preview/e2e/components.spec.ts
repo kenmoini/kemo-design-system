@@ -28,12 +28,14 @@ test.describe('component reference pages', () => {
       await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible()
       await expect(page).toHaveTitle(new RegExp(`^${group.tab} · Components`))
 
-      await expect(page.getByRole('tab')).toHaveCount(GROUPS.length)
-      await expect(page.getByRole('tab', { name: group.tab, exact: true })).toHaveAttribute(
+      // The route strip is the first tablist; the Navigation page holds more of its own below.
+      const strip = page.getByRole('tablist').first()
+      await expect(strip.getByRole('tab')).toHaveCount(GROUPS.length)
+      await expect(strip.getByRole('tab', { name: group.tab, exact: true })).toHaveAttribute(
         'aria-selected',
         'true',
       )
-      await expect(page.locator('main [role="tab"][aria-selected="true"]')).toHaveCount(1)
+      await expect(strip.locator('[role="tab"][aria-selected="true"]')).toHaveCount(1)
     })
 
     test(`${route} has no horizontal scroll at 375px`, async ({ page }) => {
@@ -75,7 +77,7 @@ test.describe('component reference pages', () => {
     expect(response?.status()).toBe(404)
   })
 
-  for (const id of ['buttons', 'forms']) {
+  for (const id of ['buttons', 'forms', 'pickers', 'overlays', 'navigation']) {
     const titles = componentGroups.find((group) => group.id === id)!.sections.map((s) => s.title)
 
     test(`/components/${id} has one section per registry entry, in order`, async ({ page }) => {
@@ -116,6 +118,67 @@ test.describe('component reference pages', () => {
       .setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: png })
 
     await expect(section.getByRole('list')).toContainText('avatar.png')
+  })
+
+  test('/components/overlays a success toast shows its title and closes', async ({ page }) => {
+    await open(page, '/components/overlays')
+
+    await page.getByRole('button', { name: 'Success toast', exact: true }).click()
+    const toast = page.getByRole('status').filter({ hasText: 'Changes saved' })
+    await expect(toast).toBeVisible()
+
+    await toast.getByRole('button').click()
+    await expect(toast).toHaveCount(0)
+  })
+
+  test('/components/overlays the loading toast resolves to success', async ({ page }) => {
+    await open(page, '/components/overlays')
+
+    await page.getByRole('button', { name: 'Loading toast', exact: true }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Deploying' })).toBeVisible()
+
+    const done = page.getByRole('status').filter({ hasText: 'Deployed' })
+    await expect(done).toBeVisible({ timeout: 6000 })
+    await expect(page.getByRole('status').filter({ hasText: 'Deploying' })).toHaveCount(0)
+
+    await done.getByRole('button').click()
+    await expect(done).toHaveCount(0)
+  })
+
+  test('/components/overlays a dialog opens by its title and returns focus on Escape', async ({
+    page,
+  }) => {
+    await open(page, '/components/overlays')
+
+    const trigger = page.getByRole('button', { name: 'Open dialog (md)', exact: true })
+    await trigger.click()
+    await expect(page.getByRole('dialog', { name: 'Dialog (md)', exact: true })).toBeVisible()
+
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  })
+
+  test('/components/pickers the date picker opens on its fixed month', async ({ page }) => {
+    await open(page, '/components/pickers')
+
+    const section = page.locator('section', { has: page.locator('h2#date-picker') })
+    await section.getByRole('button', { name: 'Open calendar (single)', exact: true }).click()
+
+    const calendar = page.getByRole('application', { name: 'calendar' })
+    await expect(calendar).toBeVisible()
+    await expect(calendar.getByText('December 2026').first()).toBeVisible()
+  })
+
+  test('/components/pickers the vertical slider stays upright', async ({ page }) => {
+    await open(page, '/components/pickers')
+
+    const slider = page.locator(
+      '[data-scope="slider"][data-part="root"][data-orientation="vertical"]',
+    )
+    await expect(slider).toHaveCount(1)
+    const box = (await slider.boundingBox())!
+    expect(box.height).toBeGreaterThan(box.width)
   })
 
   test('the panel lists the nine groups in order', async ({ page }) => {
