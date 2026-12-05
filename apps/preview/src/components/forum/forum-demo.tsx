@@ -14,15 +14,13 @@ import { notFound, useRouter, useSearchParams } from 'next/navigation'
 import { Fragment, Suspense } from 'react'
 import { BrandMark } from '@/components/brand-mark'
 import { useForumDemo } from '@/components/forum/forum-demo-shell'
+import { forumIndexHref, forumTopicHref } from '@/lib/forum-hrefs'
 import type { ForumState } from '@/lib/forum-reducer'
 import { footerLinks, forumDocs } from '@/lib/mock-forum'
 import { useHydrated } from '@/lib/use-hydrated'
 
 /** Which forum page the chrome is for. */
 type ForumPage = 'front' | 'category' | 'topic' | 'composer'
-
-const indexHrefOf = (variant: ForumVariant) => `/forum/${variant}`
-const topicHrefOf = (variant: ForumVariant, slug: string) => `${indexHrefOf(variant)}/t/${slug}`
 
 /** Guidelines · Code of conduct · Status. */
 function ForumFooter({ variant }: Readonly<{ variant: ForumVariant }>) {
@@ -47,7 +45,7 @@ function chrome(
   state: ForumState,
   navigate: (href: string) => void,
 ): ForumChromeProps {
-  const indexHref = indexHrefOf(variant)
+  const indexHref = forumIndexHref(variant)
   const nav: NonNullable<ForumChromeProps['nav']> = [
     { label: vocabulary[variant].sectionLabel, href: indexHref, current: page === 'front' },
   ]
@@ -69,7 +67,7 @@ function chrome(
     indexHref,
     signInHref: '/login',
     categoryHref: (category) => `${indexHref}/c/${category.id}`,
-    topicHref: (topic) => topicHrefOf(variant, topic.slug),
+    topicHref: (topic) => forumTopicHref(variant, topic.slug),
     composerHref: (category) =>
       category ? `${indexHref}/new?category=${category.id}` : `${indexHref}/new`,
     searchHref: (query) => `${indexHref}?q=${encodeURIComponent(query)}`,
@@ -139,10 +137,10 @@ export function ForumCategoryDemo({
 /**
  * A topic (`/forum/{variant}/t/{slug}`), every action wired to the layout's state.
  *
- * A slug the state doesn't have is a 404, decided here in the browser: the server knows only the
- * seeded topics, not the ones created in this visit (the Deployments detail page does the same).
- * The server render of an unknown slug is therefore empty, and the browser shows the 404 page once
- * it has hydrated.
+ * A slug the state doesn't have is a 404, decided here in the browser: the page is prerendered
+ * without the topics created in this visit. The route of a seeded topic never gets an unknown slug
+ * (the server answers 404 itself); the placeholder page does, from `?slug=`, and its server render
+ * is empty until the browser has hydrated and can look the slug up.
  */
 export function ForumTopicDemo({
   variant,
@@ -190,10 +188,12 @@ export function ForumComposerDemo({
       {...chrome(variant, 'composer', state, router.push)}
       categories={state.categories}
       defaultCategoryId={category?.id}
-      cancelHref={category ? `${indexHrefOf(variant)}/c/${category.id}` : indexHrefOf(variant)}
+      cancelHref={
+        category ? `${forumIndexHref(variant)}/c/${category.id}` : forumIndexHref(variant)
+      }
       onCreateTopic={async (values) => {
         const slug = await create(values)
-        router.push(topicHrefOf(variant, slug))
+        router.push(forumTopicHref(variant, slug))
       }}
     />
   )
@@ -211,4 +211,26 @@ export function ForumComposerFromUrl({ variant }: Readonly<{ variant: ForumVaria
 function ForumComposerWithCategory({ variant }: Readonly<{ variant: ForumVariant }>) {
   const category = useSearchParams().get('category') ?? undefined
   return <ForumComposerDemo variant={variant} categoryId={category} />
+}
+
+/**
+ * The placeholder page of a topic created in this visit (`/forum/{variant}/t?slug=`), which no
+ * prerendered page of its own can hold. Without a slug it is a 404 once in the browser.
+ */
+export function ForumCreatedTopicDemo({ variant }: Readonly<{ variant: ForumVariant }>) {
+  return (
+    <Suspense fallback={null}>
+      <ForumTopicFromUrl variant={variant} />
+    </Suspense>
+  )
+}
+
+function ForumTopicFromUrl({ variant }: Readonly<{ variant: ForumVariant }>) {
+  const slug = useSearchParams().get('slug')
+  const hydrated = useHydrated()
+  if (!slug) {
+    if (hydrated) notFound()
+    return null
+  }
+  return <ForumTopicDemo variant={variant} slug={slug} />
 }

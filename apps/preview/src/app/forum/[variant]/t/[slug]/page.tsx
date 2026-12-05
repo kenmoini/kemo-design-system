@@ -8,9 +8,9 @@ interface ForumTopicRouteProps {
   params: Promise<{ variant: string; slug: string }>
 }
 
-// Topics created during a visit live in the browser's state, so any slug renders here and the
-// page decides in the browser whether it is a 404.
-export const dynamicParams = true
+// Only the seeded topics have a page. A topic created during a visit opens on `t?slug=` instead
+// (`forumTopicHref`), so any other slug is a 404 answered by the server.
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return Object.keys(forumVariants).flatMap((variant) =>

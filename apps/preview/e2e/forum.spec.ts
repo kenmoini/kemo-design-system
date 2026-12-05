@@ -117,16 +117,42 @@ test.describe('forum routes', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Kemo Community' })).toBeVisible()
   })
 
-  test('an unknown topic shows the 404 page once hydrated', async ({ page }) => {
-    // The server can't know the topics created in the browser, so it answers 200 with an empty
-    // page and the browser decides it is a 404.
+  const NOTHING_HERE = { level: 1, name: "There's nothing at this address." } as const
+
+  test('an unknown topic is a 404', async ({ page, baseURL }) => {
+    // Only the seeded topics have a page; anything else is answered 404 by the server.
+    expected = [`status of 404 (Not Found) [${baseURL}/forum/boards/t/nope]`]
     const response = await page.goto('/forum/boards/t/nope')
+
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', NOTHING_HERE)).toBeVisible()
+  })
+
+  for (const href of ['/forum/boards/t', '/forum/boards/t?slug=nope']) {
+    test(`${href} shows the 404 page once hydrated`, async ({ page }) => {
+      // The placeholder page is prerendered; the browser reads the slug and finds no such topic.
+      const response = await page.goto(href)
+      await hydrated(page)
+
+      expect(response?.status()).toBe(200)
+      await expect(page.getByRole('heading', NOTHING_HERE)).toBeVisible()
+    })
+  }
+
+  test('an unknown variation of the placeholder page is a 404', async ({ page, baseURL }) => {
+    expected = [`status of 404 (Not Found) [${baseURL}/forum/nope/t?slug=x]`]
+    const response = await page.goto('/forum/nope/t?slug=x')
+
+    expect(response?.status()).toBe(404)
+  })
+
+  test('the composer presets the category from ?category=', async ({ page }) => {
+    await page.goto('/forum/boards/new?category=kemo-console')
     await hydrated(page)
 
-    expect(response?.status()).toBe(200)
-    await expect(
-      page.getByRole('heading', { level: 1, name: "There's nothing at this address." }),
-    ).toBeVisible()
+    await expect(page.getByRole('main').getByRole('combobox', { name: 'Category' })).toHaveText(
+      'Kemo Console',
+    )
   })
 
   test('the preview panel lists the forum section with its nine routes', async ({ page }) => {
@@ -521,7 +547,7 @@ test.describe('forum routes', () => {
         .fill('Written by the e2e suite to check that a new topic lands where it should.')
       await main.getByRole('button', { name: composerSubmit, exact: true }).click()
 
-      await expect(page).toHaveURL(new RegExp(`/forum/${variant}/t/[a-z0-9-]+-\\d+$`))
+      await expect(page).toHaveURL(new RegExp(`/forum/${variant}/t\\?slug=[a-z0-9-]+-\\d+$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
       await expect(main.getByText('e2e', { exact: true }).first()).toBeVisible()
 
@@ -544,6 +570,31 @@ test.describe('forum routes', () => {
       }
     })
   }
+
+  test('boards: a reload of a created topic is a 404', async ({ page }) => {
+    // The topic lives in the browser's state only; a reload starts the demo over.
+    await page.goto('/forum/boards/new')
+    await hydrated(page)
+    const main = page.getByRole('main')
+    await main
+      .getByRole('textbox', { name: 'Title' })
+      .fill('A topic that does not survive a reload')
+    await main.getByRole('combobox', { name: 'Category' }).click()
+    await page.getByRole('option', { name: 'Kemo Console', exact: true }).click()
+    await main
+      .getByRole('textbox', { name: 'Body' })
+      .fill('Written by the e2e suite to check what a reload does to a new topic.')
+    await main.getByRole('button', { name: 'Post topic', exact: true }).click()
+    await expect(page).toHaveURL(/\/forum\/boards\/t\?slug=/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'A topic that does not survive a reload',
+    )
+
+    await page.reload()
+    await hydrated(page)
+
+    await expect(page.getByRole('heading', NOTHING_HERE)).toBeVisible()
+  })
 
   test('boards: the top-bar search on a topic page keeps the demo state', async ({ page }) => {
     const title = 'Searching from a topic keeps this one'

@@ -257,7 +257,9 @@ topic or composer page keeps the state. Each save waits
 300 ms, and a reply, comment or topic whose text contains "fail" is rejected with "The forum could
 not save that. Try again.", so the error states can be tried. The viewer is Jonas Lindqvist, the
 sample thread's author, so Accept is offered there and his replies carry the "Author" badge in
-Discussions. A new topic's slug is its title in kebab case plus `-{n}`; the server knows only the
-seeded topics, so an unknown slug renders the 404 page in the browser once it has hydrated. The
+Discussions. A new topic's slug is its title in kebab case plus `-{n}`. Only the seeded topics have a page
+at `/forum/<variation>/t/<slug>` (any other slug is a 404 from the server); a topic created in the
+visit opens on one placeholder page, `/forum/<variation>/t?slug=<slug>`, which finds it in the
+state in the browser, so a reload of that page, which empties the state, shows the 404 page. The
 preview panel lists nine pages under "Forum" (each variation's front page, Kemo Console and the
 sample thread); the composers are reached through each page's primary action.
