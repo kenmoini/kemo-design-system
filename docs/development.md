@@ -74,9 +74,9 @@ order that runs down the page, Copy link and dark mode. The forum suite
 replies, reactions, votes, accept, follow, comments, topic creation, the failure path and 375px. It
 runs against a built preview, so build first (`make e2e` does). Playwright serves it itself on port
 3100 (`next start -p 3100`) and never reuses a running server, so a `next dev` on 3000 is left alone.
-The specs share `apps/preview/e2e/helpers.ts` (`hydrated`, `open` and `watchErrors`), and
-`apps/preview/e2e/starters.spec.ts` covers the three standalone starter routes (`/blank/fill`,
-`/blank/site`, `/blank/site-fill`). The screenshot gallery uses 3100 too, so the two cannot run at the same time.
+The specs share `apps/preview/e2e/helpers.ts` (`hydrated`, `open`, `watchErrors` and, for new specs,
+`guardErrors`), and `apps/preview/e2e/starters.spec.ts` covers the three starter routes: the console
+starter in fill mode (`/blank/fill`) and the standalone starters (`/blank/site`, `/blank/site-fill`). The screenshot gallery uses 3100 too, so the two cannot run at the same time.
 
 ## Screenshot gallery
 

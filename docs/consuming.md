@@ -63,6 +63,10 @@ The preset also carries a `jsxMatchTag` rule, `{ from: 'recharts', ignore: true 
 treating Recharts props as style props. `jsxMatchTag` replaces rather than merges, so an app that
 defines its own `jsxMatchTag` must include that rule in it.
 
-Panda's `jsx` tracking covers the Park components by name. Add `staticCss: { recipes: '*' }` to
-the app config only if you need every recipe variant pre-generated; the preview does, for its
-component pages.
+Panda's `jsx` tracking covers the Park components by name, and the button recipe also tracks
+`LinkButton` and `ActionButton`, so the `variant` and `size` your code passes them are extracted.
+The other shared pieces (`SearchField`, `FilterChips`, `UserAvatar`, `StatusBadge` and the rest)
+pass the Park components literal values only, so the library's manifest records every variant they
+can render. A variant your own code passes as a runtime value (`size={size}`) is not extracted:
+write a conditional between literal values instead, or add `staticCss: { recipes: '*' }` to the app
+config to pre-generate every recipe variant; the preview does, for its component pages.

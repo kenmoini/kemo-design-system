@@ -7,20 +7,26 @@ stay as the record. Dates are the phase that left the item.
 
 ## Shared lifts (2026-12-04)
 
-| #   | Item                                                                                     | Proposed | Why                                                                               |
-| --- | ---------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
-| L1  | Three pager styles remain: the forum's shared `Pager`, `DataTable`'s and the blog grid's | Document | Different markup and behaviour; merging them would change how existing pages look |
-| L2  | The blog's topic chips and avatars keep their own markup                                 | Document | They differ from `FilterChips` and `UserAvatar` in classes and sizes              |
-| L3  | `FaqIndex` stays in `pages/console`                                                      | Document | Only the FAQ uses it; lift it when a second page needs it                         |
-| L4  | The tone-to-colour switches in the widgets are not shared                                | Document | They map different properties and have different defaults                         |
-| L5  | Five comment and reply renderers remain until the shared thread arrives with Marketplace | Document | The thread is built with its first new consumer                                   |
-| L6  | `SiteLayout` has no mobile menu yet                                                      | Document | The About page adds it; its nav hides below `md`                                  |
+| #   | Item                                                                                                                                                                                            | Proposed | Why                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
+| L1  | Three pager styles remain: the forum's shared `Pager`, `DataTable`'s and the blog grid's                                                                                                        | Document | Different markup and behaviour; merging them would change how existing pages look |
+| L2  | The blog's topic chips and avatars keep their own markup                                                                                                                                        | Document | They differ from `FilterChips` and `UserAvatar` in classes and sizes              |
+| L3  | `FaqIndex` stays in `pages/console`                                                                                                                                                             | Document | Only the FAQ uses it; lift it when a second page needs it                         |
+| L4  | The tone-to-colour switches in the widgets are not shared                                                                                                                                       | Document | They map different properties and have different defaults                         |
+| L5  | Five comment and reply renderers remain until the shared thread arrives with Marketplace                                                                                                        | Document | The thread is built with its first new consumer                                   |
+| L6  | `SiteLayout` has no mobile menu yet, and its `search` slot is hidden below `md` with nothing in its place                                                                                       | Document | The About page adds it; its nav hides below `md`                                  |
+| L7  | `ReactionPills` has a closed five-emoji set and a fixed add menu, and `onReact` must return a Promise                                                                                           | Document | Chat needs an open set: a type-level change                                       |
+| L8  | `DetailShell` requires `tabs`, and renders an empty context element when `context` is absent                                                                                                    | Document | Ticket, order and issue pages may have no tabs; relaxing the type is non-breaking |
+| L9  | `SearchField`'s width is tied to its size (14rem at `sm`, full at `lg`) and its submit label is fixed                                                                                           | Document | Loosen them when a page needs another width or label                              |
+| L10 | The peer range says React `>=18`, but only React 19 is installed and tested; `HostLink` is a plain function component, so on React 18 a ref from an `asChild` parent would not reach the anchor | Document | Decide `forwardRef` or `>=19` at publishing                                       |
+| L11 | Switching `AppShell`'s `content` at runtime remounts the page (two element types)                                                                                                               | Document | `content` is meant to be fixed per page                                           |
+| L12 | Seven hand-rolled console-error guards remain in the `smoke`, `blog` and `forum` specs                                                                                                          | Document | New specs use `guardErrors` from `e2e/helpers.ts`                                 |
 
 ## Forum pages (2026-11-12)
 
 | #   | Item                                                                                                  | Proposed | Why                                                                                             |
 | --- | ----------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| F4  | Public forum API is wider than the spec (about 30 helpers, `vocabulary`, `REACTION_EMOJI`)            | Document | Settle the surface in the publishing phase, together with the other export questions (T1)       |
+| F4  | Public forum API is wider than the spec (about 30 helpers and `vocabulary`)                           | Document | Settle the surface in the publishing phase, together with the other export questions (T1)       |
 | F12 | Discussions feed at `lg`: the call to action precedes the `h1` in DOM and Tab order                   | Document | Source order is the small-screen reading order, the same trade-off as the blog's Journal        |
 | F14 | Boards category header shows the category's total ("486 topics") above the loaded count ("13 topics") | Document | The header is the category record; the bar is the loaded list. A real host loads the whole list |
 | F16 | Boards `replyFrom` flag lingers if a host resolves `onReply` without appending the post               | Document | Host contract: resolve means the post was added                                                 |
@@ -85,11 +91,11 @@ stay as the record. Dates are the phase that left the item.
 
 ## Tooling, CI, preview infrastructure (2026-11-09)
 
-| #   | Item                                                                                                                                                                                                                   | Proposed | Why                         |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------- |
-| T1  | Export surface review before publishing: `StatusActionButton`, `AppShellProvider`, `QuickActions`, the forum helpers, and the new public names `StatusBadge`, `StatusBadgeProps`, `createSchemaRegistry`, `isQuestion` | Document | A publishing-phase decision |
-| T7  | `next.config.ts` relies on Next compiling to CJS for `__dirname`; tripwire: `.next/standalone/apps/preview/server.js` must exist after build                                                                           | Document |                             |
-| T8  | The sync script's barrel writer: `appendExport` merges non-`export … from` text; dedupe keyed on the whole statement; imports unsorted; palette scan covers recipe files only                                          | Document |                             |
+| #   | Item                                                                                                                                                                                                                               | Proposed | Why                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------- |
+| T1  | Export surface review before publishing: `StatusActionButton`, `AppShellProvider`, `QuickActions`, the forum helpers, and the new public names `StatusBadge`, `StatusBadgeProps`, `createSchemaRegistry`, `isQuestion`, `Reaction` | Document | A publishing-phase decision |
+| T7  | `next.config.ts` relies on Next compiling to CJS for `__dirname`; tripwire: `.next/standalone/apps/preview/server.js` must exist after build                                                                                       | Document |                             |
+| T8  | The sync script's barrel writer: `appendExport` merges non-`export … from` text; dedupe keyed on the whole statement; imports unsorted; palette scan covers recipe files only                                                      | Document |                             |
 
 ## Park UI upstream quirks
 

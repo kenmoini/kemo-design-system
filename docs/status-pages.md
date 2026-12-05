@@ -77,8 +77,9 @@ over a dashed `EmptyState` (`emptyMessage`, `emptyAction`) that your `children` 
 
 Three more starters show the shell modes: `/blank/fill` is the Blank page in `content="fill"` (the
 content column is the full height under the top bar, with no padding or footer; the page supplies
-both), `/blank/site` is the same page in `SiteLayout`, the chrome for a site outside the console
-shell, and `/blank/site-fill` is that with `content="fill"`. See [Shared pieces](shared-pieces.md).
+both), `/blank/site` is a plain starter in `SiteLayout`, the chrome for a site outside the console
+shell: an `h1` and an empty state, without `BlankPage`'s `PageHeader` or actions. `/blank/site-fill`
+is that with `content="fill"`. See [Shared pieces](shared-pieces.md).
 
 In the preview, `/maintenance` and `/errors/401` to `/errors/503` render
 `apps/preview/src/components/status/status-demo.tsx` with the props in
