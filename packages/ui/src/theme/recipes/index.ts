@@ -1,3 +1,7 @@
+import { clipboard } from './clipboard'
+import { editable } from './editable'
+import { pinInput } from './pin-input'
+import { inputAddon } from './input-addon'
 import { accordion } from './accordion'
 import { carousel } from './carousel'
 import { splitter } from './splitter'
@@ -50,6 +54,7 @@ export const recipes = {
   heading,
   icon,
   input,
+  inputAddon,
   kbd,
   link,
   skeleton,
@@ -65,9 +70,11 @@ export const slotRecipes = {
   card,
   carousel,
   checkbox,
+  clipboard,
   collapsible,
   dialog,
   drawer,
+  editable,
   field,
   fieldset,
   hoverCard,
@@ -75,6 +82,7 @@ export const slotRecipes = {
   menu,
   numberInput,
   pagination,
+  pinInput,
   popover,
   progress,
   radioGroup,

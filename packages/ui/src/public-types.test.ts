@@ -137,6 +137,7 @@ import type {
   IconButtonProps,
   IconProps,
   IngressRef,
+  InputAddonProps,
   InputGroupProps,
   InputProps,
   K8sEvent,
