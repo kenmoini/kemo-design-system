@@ -5,6 +5,16 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 type View = 'day' | 'month' | 'year'
 
+/**
+ * The header arrows are named for what they move: a month in the day view, a year in the month
+ * view, a run of years in the year view.
+ */
+const stepLabels = {
+  day: { previous: 'Previous month', next: 'Next month' },
+  month: { previous: 'Previous year', next: 'Next year' },
+  year: { previous: 'Previous years', next: 'Next years' },
+} as const
+
 /** The solid look of the chosen day, month or year; the in-range days in between use the recipe's. */
 const selectedLook = {
   bg: 'colorPalette.solid.bg',
@@ -20,7 +30,7 @@ function CalendarView({ view }: Readonly<{ view: View }>) {
           <>
             <DatePicker.ViewControl>
               <DatePicker.PrevTrigger asChild>
-                <IconButton variant="plain" size="sm" aria-label={`Previous ${view}`}>
+                <IconButton variant="plain" size="sm" aria-label={stepLabels[view].previous}>
                   <ChevronLeftIcon />
                 </IconButton>
               </DatePicker.PrevTrigger>
@@ -30,7 +40,7 @@ function CalendarView({ view }: Readonly<{ view: View }>) {
                 </Button>
               </DatePicker.ViewTrigger>
               <DatePicker.NextTrigger asChild>
-                <IconButton variant="plain" size="sm" aria-label={`Next ${view}`}>
+                <IconButton variant="plain" size="sm" aria-label={stepLabels[view].next}>
                   <ChevronRightIcon />
                 </IconButton>
               </DatePicker.NextTrigger>

@@ -2,6 +2,7 @@
 
 import {
   Button,
+  CloseButton,
   Dialog,
   Drawer,
   HoverCard,
@@ -52,8 +53,11 @@ function DialogExample({
   scrollBehavior?: (typeof dialogScrolls)[number]
   motionPreset?: (typeof dialogMotions)[number]
 }>) {
+  // Done is a plain button that closes through state: the close trigger slot is drawn as the corner
+  // close button, so it holds the X and nothing else.
+  const [open, setOpen] = useState(false)
   return (
-    <Dialog.Root {...recipe}>
+    <Dialog.Root open={open} onOpenChange={(details) => setOpen(details.open)} {...recipe}>
       <Dialog.Trigger asChild>
         <Button variant="outline" size="sm">{`Open dialog (${label})`}</Button>
       </Dialog.Trigger>
@@ -61,7 +65,7 @@ function DialogExample({
         <Dialog.Backdrop />
         <Dialog.Positioner>
           <Dialog.Content>
-            <Dialog.Header>
+            <Dialog.Header pe="12">
               <Dialog.Title>{`Dialog (${label})`}</Dialog.Title>
               <Dialog.Description>A dialog holds focus until it is closed.</Dialog.Description>
             </Dialog.Header>
@@ -75,10 +79,13 @@ function DialogExample({
                 ))}
             </Dialog.Body>
             <Dialog.Footer>
-              <Dialog.CloseTrigger asChild>
-                <Button variant="outline">Close</Button>
-              </Dialog.CloseTrigger>
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                Done
+              </Button>
             </Dialog.Footer>
+            <Dialog.CloseTrigger asChild>
+              <CloseButton size="sm" />
+            </Dialog.CloseTrigger>
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>
@@ -130,8 +137,10 @@ function DrawerExample({
   size?: (typeof drawerSizes)[number]
   placement?: (typeof drawerPlacements)[number]
 }>) {
+  // As in the dialog: Done closes through state, and the close trigger is the corner X.
+  const [open, setOpen] = useState(false)
   return (
-    <Drawer.Root {...recipe}>
+    <Drawer.Root open={open} onOpenChange={(details) => setOpen(details.open)} {...recipe}>
       <Drawer.Trigger asChild>
         <Button variant="outline" size="sm">{`Open drawer (${label})`}</Button>
       </Drawer.Trigger>
@@ -139,7 +148,7 @@ function DrawerExample({
         <Drawer.Backdrop />
         <Drawer.Positioner>
           <Drawer.Content>
-            <Drawer.Header>
+            <Drawer.Header pe="12">
               <Drawer.Title>{`Drawer (${label})`}</Drawer.Title>
               <Drawer.Description>A drawer slides in from the edge.</Drawer.Description>
             </Drawer.Header>
@@ -147,10 +156,13 @@ function DrawerExample({
               <Text>This is the drawer body.</Text>
             </Drawer.Body>
             <Drawer.Footer>
-              <Drawer.CloseTrigger asChild>
-                <Button variant="outline">Close</Button>
-              </Drawer.CloseTrigger>
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                Done
+              </Button>
             </Drawer.Footer>
+            <Drawer.CloseTrigger asChild>
+              <CloseButton size="sm" />
+            </Drawer.CloseTrigger>
           </Drawer.Content>
         </Drawer.Positioner>
       </Portal>
@@ -176,9 +188,12 @@ export function DrawerExamples() {
 }
 
 export function PopoverExamples() {
+  // Done is a plain footer button that closes through state (Ark then returns focus to the
+  // trigger): the close trigger slot is drawn in the corner and named "close".
+  const [open, setOpen] = useState(false)
   return (
     <ExampleRow label="Popovers">
-      <Popover.Root>
+      <Popover.Root open={open} onOpenChange={(details) => setOpen(details.open)}>
         <Popover.Trigger asChild>
           <Button variant="outline" size="sm">
             Open popover
@@ -198,11 +213,9 @@ export function PopoverExamples() {
                 <Input aria-label="Width (popover)" defaultValue="100%" />
               </Popover.Body>
               <Popover.Footer>
-                <Popover.CloseTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    Done
-                  </Button>
-                </Popover.CloseTrigger>
+                <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
+                  Done
+                </Button>
               </Popover.Footer>
             </Popover.Content>
           </Popover.Positioner>
