@@ -1,3 +1,4 @@
+import { toast } from './toast'
 import { fileUpload } from './file-upload'
 import { colorPicker } from './color-picker'
 import { datePicker } from './date-picker'
@@ -109,6 +110,7 @@ export const slotRecipes = {
   table,
   tabs,
   tagsInput,
+  toast,
   toggleGroup,
   tooltip,
 }
