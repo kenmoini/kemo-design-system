@@ -233,7 +233,7 @@ describe('DataTable', () => {
     expect(screen.getByText('· 10 selected')).toBeInTheDocument()
 
     await user.click(screen.getByRole('checkbox', { name: 'Select Priya Natarajan' }))
-    expect(all).toBePartiallyChecked()
+    await waitFor(() => expect(all).toBePartiallyChecked())
     expect(screen.getByText('· 9 selected')).toBeInTheDocument()
   })
 
