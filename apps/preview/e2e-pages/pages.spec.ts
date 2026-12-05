@@ -99,6 +99,17 @@ test('an unknown address answers 404 with the not-found page', async ({ page, ba
   ).toBeVisible()
 })
 
+// The root-relative links inside `scope` (a CSS selector) whose href is not under the base path.
+const linksOutsideBase = (page: Page, scope: string) =>
+  page.$$eval(
+    `${scope} a[href^="/"]`,
+    (links, base) =>
+      links
+        .map((link) => link.getAttribute('href') ?? '')
+        .filter((href) => href !== base && !href.startsWith(`${base}/`)),
+    BASE,
+  )
+
 for (const path of [
   `${BASE}/`,
   `${BASE}/forum/boards/t/schema-browser-crd/`,
@@ -108,17 +119,18 @@ for (const path of [
   test(`no root-relative link leaves the base path on ${path}`, async ({ page, baseURL }) => {
     if (path.endsWith('/nope/')) errors.expect(`status of 404 (Not Found) [${baseURL}${path}]`)
     await open(page, path)
-    const outside = await page.$$eval(
-      'a[href^="/"]',
-      (links, base) =>
-        links
-          .map((link) => link.getAttribute('href') ?? '')
-          .filter((href) => href !== base && !href.startsWith(`${base}/`)),
-      BASE,
-    )
-    expect(outside).toEqual([])
+    expect(await linksOutsideBase(page, 'body')).toEqual([])
   })
 }
+
+test('no link in the preview panel leaves the base path', async ({ page }) => {
+  await open(page, `${BASE}/`)
+  await page.getByTestId('preview-panel-trigger').click()
+  const links = page.getByRole('dialog').getByRole('link')
+  await expect(links.first()).toBeVisible()
+  expect(await links.count()).toBeGreaterThan(0)
+  expect(await linksOutsideBase(page, '[role="dialog"]')).toEqual([])
+})
 
 test('a reference image loads', async ({ page }) => {
   await open(page, `${BASE}/components/data-display/`)
