@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CoverSpec, ProseBlock } from './prose-types'
 
 export interface BlogAuthor {
   id: string
@@ -12,17 +12,9 @@ export interface BlogTopic {
   label: string
 }
 
-export type BlogCoverSpec = { preset: 1 | 2 | 3 | 4 | 5 | 6 } | { src: string; alt: string }
+export type BlogCoverSpec = CoverSpec
 
-export type BlogBlock =
-  | { type: 'paragraph'; content: ReactNode }
-  | { type: 'heading'; level: 2 | 3; text: string; id?: string }
-  | { type: 'list'; ordered?: boolean; items: ReactNode[] }
-  | { type: 'quote'; content: ReactNode; cite?: string }
-  | { type: 'code'; code: string; language?: string; caption?: string }
-  | { type: 'callout'; tone?: 'neutral' | 'warning'; label?: string; content: ReactNode }
-  | { type: 'stats'; items: { value: string; label: string }[] }
-  | { type: 'figure'; cover: BlogCoverSpec; caption?: string }
+export type BlogBlock = ProseBlock
 
 export interface BlogPost {
   slug: string // unique; used for keys and derived cover preset

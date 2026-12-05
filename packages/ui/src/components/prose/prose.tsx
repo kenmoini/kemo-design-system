@@ -4,7 +4,7 @@ import { Box, HStack, Stack, styled } from '../../../styled-system/jsx'
 import { Heading, Text } from '../ui'
 import { BlogCover } from '../blog-cover/blog-cover'
 import { tocOf } from '../../lib/blog-toc'
-import type { BlogBlock } from '../../lib/blog-types'
+import type { ProseBlock } from '../../lib/prose-types'
 
 // A literal variant map keeps both tones statically extractable by Panda.
 const calloutStyle = cva({
@@ -50,7 +50,12 @@ const proseSize = cva({
 
 const maxStats = 3
 
-export function BlogProse({ blocks, size = 'md' }: { blocks: BlogBlock[]; size?: 'md' | 'sm' }) {
+export interface ProseProps {
+  blocks: ProseBlock[]
+  size?: 'md' | 'sm'
+}
+
+export function Prose({ blocks, size = 'md' }: ProseProps) {
   const ids = tocOf(blocks).map((entry) => entry.id)
   let headingIndex = 0
 

@@ -4,7 +4,7 @@ import { Box, HStack, Stack, styled } from '../../../../styled-system/jsx'
 import { Text } from '../../../components/ui'
 import { BlogComments } from '../blog-comments'
 import { BlogLayout } from '../blog-layout'
-import { BlogProse } from '../../../components/blog-prose/blog-prose'
+import { Prose } from '../../../components/prose/prose'
 import { adjacentPosts, sortPosts } from '../content'
 import { CopyLinkButton } from '../../../components/copy-link-button/copy-link-button'
 import { HostLink } from '../../../components/host-link/host-link'
@@ -76,7 +76,7 @@ export function EditorialListPost({
       <Box px={{ base: '4', sm: '7' }} pb="8">
         <Box maxW="40rem" mx="auto">
           <Box as="article" pt="8">
-            <BlogProse blocks={post.body} />
+            <Prose blocks={post.body} />
           </Box>
           <HStack
             justifyContent="space-between"

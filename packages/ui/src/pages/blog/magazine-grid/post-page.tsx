@@ -5,7 +5,7 @@ import { Badge, Button, Heading, Text } from '../../../components/ui'
 import { BlogComments } from '../blog-comments'
 import { BlogCover } from '../../../components/blog-cover/blog-cover'
 import { BlogLayout } from '../blog-layout'
-import { BlogProse } from '../../../components/blog-prose/blog-prose'
+import { Prose } from '../../../components/prose/prose'
 import { readingLabel, relatedPosts, sortPosts } from '../content'
 import { CopyLinkButton } from '../../../components/copy-link-button/copy-link-button'
 import { AuthorBlock, PostDate, TopicBadge } from '../post-meta'
@@ -73,7 +73,7 @@ export function MagazineGridPost({
         {/* The reading column: prose, tags row and comments share one centred 40rem column. */}
         <Box maxW="40rem" mx="auto">
           <Box as="article" pt="8">
-            <BlogProse blocks={post.body} />
+            <Prose blocks={post.body} />
           </Box>
           <HStack
             justifyContent="space-between"

@@ -4,7 +4,7 @@ import { Box, Stack, styled } from '../../../../styled-system/jsx'
 import { Text } from '../../../components/ui'
 import { BlogComments } from '../blog-comments'
 import { BlogLayout } from '../blog-layout'
-import { BlogProse } from '../../../components/blog-prose/blog-prose'
+import { Prose } from '../../../components/prose/prose'
 import { tocOf } from '../../../lib/blog-toc'
 import { formatDate } from '../../../lib/format-date'
 import { adjacentPosts, countComments, sortPosts } from '../content'
@@ -12,7 +12,7 @@ import { CopyLinkButton } from '../../../components/copy-link-button/copy-link-b
 import { HostLink } from '../../../components/host-link/host-link'
 import { TopicBadge } from '../post-meta'
 import type { BlogPostPageProps } from '../types'
-import { OnThisPage, type OnThisPageItem } from './on-this-page'
+import { OnThisPage, type OnThisPageItem } from '../../../components/on-this-page/on-this-page'
 
 const link = css({
   textStyle: 'sm',
@@ -145,7 +145,7 @@ export function JournalRailPost({
             </Stack>
             <Box maxW="40rem" mt="6" pt="6" borderTopWidth="1px" borderColor="border">
               <Box as="article">
-                <BlogProse blocks={post.body} />
+                <Prose blocks={post.body} />
               </Box>
             </Box>
           </Box>
