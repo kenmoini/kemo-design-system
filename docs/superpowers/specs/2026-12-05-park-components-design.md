@@ -340,8 +340,9 @@ expected, since the link's look does not change).
    guide.
 6. Settings holds its form state in the reducer and validates there (a required display name, a website
    that parses as a host name): the preview cannot import `react-hook-form` or `zod`, and a preview-only demo
-   is not a reason to add them. It uses the Park components directly (`Field`, `Input` and the new ones), not
-   the shared form fields, which are built for `react-hook-form`.
+   is not a reason to add them. It uses the shared form fields where they take plain props (`TextField`
+   does: a label, an error and `Input` props) and the Park components directly where a shared field needs
+   `react-hook-form` or does not exist.
 7. Sync order: layering transform; popover and hover-card; collapsible, splitter, carousel, accordion;
    input-addon, pin-input, editable, clipboard; toggle-group, rating-group, radio-card-group, slider;
    display-value, image; combobox, date-picker, color-picker; file-upload; toast. Then L13, the reference
