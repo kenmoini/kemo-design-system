@@ -1,5 +1,5 @@
 import { formatCount } from '../../lib/format-count'
-import { formatDate } from '../../lib/format-date'
+import { DAY } from '../../lib/relative-time'
 import type {
   ForumBlock,
   ForumCategory,
@@ -8,7 +8,6 @@ import type {
   ForumUser,
   ForumVariant,
   ListFilter,
-  ReactionEmoji,
 } from './types'
 
 export const forumVariants: Record<ForumVariant, { title: string; description: string }> = {
@@ -90,11 +89,6 @@ export const vocabulary: Record<
   },
 }
 
-export const REACTION_EMOJI: readonly ReactionEmoji[] = ['👍', '🎉', '❤️', '👀', '🚀']
-
-const MINUTE = 60 * 1000
-const HOUR = 60 * MINUTE
-const DAY = 24 * HOUR
 const WEEK = 7 * DAY
 
 function hashOf(text: string): number {
@@ -117,23 +111,6 @@ function withinWeek(iso: string, now: string): boolean {
 }
 
 // Formatting
-
-export function relativeTime(iso: string, now: string): string {
-  const delta = timeOf(now) - timeOf(iso)
-  if (delta < MINUTE) return 'just now'
-  if (delta < HOUR) return `${Math.floor(delta / MINUTE)} min ago`
-  if (delta < DAY) return `${Math.floor(delta / HOUR)} h ago`
-  if (delta < 2 * DAY) return 'yesterday'
-  if (delta < 30 * DAY) return `${Math.floor(delta / DAY)} days ago`
-  return formatDate(iso)
-}
-
-export function absoluteTime(iso: string): string {
-  const d = new Date(iso)
-  const hh = String(d.getUTCHours()).padStart(2, '0')
-  const mm = String(d.getUTCMinutes()).padStart(2, '0')
-  return `${formatDate(iso)}, ${hh}:${mm} UTC`
-}
 
 const monthYear = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',

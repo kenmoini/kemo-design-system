@@ -5,7 +5,8 @@ import type { LinkComponent } from '../../../lib/link-component'
 import { HostLink } from '../../../components/host-link/host-link'
 import { answerCountOf, isSolved, scoreOf } from '../content'
 import { formatCount } from '../../../lib/format-count'
-import { CategoryBadge, Count, RelativeTime, TopicBadges, TagBadge } from '../parts'
+import { CategoryBadge, Count, TopicBadges, TagBadge } from '../parts'
+import { RelativeTime } from '../../../components/relative-time/relative-time'
 import type { ForumCategory, ForumTopic } from '../types'
 
 export interface QuestionCellProps {

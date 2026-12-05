@@ -9,17 +9,11 @@ import { formatCount } from '../../../lib/format-count'
 import { Crumbs } from '../../../components/crumbs/crumbs'
 import { FollowButton } from '../follow-button'
 import { ForumLayout } from '../forum-layout'
-import {
-  CategoryBadge,
-  Count,
-  RelativeTime,
-  StaffBadge,
-  TopicBadges,
-  TagBadge,
-  UserAvatar,
-} from '../parts'
+import { CategoryBadge, Count, StaffBadge, TopicBadges, TagBadge } from '../parts'
+import { UserAvatar } from '../../../components/user-avatar/user-avatar'
+import { RelativeTime } from '../../../components/relative-time/relative-time'
 import { PostBody } from '../post-body'
-import { ReactionPills } from '../reactions'
+import { ReactionPills } from '../../../components/reactions/reactions'
 import { ReplyComposer } from '../reply-composer'
 import type { ForumPost, ForumTopicPageProps } from '../types'
 import { RailHeading, railLink } from './rail'

@@ -1,6 +1,5 @@
 export {
   abbreviate,
-  absoluteTime,
   acceptedPost,
   answerCountOf,
   answeredRatio,
@@ -18,10 +17,8 @@ export {
   pageOf,
   paragraphsOf,
   participantsOf,
-  REACTION_EMOJI,
   reactionTotalOf,
   relatedTopics,
-  relativeTime,
   replyCountOf,
   restCategories,
   scoreOf,
@@ -53,6 +50,5 @@ export type {
   ForumUser,
   ForumVariant,
   ListFilter,
-  ReactionEmoji,
   VoteDirection,
 } from './types'

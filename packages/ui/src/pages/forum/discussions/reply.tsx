@@ -2,10 +2,13 @@ import { CheckIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Box, HStack, styled } from '../../../../styled-system/jsx'
 import { Button } from '../../../components/ui'
-import { AuthorBadge, RelativeTime, StaffBadge, UserAvatar } from '../parts'
+import { AuthorBadge, StaffBadge } from '../parts'
+import { UserAvatar } from '../../../components/user-avatar/user-avatar'
+import { RelativeTime } from '../../../components/relative-time/relative-time'
 import { PostBody } from '../post-body'
-import { ReactionPills } from '../reactions'
-import type { ForumPost, ForumTopic, ReactionEmoji } from '../types'
+import { ReactionPills } from '../../../components/reactions/reactions'
+import type { ReactionEmoji } from '../../../lib/reactions'
+import type { ForumPost, ForumTopic } from '../types'
 
 export interface DiscussionReplyProps {
   post: ForumPost

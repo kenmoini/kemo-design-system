@@ -1,21 +1,12 @@
 import { PinIcon } from 'lucide-react'
 import { cva } from '../../../styled-system/css'
 import { Box, styled } from '../../../styled-system/jsx'
-import { Avatar, Badge } from '../../components/ui'
+import { Badge } from '../../components/ui'
 import type { LinkComponent } from '../../lib/link-component'
 import { HostLink } from '../../components/host-link/host-link'
-import { abbreviate, absoluteTime, categoryAccent, isSolved, relativeTime } from './content'
+import { abbreviate, categoryAccent, isSolved } from './content'
 import { formatCount } from '../../lib/format-count'
-import type { ForumCategory, ForumTag, ForumTopic, ForumUser } from './types'
-
-export function UserAvatar({ user, size }: { user: ForumUser; size: 'xs' | 'sm' | 'md' }) {
-  return (
-    <Avatar.Root size={size}>
-      {user.avatarSrc ? <Avatar.Image src={user.avatarSrc} alt={user.name} /> : null}
-      <Avatar.Fallback name={user.name} />
-    </Avatar.Root>
-  )
-}
+import type { ForumCategory, ForumTag, ForumTopic } from './types'
 
 export function StaffBadge() {
   return (
@@ -95,15 +86,6 @@ export function TagBadge({ tag, href, linkComponent }: LinkProps & { tag: ForumT
         tag.id
       )}
     </Badge>
-  )
-}
-
-export function RelativeTime({ iso, now, prefix }: { iso: string; now: string; prefix?: string }) {
-  return (
-    <time dateTime={iso} title={absoluteTime(iso)}>
-      {prefix ? `${prefix} ` : ''}
-      {relativeTime(iso, now)}
-    </time>
   )
 }
 

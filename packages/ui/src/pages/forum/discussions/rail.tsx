@@ -6,7 +6,8 @@ import { Button, Text } from '../../../components/ui'
 import type { LinkComponent } from '../../../lib/link-component'
 import { HostLink } from '../../../components/host-link/host-link'
 import { vocabulary } from '../content'
-import { AccentSquare, Count, UserAvatar } from '../parts'
+import { AccentSquare, Count } from '../parts'
+import { UserAvatar } from '../../../components/user-avatar/user-avatar'
 import type { ForumCategory, ForumUser } from '../types'
 
 export const railLink = css({

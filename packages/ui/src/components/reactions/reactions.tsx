@@ -2,12 +2,11 @@
 import { useState } from 'react'
 import { PlusIcon } from 'lucide-react'
 import { HStack, styled } from '../../../styled-system/jsx'
-import { Button, IconButton, Menu } from '../../components/ui'
-import { REACTION_EMOJI } from './content'
-import type { ForumReaction, ReactionEmoji } from './types'
+import { Button, IconButton, Menu } from '../ui'
+import { REACTION_EMOJI, type Reaction, type ReactionEmoji } from '../../lib/reactions'
 
 export interface ReactionPillsProps {
-  reactions?: ForumReaction[]
+  reactions?: Reaction[]
   onReact?: (emoji: ReactionEmoji) => Promise<void>
   /** Show the trailing "+" pill that offers every emoji (default true). */
   addable?: boolean

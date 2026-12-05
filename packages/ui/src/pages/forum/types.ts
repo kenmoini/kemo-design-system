@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { LinkComponent } from '../../lib/link-component'
 import type { BlogBlock } from '../../lib/blog-types'
+import type { Reaction, ReactionEmoji } from '../../lib/reactions'
 
 export type ForumVariant = 'boards' | 'discussions' | 'qa'
 
@@ -38,13 +39,7 @@ export type ForumBlock = Extract<
   | { type: 'callout' }
 >
 
-export interface ForumReaction {
-  emoji: '👍' | '🎉' | '❤️' | '👀' | '🚀'
-  count: number
-  reacted?: boolean // by the viewer
-}
-
-export type ReactionEmoji = ForumReaction['emoji']
+export type ForumReaction = Reaction
 export type VoteDirection = 'up' | 'down' | null
 export type ListFilter = 'latest' | 'top' | 'unanswered' | 'solved' | 'newest' | 'votes'
 

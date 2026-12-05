@@ -3,7 +3,9 @@ import { Box, HStack, styled } from '../../../../styled-system/jsx'
 import type { LinkComponent } from '../../../lib/link-component'
 import { HostLink } from '../../../components/host-link/host-link'
 import { reactionTotalOf, replyCountOf } from '../content'
-import { CategoryBadge, Count, RelativeTime, TopicBadges, UserAvatar } from '../parts'
+import { CategoryBadge, Count, TopicBadges } from '../parts'
+import { UserAvatar } from '../../../components/user-avatar/user-avatar'
+import { RelativeTime } from '../../../components/relative-time/relative-time'
 import type { ForumCategory, ForumTopic } from '../types'
 
 export interface FeedRowProps {

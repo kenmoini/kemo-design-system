@@ -7,7 +7,7 @@ import { Box, HStack, Stack, styled } from '../../../styled-system/jsx'
 import { Button, Field, Heading, Input, Text, Textarea } from '../../components/ui'
 import { FormAlert } from '../../components/forms/form-alert'
 import { vocabulary } from './content'
-import { UserAvatar } from './parts'
+import { UserAvatar } from '../../components/user-avatar/user-avatar'
 import type { ForumUser, ForumVariant } from './types'
 
 const replySchema = z.object({
