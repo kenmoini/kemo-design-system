@@ -122,6 +122,28 @@ export function imageInlineFit(source) {
     )
 }
 
+/** The theme's keyframes are `fade-in` and `fade-out`; Park's picker recipes name `fadeIn` and `fadeOut`. Idempotent. */
+export function pickerKeyframes(source) {
+  return source.replace(
+    /(animation:\s*['"])fade(In|Out)\b/g,
+    (_, head, dir) => `${head}fade-${dir.toLowerCase()}`,
+  )
+}
+
+/** Date picker day cell: `colorPalette.solid` names a group and `colorPalette.contrast` is no token here. Idempotent. */
+export function datePickerTokens(source) {
+  return source
+    .replace(/(['"])colorPalette\.solid\1/g, "'colorPalette.solid.bg'")
+    .replace(/(['"])colorPalette\.contrast\1/g, "'colorPalette.solid.fg'")
+}
+
+/** Color picker swatch ring: this theme's tokens are `border` and `canvas`. Idempotent. */
+export function colorPickerVars(source) {
+  return source
+    .replace(/var\(--colors-border-emphasized\)/g, 'var(--colors-border)')
+    .replace(/var\(--colors-bg-default\)/g, 'var(--colors-canvas)')
+}
+
 /** Apply the Panda v1 -> v2 transforms to one registry file. Idempotent. */
 export function portSource(source, filePath, uiRoot) {
   let rel = toPosix(path.relative(path.dirname(filePath), uiRoot))
@@ -141,6 +163,10 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'slider.ts') out = sliderRing(out)
   if (path.basename(filePath) === 'slider.tsx') out = sliderOrientation(out)
   if (path.basename(filePath) === 'image.tsx') out = imageInlineFit(out)
+  if (['date-picker.ts', 'color-picker.ts'].includes(path.basename(filePath)))
+    out = pickerKeyframes(out)
+  if (path.basename(filePath) === 'date-picker.ts') out = datePickerTokens(out)
+  if (path.basename(filePath) === 'color-picker.ts') out = colorPickerVars(out)
   if (path.basename(filePath) === 'skeleton.ts') out = skeletonCircleRadius(out)
   if (toPosix(filePath).includes('/theme/recipes/')) out = raiseDropdownLayer(out)
   return out

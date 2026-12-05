@@ -45,6 +45,12 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
   CSS values (`CSSProperties`), since an inline style takes no responsive value
 - the skeleton recipe gets a compound variant so `SkeletonCircle` keeps a full radius over the loading
   radius
+- the date picker and color picker recipes animate with `fade-in` and `fade-out` (Park's `fadeIn` and
+  `fadeOut` are not keyframes in this theme, so the content opened and closed without a fade)
+- the date picker recipe's today marker uses `colorPalette.solid.bg` and the selected day's marker
+  `colorPalette.solid.fg` (Park's `colorPalette.solid` names a group and `colorPalette.contrast` is not a token)
+- the color picker swatch ring uses `var(--colors-border)` and `var(--colors-canvas)` (Park's
+  `--colors-border-emphasized` and `--colors-bg-default` are not tokens here)
 - in every recipe under `theme/recipes/`, `zIndex: 'dropdown'` and `'zIndex.dropdown'` become `popover`, so
   the select and menu lists stack above the Drawer and Dialog (`modal`) they can open inside
 

@@ -7,9 +7,12 @@ import {
   cardFooterAsDiv,
   checkPorted,
   collapseCheckboxControl,
+  colorPickerVars,
+  datePickerTokens,
   detectRecipeKind,
   findMissingPalettes,
   imageInlineFit,
+  pickerKeyframes,
   portSource,
   raiseDropdownLayer,
   radioCardSubtleBorder,
@@ -329,4 +332,40 @@ test('portSource moves the image fit and align to an inline style, in image.tsx 
     portSource(src, 'packages/ui/src/components/ui/avatar.tsx', UI_ROOT),
     /objectFit=\{fit\} objectPosition=\{align\}/,
   )
+})
+
+test('portSource names the picker keyframes as the theme does, in date-picker.ts and color-picker.ts only, once', () => {
+  const src = `_open: {\n  animation: 'fadeIn 0.25s ease-out',\n},\n_closed: {\n  animation: 'fadeOut 0.2s ease-out',\n},\n`
+  for (const file of ['date-picker.ts', 'color-picker.ts']) {
+    const path = `packages/ui/src/theme/recipes/${file}`
+    const out = portSource(src, path, UI_ROOT)
+    assert.match(out, /animation: 'fade-in 0\.25s ease-out',/)
+    assert.match(out, /animation: 'fade-out 0\.2s ease-out',/)
+    assert.equal(portSource(out, path, UI_ROOT), out)
+    assert.equal(pickerKeyframes(out), out)
+  }
+  assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
+})
+
+test('portSource gives the date picker real tokens, in date-picker.ts only, once', () => {
+  const src = `_today: {\n  _before: {\n    color: 'colorPalette.solid',\n  },\n},\n_selected: {\n  _before: {\n    color: 'colorPalette.contrast',\n  },\n},\n`
+  const path = 'packages/ui/src/theme/recipes/date-picker.ts'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(out, /color: 'colorPalette\.solid\.bg',/)
+  assert.match(out, /color: 'colorPalette\.solid\.fg',/)
+  assert.doesNotMatch(out, /contrast/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(datePickerTokens(out), out)
+  assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
+})
+
+test('portSource gives the color picker swatch real tokens, in color-picker.ts only, once', () => {
+  const src = `boxShadow:\n  '0 0 0 1px var(--colors-border-emphasized), 0 0 0 2px var(--colors-bg-default) inset',\n`
+  const path = 'packages/ui/src/theme/recipes/color-picker.ts'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(out, /var\(--colors-border\), 0 0 0 2px var\(--colors-canvas\) inset/)
+  assert.doesNotMatch(out, /emphasized|bg-default/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(colorPickerVars(out), out)
+  assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
 })

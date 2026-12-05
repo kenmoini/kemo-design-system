@@ -1,3 +1,6 @@
+import { colorPicker } from './color-picker'
+import { datePicker } from './date-picker'
+import { combobox } from './combobox'
 import { slider } from './slider'
 import { radioCardGroup } from './radio-card-group'
 import { ratingGroup } from './rating-group'
@@ -76,6 +79,9 @@ export const slotRecipes = {
   checkbox,
   clipboard,
   collapsible,
+  colorPicker,
+  combobox,
+  datePicker,
   dialog,
   drawer,
   editable,
