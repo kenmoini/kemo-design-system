@@ -1,11 +1,10 @@
 import { type ForumVariant, forumVariants, vocabulary } from '@kemo/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ForumComposerDemo } from '@/components/forum/forum-demo'
+import { ForumComposerFromUrl } from '@/components/forum/forum-demo'
 
 interface ForumComposerRouteProps {
   params: Promise<{ variant: string }>
-  searchParams: Promise<{ category?: string | string[] }>
 }
 
 export function generateStaticParams() {
@@ -24,16 +23,7 @@ export async function generateMetadata({ params }: ForumComposerRouteProps): Pro
   return { title: vocabulary[variant].composerHeading }
 }
 
-export default async function ForumComposerRoute({
-  params,
-  searchParams,
-}: ForumComposerRouteProps) {
+export default async function ForumComposerRoute({ params }: ForumComposerRouteProps) {
   const variant = await resolveVariant(params)
-  const { category } = await searchParams
-  return (
-    <ForumComposerDemo
-      variant={variant}
-      categoryId={typeof category === 'string' ? category : undefined}
-    />
-  )
+  return <ForumComposerFromUrl variant={variant} />
 }

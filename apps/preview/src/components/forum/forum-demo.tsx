@@ -10,8 +10,8 @@ import {
   vocabulary,
 } from '@kemo/ui'
 import NextLink from 'next/link'
-import { notFound, useRouter } from 'next/navigation'
-import { Fragment, useSyncExternalStore } from 'react'
+import { notFound, useRouter, useSearchParams } from 'next/navigation'
+import { Fragment, Suspense, useSyncExternalStore } from 'react'
 import { BrandMark } from '@/components/brand-mark'
 import { useForumDemo } from '@/components/forum/forum-demo-shell'
 import type { ForumState } from '@/lib/forum-reducer'
@@ -105,6 +105,26 @@ export function ForumIndexDemo({
   )
 }
 
+/**
+ * The front page reading `?q=` in the browser. The route is prerendered, so the query is not known
+ * there: the fallback is the page without it, and the query is applied once the page is in the browser.
+ */
+export function ForumIndexFromUrl({ variant }: Readonly<{ variant: ForumVariant }>) {
+  return (
+    <Suspense fallback={<ForumIndexDemo variant={variant} />}>
+      <ForumIndexWithQuery variant={variant} />
+    </Suspense>
+  )
+}
+
+function ForumIndexWithQuery({ variant }: Readonly<{ variant: ForumVariant }>) {
+  // A missing `?q=` is `undefined`; an empty one stays `''`; a repeated one takes the first value.
+  const q = useSearchParams().get('q') ?? undefined
+  // `?q=` only seeds the page's search (`defaultQuery`), so a new `?q=` (or none, through the brand
+  // link from a search) starts the page afresh rather than keeping the last results.
+  return <ForumIndexDemo key={q ?? ''} variant={variant} query={q} />
+}
+
 /** A category page (`/forum/{variant}/c/{categoryId}`); the route has checked the id. */
 export function ForumCategoryDemo({
   variant,
@@ -185,4 +205,18 @@ export function ForumComposerDemo({
       }}
     />
   )
+}
+
+/** The composer reading `?category=` in the browser; the fallback is the composer with none chosen. */
+export function ForumComposerFromUrl({ variant }: Readonly<{ variant: ForumVariant }>) {
+  return (
+    <Suspense fallback={<ForumComposerDemo variant={variant} />}>
+      <ForumComposerWithCategory variant={variant} />
+    </Suspense>
+  )
+}
+
+function ForumComposerWithCategory({ variant }: Readonly<{ variant: ForumVariant }>) {
+  const category = useSearchParams().get('category') ?? undefined
+  return <ForumComposerDemo variant={variant} categoryId={category} />
 }

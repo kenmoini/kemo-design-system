@@ -243,6 +243,14 @@ test.describe('forum routes', () => {
     await expect(main.getByRole('article').first()).toContainText('25 votes')
   })
 
+  test('a search URL with encoded characters fills the search field verbatim', async ({ page }) => {
+    await page.goto('/forum/boards?q=c%2B%2B%20%26%20go')
+    await hydrated(page)
+    await expect(
+      page.getByRole('banner').getByRole('searchbox', { name: 'Search topics' }),
+    ).toHaveValue('c++ & go')
+  })
+
   for (const variant of VARIANTS) {
     test(`${variant}: search finds a topic, shows an empty result and clears`, async ({ page }) => {
       await page.goto(`/forum/${variant}`)

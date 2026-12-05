@@ -1,11 +1,10 @@
 import { type ForumVariant, forumVariants } from '@kemo/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ForumIndexDemo } from '@/components/forum/forum-demo'
+import { ForumIndexFromUrl } from '@/components/forum/forum-demo'
 
 interface ForumIndexRouteProps {
   params: Promise<{ variant: string }>
-  searchParams: Promise<{ q?: string | string[] }>
 }
 
 export function generateStaticParams() {
@@ -24,11 +23,7 @@ export async function generateMetadata({ params }: ForumIndexRouteProps): Promis
   return { title: forumVariants[variant].title }
 }
 
-export default async function ForumIndexRoute({ params, searchParams }: ForumIndexRouteProps) {
+export default async function ForumIndexRoute({ params }: ForumIndexRouteProps) {
   const variant = await resolveVariant(params)
-  const { q } = await searchParams
-  const query = typeof q === 'string' ? q : undefined
-  // `?q=` only seeds the page's search (`defaultQuery`), so a new `?q=` (or none, through the brand
-  // link from a search) starts the page afresh rather than keeping the last results.
-  return <ForumIndexDemo key={query ?? ''} variant={variant} query={query} />
+  return <ForumIndexFromUrl variant={variant} />
 }
