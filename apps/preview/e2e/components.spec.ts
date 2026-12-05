@@ -171,6 +171,14 @@ test.describe('component reference pages', () => {
     const calendar = page.getByRole('application', { name: 'calendar' })
     await expect(calendar).toBeVisible()
     await expect(calendar.getByText('December 2026').first()).toBeVisible()
+
+    // The picker's value is selected; choosing another day writes it to the input.
+    const day = (n: number) =>
+      calendar.getByRole('gridcell', { name: new RegExp(`December ${n}, 2026`) })
+    await expect(day(5)).toHaveAttribute('aria-selected', 'true')
+    await expect(day(5).getByRole('button')).toHaveAttribute('data-selected', '')
+    await day(12).getByRole('button').click()
+    await expect(section.getByRole('textbox').first()).toHaveValue('12/12/2026')
   })
 
   test('/components/pickers the vertical slider stays upright', async ({ page }) => {

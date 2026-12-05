@@ -16,8 +16,9 @@ import {
   Slider,
   Text,
 } from '@kemo/ui'
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { CalendarIcon } from 'lucide-react'
 import { Box, Stack } from '../../../styled-system/jsx'
+import { DatePickerCalendar } from '../date-picker-calendar'
 import { ExampleRow } from './example-row'
 
 const frameworks = createListCollection({
@@ -190,75 +191,6 @@ export function ComboboxExamples() {
   )
 }
 
-function CalendarView({ view }: Readonly<{ view: 'day' | 'month' | 'year' }>) {
-  return (
-    <DatePicker.View view={view}>
-      <DatePicker.Context>
-        {(api) => (
-          <>
-            <DatePicker.ViewControl>
-              <DatePicker.PrevTrigger asChild>
-                <IconButton variant="plain" size="sm" aria-label={`Previous ${view}`}>
-                  <ChevronLeftIcon />
-                </IconButton>
-              </DatePicker.PrevTrigger>
-              <DatePicker.ViewTrigger asChild>
-                <Button variant="plain" size="sm">
-                  <DatePicker.RangeText />
-                </Button>
-              </DatePicker.ViewTrigger>
-              <DatePicker.NextTrigger asChild>
-                <IconButton variant="plain" size="sm" aria-label={`Next ${view}`}>
-                  <ChevronRightIcon />
-                </IconButton>
-              </DatePicker.NextTrigger>
-            </DatePicker.ViewControl>
-            {view === 'day' ? (
-              <DatePicker.Table>
-                <DatePicker.TableHead>
-                  <DatePicker.TableRow>
-                    {api.weekDays.map((day) => (
-                      <DatePicker.TableHeader key={day.short}>{day.narrow}</DatePicker.TableHeader>
-                    ))}
-                  </DatePicker.TableRow>
-                </DatePicker.TableHead>
-                <DatePicker.TableBody>
-                  {api.weeks.map((week, index) => (
-                    <DatePicker.TableRow key={index}>
-                      {week.map((day) => (
-                        <DatePicker.TableCell key={day.toString()} value={day}>
-                          <DatePicker.TableCellTrigger>{day.day}</DatePicker.TableCellTrigger>
-                        </DatePicker.TableCell>
-                      ))}
-                    </DatePicker.TableRow>
-                  ))}
-                </DatePicker.TableBody>
-              </DatePicker.Table>
-            ) : (
-              <DatePicker.Table columns={4}>
-                <DatePicker.TableBody>
-                  {(view === 'month'
-                    ? api.getMonthsGrid({ columns: 4, format: 'short' })
-                    : api.getYearsGrid({ columns: 4 })
-                  ).map((row, index) => (
-                    <DatePicker.TableRow key={index}>
-                      {row.map((cell) => (
-                        <DatePicker.TableCell key={cell.value} value={cell.value}>
-                          <DatePicker.TableCellTrigger>{cell.label}</DatePicker.TableCellTrigger>
-                        </DatePicker.TableCell>
-                      ))}
-                    </DatePicker.TableRow>
-                  ))}
-                </DatePicker.TableBody>
-              </DatePicker.Table>
-            )}
-          </>
-        )}
-      </DatePicker.Context>
-    </DatePicker.View>
-  )
-}
-
 function CalendarContent({ presets }: Readonly<{ presets?: boolean }>) {
   return (
     <Portal>
@@ -275,9 +207,7 @@ function CalendarContent({ presets }: Readonly<{ presets?: boolean }>) {
               ))}
             </Box>
           )}
-          <CalendarView view="day" />
-          <CalendarView view="month" />
-          <CalendarView view="year" />
+          <DatePickerCalendar />
         </DatePicker.Content>
       </DatePicker.Positioner>
     </Portal>
