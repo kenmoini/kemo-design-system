@@ -99,9 +99,10 @@ export function SiteLayout({
       </HostLink>
       {nav && nav.length > 0 ? (
         <Box as="nav" aria-label={navLabel} display={{ base: 'none', md: 'flex' }} gap="4">
-          {nav.map((item) => (
+          {nav.map((item, i) => (
             <HostLink
-              key={item.href}
+              // Position and href together: two items may share an href.
+              key={`${i}:${item.href}`}
               as={linkComponent}
               href={item.href}
               className={navLink}

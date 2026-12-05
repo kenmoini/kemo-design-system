@@ -39,6 +39,31 @@ test('LinkButton passes button variants to the anchor classes', () => {
   expect(outlined).not.toHaveClass('button--variant_solid')
 })
 
+test('LinkButton forwards target, rel and download to the anchor', () => {
+  render(
+    <LinkButton href="/x" target="_blank" rel="noreferrer" download="x.txt">
+      Open
+    </LinkButton>,
+  )
+  const link = screen.getByRole('link', { name: 'Open' })
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noreferrer')
+  expect(link).toHaveAttribute('download', 'x.txt')
+})
+
+test('LinkButton takes no button-only props', () => {
+  render(
+    <LinkButton
+      href="/x"
+      // @ts-expect-error `loading` is a button prop: a link cannot load
+      loading
+    >
+      Open
+    </LinkButton>,
+  )
+  expect(screen.getByRole('link', { name: 'Open' })).toBeInTheDocument()
+})
+
 test('ActionButton with an href renders a link', () => {
   render(<ActionButton action={{ label: 'Go', href: '/x' }} />)
   expect(screen.getByRole('link', { name: 'Go' })).toHaveAttribute('href', '/x')
@@ -49,6 +74,25 @@ test('ActionButton hands the href to a host link component on its link branch', 
   const link = screen.getByRole('link', { name: 'Go' })
   expect(link).toHaveAttribute('data-host', 'yes')
   expect(link).toHaveAttribute('href', '/x')
+})
+
+test('ActionButton forwards the anchor props on its link branch only', () => {
+  const { unmount } = render(
+    <ActionButton action={{ label: 'Go', href: '/x' }} target="_blank" rel="noreferrer" />,
+  )
+  const link = screen.getByRole('link', { name: 'Go' })
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noreferrer')
+  unmount()
+  render(<ActionButton action={{ label: 'Go' }} target="_blank" rel="noreferrer" />)
+  const button = screen.getByRole('button', { name: 'Go' })
+  expect(button).not.toHaveAttribute('target')
+  expect(button).not.toHaveAttribute('rel')
+})
+
+test('ActionButton keeps disabled for its button branch', () => {
+  render(<ActionButton action={{ label: 'Go', onSelect: () => {} }} disabled />)
+  expect(screen.getByRole('button', { name: 'Go' })).toBeDisabled()
 })
 
 test('ActionButton with onSelect renders a button that calls it once', async () => {

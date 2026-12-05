@@ -91,7 +91,6 @@ A detail page is one component:
 
 - `SiteLayout` renders its "Skip to content" link as the first child inside its header; the console
   shell renders its own before the header. In both, `main` is `id="main"`.
-- `SiteLayout` keys its nav items by `href`, so each item needs a distinct `href`.
 - A page using `Crumbs` names its breadcrumb navigation "Breadcrumb". The resource detail pages
   used Park's lower-case default, "breadcrumb", before.
 - `LinkButton` uses a bare anchor when no `linkComponent` is given, because Park's `Link` classes

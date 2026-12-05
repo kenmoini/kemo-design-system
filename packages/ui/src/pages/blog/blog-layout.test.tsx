@@ -25,6 +25,8 @@ describe('BlogLayout', () => {
     expect(screen.getByRole('main')).toHaveTextContent('Body')
     expect(screen.getByRole('contentinfo')).toHaveTextContent(`© ${new Date().getFullYear()} Kemo`)
     expect(screen.getByRole('link', { name: /Kemo.*Blog/ })).toHaveAttribute('href', '/blog')
+    // The blog's top bar is not compact: the section label shows at every width.
+    expect(screen.getByText('/ Blog')).not.toHaveClass('d_none')
   })
 
   it('prints the year it is given, so a static page can pin it', () => {

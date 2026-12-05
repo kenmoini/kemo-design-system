@@ -31,6 +31,8 @@ describe('ForumLayout', () => {
     const link = screen.getByRole('link', { name: /Kemo/ })
     expect(link).toHaveAttribute('href', '/forum')
     expect(link).toHaveTextContent('/ Community')
+    // The forum's top bar is compact: the section label is hidden below `sm`.
+    expect(screen.getByText('/ Community')).toHaveClass('d_none', 'sm:d_inline')
   })
 
   it('marks the current nav item', () => {

@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { LinkComponent } from '../../lib/link-component'
 import { SiteLayout } from './site-layout'
 
@@ -56,6 +56,43 @@ describe('SiteLayout', () => {
       </SiteLayout>,
     )
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
+  it('keys nav items by position, so two may share an href', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(
+      <SiteLayout
+        {...base}
+        nav={[
+          { label: 'Posts', href: '/blog' },
+          { label: 'Latest', href: '/blog' },
+        ]}
+      >
+        x
+      </SiteLayout>,
+    )
+    expect(screen.getByRole('link', { name: 'Posts' })).toHaveAttribute('href', '/blog')
+    expect(screen.getByRole('link', { name: 'Latest' })).toHaveAttribute('href', '/blog')
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+  })
+
+  it('compact hides the section label below sm and tightens the header gap', () => {
+    const { rerender } = render(
+      <SiteLayout {...base} section="Forum">
+        x
+      </SiteLayout>,
+    )
+    expect(screen.getByText('/ Forum')).not.toHaveClass('d_none')
+    expect(screen.getByRole('banner')).toHaveClass('gap_6')
+    expect(screen.getByRole('banner')).not.toHaveClass('gap_3')
+    rerender(
+      <SiteLayout {...base} section="Forum" compact>
+        x
+      </SiteLayout>,
+    )
+    expect(screen.getByText('/ Forum')).toHaveClass('d_none', 'sm:d_inline')
+    expect(screen.getByRole('banner')).toHaveClass('gap_3', 'md:gap_6')
   })
 
   it('renders search and actions in the top bar', () => {
