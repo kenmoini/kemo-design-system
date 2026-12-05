@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { componentGroups, sectionId } from '../src/lib/component-groups'
-import { guardErrors, open } from './helpers'
+import { guardErrors, hydrated, open } from './helpers'
 
 const GROUPS = [
   { id: 'buttons', tab: 'Buttons', panel: 'Buttons' },
@@ -80,8 +80,8 @@ test.describe('component reference pages', () => {
     expect(response?.status()).toBe(404)
   })
 
-  for (const id of ['buttons', 'forms', 'pickers', 'overlays', 'navigation']) {
-    const titles = componentGroups.find((group) => group.id === id)!.sections.map((s) => s.title)
+  for (const { id, sections } of componentGroups) {
+    const titles = sections.map((s) => s.title)
 
     test(`/components/${id} has one section per registry entry, in order`, async ({ page }) => {
       await open(page, `/components/${id}`)
@@ -190,6 +190,94 @@ test.describe('component reference pages', () => {
     await expect(slider).toHaveCount(1)
     const box = (await slider.boundingBox())!
     expect(box.height).toBeGreaterThan(box.width)
+  })
+
+  test('every reference page renders on a dark page background', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    for (const group of componentGroups) {
+      await page.goto(`/components/${group.id}`)
+      await hydrated(page)
+
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      const luminance = await page.evaluate(() => {
+        const [r, g, b] = getComputedStyle(document.body)
+          .backgroundColor.match(/[\d.]+/g)!
+          .map(Number)
+        return (0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255
+      })
+      expect(luminance, group.id).toBeLessThan(0.2)
+    }
+  })
+
+  test('/components/surfaces the accordion opens a second item', async ({ page }) => {
+    await open(page, '/components/surfaces')
+
+    const section = page.locator('section', { has: page.locator('h2#accordion') })
+    const first = section.getByRole('button', { name: 'Shipping', exact: true })
+    const second = section.getByRole('button', { name: 'Returns', exact: true })
+    await expect(first).toHaveAttribute('aria-expanded', 'true')
+    await expect(second).toHaveAttribute('aria-expanded', 'false')
+
+    await second.click()
+    await expect(second).toHaveAttribute('aria-expanded', 'true')
+    await expect(section.getByText('Items can be sent back within 30 days.')).toBeVisible()
+  })
+
+  test('/components/surfaces the collapsible toggles its content', async ({ page }) => {
+    await open(page, '/components/surfaces')
+
+    const section = page.locator('section', { has: page.locator('h2#collapsible') })
+    const trigger = section.getByRole('button', { name: 'Advanced options', exact: true })
+    const content = section.getByText('Delimiter and system events are included.')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(content).toBeHidden()
+
+    await trigger.click()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await expect(content).toBeVisible()
+
+    await trigger.click()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(content).toBeHidden()
+  })
+
+  test('/components/surfaces the splitter separator moves with the keyboard', async ({ page }) => {
+    await open(page, '/components/surfaces')
+
+    const section = page.locator('section', { has: page.locator('h2#splitter') })
+    const separator = section.getByRole('separator').first()
+    const before = await separator.getAttribute('aria-valuenow')
+    expect(before).not.toBeNull()
+
+    await separator.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(separator).not.toHaveAttribute('aria-valuenow', before!)
+  })
+
+  test('/components/data-display the carousel moves to the second slide', async ({ page }) => {
+    await open(page, '/components/data-display')
+
+    const section = page.locator('section', { has: page.locator('h2#carousel') })
+    const indicators = section.getByRole('button', { name: /^Go to slide/ })
+    await expect(indicators).toHaveCount(3)
+    await expect(indicators.nth(0)).toHaveAttribute('data-current', '')
+
+    await section.getByRole('button', { name: 'Next slide', exact: true }).click()
+    await expect(indicators.nth(1)).toHaveAttribute('data-current', '')
+    await expect(indicators.nth(0)).not.toHaveAttribute('data-current', '')
+  })
+
+  test('/components/data-display the clipboard copy button confirms', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await open(page, '/components/data-display')
+
+    const section = page.locator('section', { has: page.locator('h2#clipboard') })
+    const trigger = section.getByRole('button', { name: /^Cop(y|ied) to clipboard$/ })
+    await expect(trigger).not.toHaveAttribute('data-copied', '')
+
+    await trigger.click()
+    await expect(trigger).toHaveAttribute('data-copied', '')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm install @kemo/ui')
   })
 
   test('the panel lists the nine groups in order', async ({ page }) => {

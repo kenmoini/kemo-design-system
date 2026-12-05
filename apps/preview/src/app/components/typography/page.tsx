@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Heading, Icon, Link, Text } from '@kemo/ui'
 import { BellIcon, HeartIcon, StarIcon } from 'lucide-react'
 import { ComponentSection } from '@/components/reference/component-section'
+import { ExampleRow } from '@/components/reference/example-row'
 import { ReferenceShell } from '@/components/reference/reference-shell'
 import { HStack, Stack } from '../../../../styled-system/jsx'
 
@@ -14,31 +15,79 @@ export default function TypographyPage() {
     <ReferenceShell group="typography">
       <ComponentSection title="Heading">
         <Stack gap="3">
+          <Heading as="h3" textStyle="5xl">
+            Heading 5xl
+          </Heading>
+          <Heading as="h3" textStyle="4xl">
+            Heading 4xl
+          </Heading>
           <Heading as="h3" textStyle="3xl">
             Heading 3xl
           </Heading>
           <Heading as="h3" textStyle="2xl">
             Heading 2xl
           </Heading>
+          <Heading as="h3" textStyle="xl">
+            Heading xl
+          </Heading>
           <Heading as="h3" textStyle="lg">
             Heading lg
+          </Heading>
+          <Heading as="h3" textStyle="md">
+            Heading md
+          </Heading>
+          <Heading as="h3" textStyle="sm">
+            Heading sm
+          </Heading>
+          <Heading as="h3" textStyle="xs">
+            Heading xs
           </Heading>
         </Stack>
       </ComponentSection>
       <ComponentSection title="Text">
-        <Stack gap="3">
-          <Text>
-            Body text sets in DM Sans. The quick brown fox jumps over the lazy dog, 0123456789.
-          </Text>
-          <Text textStyle="sm" color="fg.muted">
-            Muted small text for hints and captions.
-          </Text>
+        <Stack gap="4">
+          <ExampleRow label="Sizes">
+            <Stack gap="2">
+              <Text textStyle="xl">Text xl: the quick brown fox jumps over the lazy dog.</Text>
+              <Text textStyle="lg">Text lg: the quick brown fox jumps over the lazy dog.</Text>
+              <Text textStyle="md">Text md: the quick brown fox jumps over the lazy dog.</Text>
+              <Text textStyle="sm">Text sm: the quick brown fox jumps over the lazy dog.</Text>
+              <Text textStyle="xs">Text xs: the quick brown fox jumps over the lazy dog.</Text>
+            </Stack>
+          </ExampleRow>
+          <ExampleRow label="Label style">
+            <Text textStyle="label">Label text for a field or a row</Text>
+          </ExampleRow>
+          <ExampleRow label="Colors">
+            <Text color="fg.default">Default text</Text>
+            <Text color="fg.muted">Muted text</Text>
+            <Text color="fg.subtle">Subtle text</Text>
+          </ExampleRow>
         </Stack>
       </ComponentSection>
       <ComponentSection title="Link">
-        <Text>
-          Links look like this: <Link href="https://park-ui.com">Park UI documentation</Link>.
-        </Text>
+        <Stack gap="4">
+          <ExampleRow label="Variants">
+            <Link href="#link" variant="underline">
+              Underline link
+            </Link>
+            <Link href="#link" variant="plain">
+              Plain link (underline on hover)
+            </Link>
+          </ExampleRow>
+          <ExampleRow label="Colors">
+            {(['blue', 'green', 'red'] as const).map((palette) => (
+              <Link key={palette} href="#link" colorPalette={palette}>
+                {palette} link
+              </Link>
+            ))}
+          </ExampleRow>
+          <ExampleRow label="In a sentence">
+            <Text>
+              Read the <Link href="#link">reference notes</Link> before you start.
+            </Text>
+          </ExampleRow>
+        </Stack>
       </ComponentSection>
       <ComponentSection title="Icon">
         <Stack gap="3">
