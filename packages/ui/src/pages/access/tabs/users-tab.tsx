@@ -7,7 +7,7 @@ import {
   optionLabel,
   SourceBadge,
   sourceOptions,
-  StatusBadge,
+  EntityStatusBadge,
   statusOptions,
 } from '../cells'
 import {
@@ -56,7 +56,7 @@ function userColumns(roles: Option[]): DataTableColumn<AccessUser>[] {
       id: 'status',
       header: 'Status',
       accessor: (user) => user.status,
-      cell: (user) => <StatusBadge status={user.status} />,
+      cell: (user) => <EntityStatusBadge status={user.status} />,
     },
     {
       id: 'lastSignIn',

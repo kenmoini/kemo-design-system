@@ -8,7 +8,7 @@ import { abbreviate, groupReplies, hotTags, relatedTopics } from '../content'
 import { Crumbs } from '../../../components/crumbs/crumbs'
 import { RailHeading, railLink } from '../discussions/rail'
 import { ForumLayout } from '../forum-layout'
-import { RelativeTime, StatusBadge, TagBadge } from '../parts'
+import { RelativeTime, TopicBadges, TagBadge } from '../parts'
 import { ReplyComposer } from '../reply-composer'
 import type { ForumPost, ForumTopicPageProps } from '../types'
 import { QaAnswer } from './answer'
@@ -131,7 +131,7 @@ export function QaTopic(props: ForumTopicPageProps) {
                     <RelativeTime iso={topic.lastActivityAt} now={now} />
                   </MetaItem>
                   <MetaItem label="Viewed">{abbreviate(topic.viewCount)}</MetaItem>
-                  <StatusBadge topic={topic} />
+                  <TopicBadges topic={topic} />
                 </HStack>
               </div>
               {original ? (

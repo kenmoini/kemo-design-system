@@ -15,7 +15,7 @@ import { Crumbs } from '../../../components/crumbs/crumbs'
 import { FollowButton } from '../follow-button'
 import { ForumLayout } from '../forum-layout'
 import { Pager, usePager } from '../pager'
-import { CategoryBadge, RelativeTime, StatusBadge, TagBadge } from '../parts'
+import { CategoryBadge, RelativeTime, TopicBadges, TagBadge } from '../parts'
 import { ReplyComposer } from '../reply-composer'
 import { ShareButton } from '../share-button'
 import type { ForumPost, ForumTopicPageProps } from '../types'
@@ -150,7 +150,7 @@ export function BoardsTopic(props: ForumTopicPageProps) {
                 {topic.title}
               </styled.h1>
               <HStack gap="2" flexWrap="wrap" mt="2" textStyle="xs" color="fg.subtle">
-                <StatusBadge topic={topic} />
+                <TopicBadges topic={topic} />
                 <CategoryBadge
                   category={category}
                   href={categoryHref}

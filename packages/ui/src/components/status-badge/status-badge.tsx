@@ -1,10 +1,13 @@
 import { styled } from '../../../styled-system/jsx'
-import { Badge } from '../../components/ui'
-import type { ResourceStatusBadge } from './types'
+import { Badge } from '../ui'
 
 const PALETTE = { good: 'green', warning: 'amber', critical: 'red', off: 'gray' } as const
 
-export type StatusBadgeProps = ResourceStatusBadge
+/** The status next to a resource's name: the tone picks the badge colour, the label says it. */
+export interface StatusBadgeProps {
+  tone: 'good' | 'warning' | 'critical' | 'off'
+  label: string
+}
 
 /** A subtle badge with a dot and the status word, so colour is never the only signal. */
 export function StatusBadge({ tone, label }: StatusBadgeProps) {

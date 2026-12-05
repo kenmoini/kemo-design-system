@@ -1,6 +1,6 @@
 'use client'
 import type { ReactNode } from 'react'
-import { BuiltInName, StatusBadge, statusOptions } from '../cells'
+import { BuiltInName, EntityStatusBadge, statusOptions } from '../cells'
 import {
   cloneAction,
   createEntityTab,
@@ -56,7 +56,7 @@ export const AccessRolesTab: (props: AccessRolesTabProps) => ReactNode = createE
       id: 'status',
       header: 'Status',
       accessor: (role) => role.status,
-      cell: (role) => <StatusBadge status={role.status} />,
+      cell: (role) => <EntityStatusBadge status={role.status} />,
     },
   ],
   filters: [

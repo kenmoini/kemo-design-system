@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { Count, CategoryTile, RelativeTime, StatusBadge } from './parts'
+import { Count, CategoryTile, RelativeTime, TopicBadges } from './parts'
 import type { ForumCategory, ForumTopic } from './types'
 
 const topic = (over: Partial<ForumTopic> = {}): ForumTopic => ({
@@ -28,7 +28,7 @@ const category: ForumCategory = {
   solvedCount: 0,
 }
 
-describe('StatusBadge', () => {
+describe('TopicBadges', () => {
   it('shows Solved for an accepted post', () => {
     const posts = [
       { id: 'p1', author: { id: 'b', name: 'Bo' }, postedAt: '2026-11-01T00:00:00Z', body: [] },
@@ -40,17 +40,17 @@ describe('StatusBadge', () => {
         accepted: true,
       },
     ]
-    render(<StatusBadge topic={topic({ posts })} />)
+    render(<TopicBadges topic={topic({ posts })} />)
     expect(screen.getByText('Solved')).toBeInTheDocument()
   })
 
   it('renders nothing for a plain topic', () => {
-    const { container } = render(<StatusBadge topic={topic()} />)
+    const { container } = render(<TopicBadges topic={topic()} />)
     expect(container).toBeEmptyDOMElement()
   })
 
   it('shows Needs info and Pinned together, in order', () => {
-    render(<StatusBadge topic={topic({ status: 'needs-info', pinned: true })} />)
+    render(<TopicBadges topic={topic({ status: 'needs-info', pinned: true })} />)
     const texts = screen.getAllByText(/Needs info|Pinned/).map((n) => n.textContent)
     expect(texts).toEqual(['Needs info', 'Pinned'])
   })

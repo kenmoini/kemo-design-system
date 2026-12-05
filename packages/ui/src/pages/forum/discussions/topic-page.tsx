@@ -19,7 +19,7 @@ import {
   Count,
   RelativeTime,
   StaffBadge,
-  StatusBadge,
+  TopicBadges,
   TagBadge,
   UserAvatar,
 } from '../parts'
@@ -142,7 +142,7 @@ export function DiscussionsTopic(props: ForumTopicPageProps) {
                   {topic.title}
                 </styled.h1>
                 <HStack gap="2" flexWrap="wrap" mt="2" textStyle="xs" color="fg.subtle">
-                  <StatusBadge topic={topic} />
+                  <TopicBadges topic={topic} />
                   <CategoryBadge
                     category={category}
                     href={categoryHref}

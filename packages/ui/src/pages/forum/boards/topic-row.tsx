@@ -3,7 +3,7 @@ import { css } from '../../../../styled-system/css'
 import type { LinkComponent } from '../../../lib/link-component'
 import { HostLink } from '../../../components/host-link/host-link'
 import { abbreviate, formatCount, replyCountOf } from '../content'
-import { CategoryBadge, Count, RelativeTime, StatusBadge, TagBadge, UserAvatar } from '../parts'
+import { CategoryBadge, Count, RelativeTime, TopicBadges, TagBadge, UserAvatar } from '../parts'
 import type { ForumCategory, ForumTopic } from '../types'
 
 export interface BoardsTopicRowProps {
@@ -56,7 +56,7 @@ export function BoardsTopicRow({
                 {topic.title}
               </HostLink>
             </Title>
-            <StatusBadge topic={topic} />
+            <TopicBadges topic={topic} />
             {showCategory && category ? <CategoryBadge category={category} /> : null}
             {topic.tags.map((tag) => (
               <TagBadge key={tag} tag={{ id: tag }} />

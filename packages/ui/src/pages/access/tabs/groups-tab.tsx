@@ -6,7 +6,7 @@ import {
   optionLabel,
   SourceBadge,
   sourceOptions,
-  StatusBadge,
+  EntityStatusBadge,
   statusOptions,
 } from '../cells'
 import {
@@ -57,7 +57,7 @@ function groupColumns(roles: Option[]): DataTableColumn<AccessGroup>[] {
       id: 'status',
       header: 'Status',
       accessor: (group) => group.status,
-      cell: (group) => <StatusBadge status={group.status} />,
+      cell: (group) => <EntityStatusBadge status={group.status} />,
     },
   ]
 }

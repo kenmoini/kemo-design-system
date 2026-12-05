@@ -3,7 +3,8 @@ import { css } from '../../../styled-system/css'
 import { Code, Progress, Text } from '../../components/ui'
 import { type DeploymentStatus, relativeAge } from '../../lib/kubernetes'
 import type { Option, StatusTone } from '../../widgets'
-import { type ResourceStatusBadge, StatusBadge } from '../resources'
+import { StatusBadge } from '../../components/status-badge'
+import type { ResourceStatusBadge } from '../resources'
 
 const STATUS_LABEL: Record<DeploymentStatus, string> = {
   available: 'Available',

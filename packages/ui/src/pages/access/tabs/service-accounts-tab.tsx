@@ -1,7 +1,7 @@
 'use client'
 import { useMemo } from 'react'
 import type { DataTableColumn, DataTableFilter } from '../../../widgets'
-import { DateTimeText, NameCell, optionLabel, StatusBadge, statusOptions } from '../cells'
+import { DateTimeText, NameCell, optionLabel, EntityStatusBadge, statusOptions } from '../cells'
 import {
   bulkDeleteAction,
   bulkStatusActions,
@@ -50,7 +50,7 @@ function serviceAccountColumns(roles: Option[]): DataTableColumn<ServiceAccount>
       id: 'status',
       header: 'Status',
       accessor: (account) => account.status,
-      cell: (account) => <StatusBadge status={account.status} />,
+      cell: (account) => <EntityStatusBadge status={account.status} />,
     },
   ]
 }

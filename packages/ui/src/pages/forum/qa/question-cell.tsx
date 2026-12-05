@@ -4,7 +4,7 @@ import { Box, HStack, styled } from '../../../../styled-system/jsx'
 import type { LinkComponent } from '../../../lib/link-component'
 import { HostLink } from '../../../components/host-link/host-link'
 import { answerCountOf, formatCount, isSolved, scoreOf } from '../content'
-import { CategoryBadge, Count, RelativeTime, StatusBadge, TagBadge } from '../parts'
+import { CategoryBadge, Count, RelativeTime, TopicBadges, TagBadge } from '../parts'
 import type { ForumCategory, ForumTopic } from '../types'
 
 export interface QuestionCellProps {
@@ -90,7 +90,7 @@ export function QuestionCell({
             {topic.tags.map((tag) => (
               <TagBadge key={tag} tag={{ id: tag }} />
             ))}
-            <StatusBadge topic={topic} />
+            <TopicBadges topic={topic} />
             <span>
               {topic.author.name} ·{' '}
               {trailing === 'time' ? (

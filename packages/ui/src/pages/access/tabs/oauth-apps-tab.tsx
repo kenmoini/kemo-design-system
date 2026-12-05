@@ -1,7 +1,7 @@
 'use client'
 import type { ReactNode } from 'react'
 import { Badge } from '../../../components/ui'
-import { DateTimeText, MonoText, NameCell, StatusBadge, statusOptions } from '../cells'
+import { DateTimeText, MonoText, NameCell, EntityStatusBadge, statusOptions } from '../cells'
 import {
   bulkDeleteAction,
   bulkStatusActions,
@@ -66,7 +66,7 @@ export const AccessOAuthAppsTab: (props: AccessOAuthAppsTabProps) => ReactNode =
       id: 'status',
       header: 'Status',
       accessor: (app) => app.status,
-      cell: (app) => <StatusBadge status={app.status} />,
+      cell: (app) => <EntityStatusBadge status={app.status} />,
     },
   ],
   filters: [

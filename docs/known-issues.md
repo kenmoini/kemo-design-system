@@ -74,11 +74,11 @@ stay as the record. Dates are the phase that left the item.
 
 ## Tooling, CI, preview infrastructure (2026-11-09)
 
-| #   | Item                                                                                                                                                                                                                                                                                                                              | Proposed | Why                         |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------- |
-| T1  | Export surface review before publishing: `StatusActionButton`, `AppShellProvider`, `QuickActions`, the forum helpers, and the new public names `StatusBadge`, `StatusBadgeProps`, `createSchemaRegistry`, `isQuestion` (the generic name `StatusBadge` also collides with two internal ones, in `pages/access` and `pages/forum`) | Document | A publishing-phase decision |
-| T7  | `next.config.ts` relies on Next compiling to CJS for `__dirname`; tripwire: `.next/standalone/apps/preview/server.js` must exist after build                                                                                                                                                                                      | Document |                             |
-| T8  | The sync script's barrel writer: `appendExport` merges non-`export … from` text; dedupe keyed on the whole statement; imports unsorted; palette scan covers recipe files only                                                                                                                                                     | Document |                             |
+| #   | Item                                                                                                                                                                                                                   | Proposed | Why                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------- |
+| T1  | Export surface review before publishing: `StatusActionButton`, `AppShellProvider`, `QuickActions`, the forum helpers, and the new public names `StatusBadge`, `StatusBadgeProps`, `createSchemaRegistry`, `isQuestion` | Document | A publishing-phase decision |
+| T7  | `next.config.ts` relies on Next compiling to CJS for `__dirname`; tripwire: `.next/standalone/apps/preview/server.js` must exist after build                                                                           | Document |                             |
+| T8  | The sync script's barrel writer: `appendExport` merges non-`export … from` text; dedupe keyed on the whole statement; imports unsorted; palette scan covers recipe files only                                          | Document |                             |
 
 ## Park UI upstream quirks
 

@@ -30,7 +30,7 @@ export const statusOptions: Option[] = [
   { value: 'disabled', label: 'Disabled' },
 ]
 
-export function StatusBadge({ status }: { status: EntityStatus }) {
+export function EntityStatusBadge({ status }: { status: EntityStatus }) {
   return status === 'active' ? (
     <Badge colorPalette="green">Active</Badge>
   ) : (

@@ -2,7 +2,7 @@ import { HStack, Stack } from '../../../styled-system/jsx'
 import { Heading, Text } from '../../components/ui'
 import { Crumbs } from '../../components/crumbs/crumbs'
 import { RouteTabs } from '../../components/route-tabs/route-tabs'
-import { StatusBadge } from './status-badge'
+import { StatusBadge } from '../../components/status-badge'
 import type { ResourceDetailShellProps } from './types'
 
 /**

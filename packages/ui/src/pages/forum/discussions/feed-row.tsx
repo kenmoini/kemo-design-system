@@ -3,7 +3,7 @@ import { Box, HStack, styled } from '../../../../styled-system/jsx'
 import type { LinkComponent } from '../../../lib/link-component'
 import { HostLink } from '../../../components/host-link/host-link'
 import { reactionTotalOf, replyCountOf } from '../content'
-import { CategoryBadge, Count, RelativeTime, StatusBadge, UserAvatar } from '../parts'
+import { CategoryBadge, Count, RelativeTime, TopicBadges, UserAvatar } from '../parts'
 import type { ForumCategory, ForumTopic } from '../types'
 
 export interface FeedRowProps {
@@ -71,7 +71,7 @@ export function FeedRow({
             {topic.excerpt}
           </styled.p>
           <HStack gap="2" flexWrap="wrap" mt="2" textStyle="xs" color="fg.subtle">
-            <StatusBadge topic={topic} />
+            <TopicBadges topic={topic} />
             {showCategory && category ? (
               <CategoryBadge
                 category={category}

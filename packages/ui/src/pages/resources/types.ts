@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react'
+import type { StatusBadgeProps } from '../../components/status-badge'
 import type { K8sEvent } from '../../lib/kubernetes'
 import type { LinkComponent } from '../../lib/link-component'
 
 /** The status next to a resource's name: the tone picks the badge colour, the label says it. */
-export interface ResourceStatusBadge {
-  tone: 'good' | 'warning' | 'critical' | 'off'
-  label: string
-}
+export type ResourceStatusBadge = StatusBadgeProps
 
 /** One link in the detail page's tab strip. */
 export interface ResourceTab {

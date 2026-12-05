@@ -6,7 +6,7 @@ import { Text } from '../../../components/ui'
 import { HostLink } from '../../../components/host-link/host-link'
 import { formatCount, replyCountOf, searchTopics } from '../content'
 import { ForumLayout } from '../forum-layout'
-import { CategoryTile, Count, RelativeTime, StatusBadge, UserAvatar } from '../parts'
+import { CategoryTile, Count, RelativeTime, TopicBadges, UserAvatar } from '../parts'
 import { ListStatus } from '../list-status'
 import { SearchField } from '../search-field'
 import { SearchResults } from '../search-results'
@@ -274,7 +274,7 @@ export function BoardsIndex(props: ForumIndexPageProps) {
                         borderRadius="l2"
                         p="4"
                       >
-                        <StatusBadge topic={t} />
+                        <TopicBadges topic={t} />
                         <styled.h3 textStyle="sm" fontWeight="medium" mt="2">
                           <HostLink as={linkComponent} href={props.topicHref(t)} className={link}>
                             {t.title}

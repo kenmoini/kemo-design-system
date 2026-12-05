@@ -39,7 +39,7 @@ export function AuthorBadge() {
   )
 }
 
-export function StatusBadge({ topic }: { topic: ForumTopic }) {
+export function TopicBadges({ topic }: { topic: ForumTopic }) {
   return (
     <>
       {isSolved(topic) ? (
