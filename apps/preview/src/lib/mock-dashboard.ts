@@ -48,7 +48,7 @@ export const navGroups: { label: string; items: MockNavItem[] }[] = [
     items: [
       { id: 'environments', label: 'Environments', icon: LayersIcon, href: '#environments' },
       { id: 'access', label: 'Access', icon: KeyRoundIcon, href: '/access' },
-      { id: 'settings', label: 'Settings', icon: SettingsIcon, href: '#settings' },
+      { id: 'settings', label: 'Settings', icon: SettingsIcon, href: '/settings' },
       { id: 'help', label: 'Help', icon: CircleHelpIcon, href: '/faq' },
     ],
   },
