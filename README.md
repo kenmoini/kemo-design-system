@@ -101,4 +101,9 @@ Design specs and implementation plans for each phase live under `docs/superpower
    page, a category page, a topic page and a composer, exported from `@kemo/ui`, with the `/forum`
    demos in the preview (see [Forum pages](docs/forum-pages.md)); spec in
    `docs/superpowers/specs/2026-11-12-forum-pages-design.md`.
-9. Publishing `@kemo/ui`, once the package prefix is decided.
+9. Next: fifteen more example families, one at a time after a shared-foundations phase: the
+   remaining Park UI components, About, Contact, Careers, Pricing, Docs, a Markdown and HTML editor,
+   a storefront, a plugin marketplace, support tickets, project management, email, chat, LLM chat and
+   a learning platform. Order, shared pieces and scope are in
+   `docs/superpowers/specs/2026-12-04-example-families-roadmap.md`.
+10. Publishing `@kemo/ui`, once the package prefix is decided.

@@ -1,6 +1,6 @@
 # Consuming @kemo/ui from another app
 
-`@kemo/ui` is not published yet (see [Roadmap](../README.md#roadmap), item 8), so for now only apps inside
+`@kemo/ui` is not published yet (see the last item of the [Roadmap](../README.md#roadmap)), so for now only apps inside
 this workspace (`apps/*` or `packages/*`) can consume it, the way `apps/preview` does.
 
 1. Add `"@kemo/ui": "workspace:*"` to the app's dependencies, and the dev dependencies

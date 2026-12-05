@@ -1,0 +1,252 @@
+# Example families roadmap: fifteen new example sets for `@kemo/ui`
+
+Date: 2026-12-04. Status: approved in the plan review (builder check applied). Everything under "My calls"
+was decided by the author of this document and read by the owner at approval; a family's own spec may
+overturn a call that concerns it.
+
+## Context
+
+`@kemo/ui` ships eight page families today (auth, status, console, access, resources, deployments, blog,
+forum) plus the app shell and widgets. The owner wants fifteen more example sets, built with the same
+process as before (research, questions, browser mockups, spec, plan, subagent execution with per-task
+commits on `main`), and wants the shared pieces identified up front so nothing is built twice.
+
+This file is the umbrella design and the roadmap. It does not replace per-family specs: each family still
+gets its own mockup session, spec and plan when its turn comes. It fixes the order, the shared pieces and
+who builds each one, the scope of each family, and the rules every family follows.
+
+## Decisions (owner, 2026-12-02 to 2026-12-04)
+
+1. **"Both" is decided per family.** Docs, Chat and LLM chat are one set of pages that mounts in either
+   shell. Pricing, Storefront, Marketplace and LMS get two faces with different pages: a public site and a
+   console side.
+2. **Variations:** one design per family. About, Contact, Careers and public Pricing get two or three
+   layouts each.
+3. **Editor:** a source pane plus a read-only rendered preview (not editable rich text).
+4. **Execution:** one family at a time on `main`, after a shared-foundations phase. No worktrees.
+5. **Mockups:** one browser mockup session per family (direction, then treatment), as blog and forum had.
+6. **Park components:** extend the standalone `/components/*` reference pages and also add a console demo
+   that uses the new components in a realistic screen.
+7. **Order:** dependency order (below).
+
+## My calls
+
+1. **Phase 0 moves code; it does not design anything.** It lifts what already exists and re-points the
+   current users, with no visible change. Anything with a new look or new behaviour is built in the phase
+   of its first consumer, with that phase's mockups, in a shared location (`components/`, `widgets/`,
+   `layouts/` or `lib/`) and with its API written against the later consumers listed below. A family
+   folder never exports to another family (existing rule; `pages/deployments` → `pages/resources` stays
+   the one deliberate exception).
+2. **Markdown becomes a goal, as a converter into the typed-block model.** `lib/markdown` turns Markdown
+   into `Prose` blocks whose inline content stays `ReactNode` (the converter emits `Code`, `Link`,
+   `strong`, `em`); nothing is injected as HTML. Blog and forum keep typed blocks. Arbitrary HTML (the
+   editor's HTML mode, email bodies) renders in a sandboxed `iframe` (`sandbox=""`, `srcdoc`), so no
+   sanitiser dependency is needed.
+3. **Code highlighting uses the Lezer stack, not shiki** (avoids the 230 kB chunk in known issue D4).
+   Only the YAML and JSON parsers are installed today; each further language is a small new dependency,
+   listed in the Docs spec.
+4. **Nothing calls a network.** LLM chat takes a host `onSend` that returns an async stream; the preview
+   supplies a canned streamer. Chat and email "arrive" through the demo reducer and demo clock. The
+   storefront stops at cart review: no checkout, payment or address forms.
+5. **Library pages never fire toasts.** They keep the current contract (call the host's callback, confirm
+   inline). Park's own `Toaster`/`toaster` arrive with the sync; the preview mounts one region in its root
+   layout, placed away from the preview-panel trigger, and the demos fire toasts from their handlers.
+6. **"Same pages, either shell" families export shell-free page bodies.** The host wraps them in
+   `SiteLayout` or `AppShell`. This differs from blog and forum, whose pages render their own layout.
+7. **Preview routes:** standalone faces live at `/<family>`, console faces at their own console route
+   (for example `/billing`, `/orders`, `/plugins`); the console mount of a shared family lives at
+   `/console/<family>` (`/console/docs`, `/console/chat`, `/console/assistant`). Each console family adds
+   its own side-nav entry when it lands.
+8. **The console Settings demo is preview-only**, composed in the preview like the dashboard, not a
+   library page family. Its mockup session can overturn this.
+9. **LMS is two phases** (learner pages, then workshop and instructor side) because it is five products
+   in one.
+10. **New dependencies, chosen at each family's spec after checking current docs:**
+    `@codemirror/lang-markdown` and `lang-html` (Editor); a Markdown parser that yields a syntax tree and
+    the Lezer language parsers for code blocks (Docs); a keyboard-accessible drag-and-drop library
+    (Project management); `@internationalized/date` promoted from transitive to direct (date-picker,
+    timeline). Park has no tree-view or steps, so the docs sidebar is composed from `collapsible`.
+11. **While one family is being built, the next family's research, mockups and spec are prepared.**
+    Mockups live in the gitignored `.superpowers/` folder, so this is the one safe overlap on a single
+    checkout.
+
+## Order
+
+| #   | Phase                             | Structure                              | Notes                                              |
+| --- | --------------------------------- | -------------------------------------- | -------------------------------------------------- |
+| 0.1 | Shared lifts and preview plumbing | none (refactor)                        | No visible change to existing pages                |
+| 0.2 | Remaining Park components         | reference pages + console demo         | Family 15 from the list; prerequisite for the rest |
+| 1   | About                             | Separate, 2–3 layouts                  | Completes `SiteLayout`; first marketing sections   |
+| 2   | Contact                           | Separate, 2–3 layouts                  |                                                    |
+| 3   | Careers                           | Separate, 2–3 layouts                  | Job list, job page, apply form                     |
+| 4   | Pricing                           | public (2–3 layouts) + console billing |                                                    |
+| 5   | Docs                              | same pages, either shell               | Brings in Markdown; extends `Prose`                |
+| 6   | Editor                            | Dashboard                              | Markdown and HTML, Code / Split / Live             |
+| 7   | Storefront                        | public shop + console orders           | Through cart review                                |
+| 8   | Marketplace                       | public catalog + console plugins       | First user of the shared thread                    |
+| 9   | Support tickets                   | Dashboard                              |                                                    |
+| 10  | Project management                | Dashboard                              | Board, issues, sprint timeline                     |
+| 11  | Email                             | Dashboard                              |                                                    |
+| 12  | Chat                              | same pages, either shell               |                                                    |
+| 13  | LLM chat                          | same pages, either shell               |                                                    |
+| 14a | LMS: learner pages                | public                                 | Catalog, course, lesson, quiz, progress            |
+| 14b | LMS: workshop and instructor      | public workshop + console              |                                                    |
+
+Phase 0.1 comes before the Park sync so the Settings demo is built on the lifted pieces and adds nothing
+for a later lift.
+
+## Phase 0.1: shared lifts and preview plumbing
+
+Each lift moves existing code into a shared location and re-points the current users. Existing tests move
+with the code; public export names stay. Plan only, no mockups.
+
+| New shared piece                                                                                                                                                                                                                         | Lifted from                                                                                                              | Later consumers       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| `layouts/site-layout` `SiteLayout`: the common header, nav, `search` and `actions` slots, one-row footer, plus a skip link and a `content="fill"` mode (no footer, viewport height). `BlogLayout` and `ForumLayout` become thin wrappers | `pages/blog/blog-layout.tsx`, `pages/forum/forum-layout.tsx` (about 85% identical)                                       | 1–5, 7, 8, 12–14      |
+| `AppShell` `content="fill"` mode (no padding, content height = viewport minus top bar, inner panes scroll)                                                                                                                               | `layouts/app-shell/app-shell.tsx:76` pads and page-scrolls today                                                         | 6, 9–13               |
+| `components/link-button` `LinkButton` (`{label, href?, onSelect?}`)                                                                                                                                                                      | eight inline copies (`faq-page.tsx:26`, `blank-page.tsx:28`, `status-action.tsx:13`, `deployments-list-page.tsx:340`, …) | all                   |
+| `components/route-tabs` `RouteTabs`                                                                                                                                                                                                      | `access-page.tsx:39-56`, `resource-detail-shell.tsx:81-96`                                                               | 0.2, 4, 8–11, 14      |
+| `components/crumbs` `Crumbs` (link crumbs)                                                                                                                                                                                               | `forum/crumbs.tsx`, `resource-detail-shell.tsx:29-50`. The schema browser's crumbs are buttons and stay as they are      | 3, 5, 7–10, 14        |
+| `components/detail-shell` `DetailShell` (crumbs, h1 + badge, context, actions, `RouteTabs`); `ResourceDetailShell` composes it                                                                                                           | `pages/resources/resource-detail-shell.tsx`                                                                              | 7–10                  |
+| `components/pager` `Pager`, `usePager`                                                                                                                                                                                                   | `forum/pager.tsx`, blog magazine grid, `data-table-pager.tsx`, `data-table-card.tsx`                                     | 3, 7–9                |
+| `components/filter-chips` (pressed-button group)                                                                                                                                                                                         | seven copies in blog and forum                                                                                           | 3, 5, 7–10            |
+| `components/search-field`, `lib/use-query`, `components/list-status`                                                                                                                                                                     | `forum/search-field.tsx`, `use-query.ts`, `list-status.tsx`, `blog/post-count-status.tsx`                                | 3, 5, 7–12            |
+| `components/relative-time`, `lib/relative-time`                                                                                                                                                                                          | `forum/parts.tsx`, `forum/content.ts:120-141`                                                                            | 8–13                  |
+| `components/status-badge` one `StatusBadge` + `lib/tone` (tone to colour)                                                                                                                                                                | three `StatusBadge`s (resources, access, forum; known issue T1) and six tone switches                                    | 4, 7–11, 14           |
+| `components/user-avatar`                                                                                                                                                                                                                 | `forum/parts.tsx`, hand-built avatars in blog                                                                            | 8–14                  |
+| `components/reactions` `ReactionPills`                                                                                                                                                                                                   | `forum/reactions.tsx`                                                                                                    | 12                    |
+| `components/prose` `Prose` (rename only; `BlogProse` stays as an export of it)                                                                                                                                                           | `components/blog-prose`                                                                                                  | 1, 3, 5, 6, 8, 13, 14 |
+| `components/section-index`                                                                                                                                                                                                               | `console/faq-index.tsx`, `blog/journal-rail/on-this-page.tsx`                                                            | 0.2, 4, 5, 14         |
+
+Deliberately not in Phase 0.1, because they need a design:
+
+- `SiteLayout`'s mobile menu, sticky header and columned footer: Phase 1, with the About mockups.
+- `Prose` additions (table, h4, info/success/danger callouts, highlighted code): Phase 5, with the Docs mockups.
+- A shared `components/thread` (`Thread`, `Composer`): Phase 8, as a thin core designed for reviews,
+  ticket replies and issue comments. The five existing renderers (blog comments, forum reply composer,
+  Discussions reply, Boards post, Q&A answer) share too little to unify safely; they adopt the core later
+  only where it is a drop-in.
+
+Preview plumbing, same phase:
+
+- `preview-panel.tsx` sections become one data array; the panel-order assertions in `e2e/blog.spec.ts:83`
+  and `e2e/forum.spec.ts:141` check membership instead of position, so fifteen new sections do not break
+  them.
+- `e2e/helpers.ts` holds the `hydrated`, `open` and console-error-guard helpers that each spec re-declares.
+- A preview `SiteFrame` (the standalone counterpart of `ConsoleFrame`) with shared mock brand, nav and footer.
+- The barrel exports what preview demos need (several shared helpers are internal today).
+
+## Phase 0.2: remaining Park components
+
+- **Sync (21):** accordion, carousel, clipboard, collapsible, color-picker, combobox, date-picker,
+  display-value, editable, file-upload, hover-card, image, input-addon, pin-input, popover,
+  radio-card-group, rating-group, slider, splitter, toast, toggle-group. Use
+  `make park-ui-add COMPONENTS="…"` (`scripts/park-ui/sync.mjs`); synced files are never hand-edited. Add
+  ESLint per-file overrides and port transforms only where the sync needs them.
+- **Fix while here:** recipes that stack at `dropdown` (1000) sit below `Drawer` (1400): `select` and
+  `menu` today, plus the incoming `combobox`, `date-picker` and `color-picker` (known issues H1 and P4;
+  `popover` is already above). Make it a port transform in `scripts/park-ui/port.mjs` so later families
+  do not set `zIndex` per use.
+- **Toasts:** mount Park's `Toaster` once in the preview root layout, away from the panel trigger.
+- **Reference pages:** `/components/*` gains sections for the 23 installed-but-unshown components
+  (AbsoluteCenter, Avatar, Breadcrumb, Code, Dialog, Drawer, Group, Kbd, Menu, NumberInput, Pagination,
+  Progress, RadioGroup, ScrollArea, SegmentGroup, Select, Span, Switch, Table, Tabs, TagsInput, Textarea,
+  Tooltip) and the 21 new ones, regrouped into more pages (for example buttons, forms, pickers, overlays,
+  navigation, data display, surfaces, typography, layout helpers). Fill the variant gaps on the existing
+  pages (Button 2xs/xl/2xl, Badge sizes, Alert variants and statuses, Card, Input, Checkbox, Link, Skeleton).
+- **Console demo:** one console screen that uses the new components in context. Proposed: a "Settings"
+  screen on the existing `#settings` side-nav placeholder (profile with file-upload and editable,
+  appearance with color-picker and slider, security with pin-input, notifications with toggle-group,
+  date range with date-picker). Layout decided in this phase's mockup session.
+- The smoke test "component pages show every Park component" becomes a check against
+  `components/ui/index.ts`, so the pages cannot fall behind again.
+
+## Family briefs
+
+Each brief is the starting scope for that family's spec. Pages, layouts and exact components are settled
+in its mockup session.
+
+| #   | Family                    | Pages                                                                                                                                                      | Shared pieces it introduces                                                                                                                                | New Park / deps used                                                      |
+| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1   | About                     | `/about/[variant]`: story, values, stats, team, timeline, CTA                                                                                              | `SiteLayout` mobile menu, sticky header, columned footer; `components/marketing` (Hero, FeatureGrid, StatsBand, LogoCloud, Testimonial, TeamGrid, CtaBand) | image, carousel                                                           |
+| 2   | Contact                   | `/contact/[variant]`: form (topic, message), offices, channels, sent state                                                                                 | none (uses `components/forms`, `emailSchema`, `useFormSubmit`)                                                                                             | radio-card-group                                                          |
+| 3   | Careers                   | `/careers/[variant]`, `/careers/[variant]/[job]`: openings with filters, job page, apply form                                                              | `FileField` (file-upload form field)                                                                                                                       | file-upload                                                               |
+| 4   | Pricing                   | public `/pricing/[variant]`: plans, monthly/annual, comparison, FAQ. Console `/billing`: current plan, usage, change-plan dialog, payment method, invoices | `lib/money`, `PlanCard`, `ComparisonTable`, FAQ accordion                                                                                                  | accordion, slider                                                         |
+| 5   | Docs                      | `/docs/[...slug]` and `/console/docs/[...slug]`: sidebar tree, article, on-this-page, previous/next, search dialog, version picker, copy-code              | `lib/markdown` (Markdown to `Prose`), `Prose` additions and highlighted code blocks, `NavTree`, `SearchDialog`                                             | collapsible, clipboard, combobox; Markdown parser, Lezer language parsers |
+| 6   | Editor                    | `/editor`: Markdown and HTML modes, Code / Split / Live toggle, draggable divider, syntax toolbar, draft and save, counts                                  | `widgets/code-editor` `CodeEditor` (generalised from `YamlEditor`; `YamlEditor` composes it), `SplitPane`, `SandboxedHtml`                                 | splitter, toggle-group; `@codemirror/lang-markdown`, `lang-html`          |
+| 7   | Storefront                | public `/shop`, `/shop/c/[category]`, `/shop/p/[slug]`, cart drawer, `/shop/cart`. Console `/orders`, `/orders/[id]`                                       | `CardGrid` + `FilterRail`, `Rating`, `QuantityStepper`, `OrderSummary`, cart reducer pattern                                                               | carousel, rating-group, hover-card                                        |
+| 8   | Marketplace               | public `/marketplace`, `/marketplace/[slug]` (readme, versions, permissions, reviews). Console `/plugins`: installed, updates, configure, enable/disable   | `components/thread` (`Thread`, `Composer` core), `InstallButton` states, `VersionList`                                                                     | rating-group, popover                                                     |
+| 9   | Support tickets           | `/tickets` (queues, saved views), `/tickets/[id]` (thread, internal notes, properties, SLA), `/tickets/new`                                                | `PriorityBadge`, `AssigneePicker`, attachments, `PropertyList`                                                                                             | combobox, popover, editable, file-upload                                  |
+| 10  | Project management        | `/projects/[key]/board`, `/issues`, `/timeline`, `/issues/[id]`                                                                                            | `widgets/board` (drag and drop with a keyboard path), `widgets/timeline` (date axis)                                                                       | date-picker; drag-and-drop library, `@internationalized/date`             |
+| 11  | Email                     | `/mail/[folder]`, `/mail/[folder]/[thread]`, compose                                                                                                       | `layouts/pane-shell` (folders, list, reading pane; collapses to one pane on phones)                                                                        | splitter, tags-input                                                      |
+| 12  | Chat                      | `/chat/…` and `/console/chat/…`: channels, groups, DMs, thread panel, reactions, images, files, link previews, code                                        | `widgets/message-list`, `MessageComposer`                                                                                                                  | hover-card, popover, file-upload                                          |
+| 13  | LLM chat                  | `/assistant` and `/console/assistant`: history, streaming answers, stop and retry, settings (model, endpoint, system prompt, temperature, max tokens)      | streaming `Prose` rendering, `SettingsDialog` pattern                                                                                                      | slider, clipboard                                                         |
+| 14a | LMS learner               | `/learn`, `/learn/[course]`, `/learn/[course]/[lesson]` (article, video, quiz), `/learn/progress` (badges, leaderboard)                                    | `VideoPlayer`, `Quiz`, badge and leaderboard widgets                                                                                                       | progress, radio-card-group                                                |
+| 14b | LMS workshop + instructor | `/learn/workshop/[id]` (fill mode of `SiteLayout`): instructions beside tabbed terminal and editor, check and next. Console `/courses`: learners, results  | workshop shell (composes `SplitPane`, `CodeEditor`, `Prose`)                                                                                               | splitter                                                                  |
+
+## How each phase runs (same as earlier phases)
+
+1. Read `docs/known-issues.md` and the guides the family touches. Check current docs for any new library
+   (`apps/preview/node_modules/next/dist/docs/` for Next; the registry for Park).
+2. Mockup session in the browser (direction, then treatment). Mockups are copied to
+   `docs/superpowers/specs/assets/`.
+3. Spec at `docs/superpowers/specs/YYYY-MM-DD-<family>-design.md` in the forum spec's shape (Intent;
+   Goals, non-goals, anti-goals; Constraints; The look; Behaviour; Components and API; Preview; Tests;
+   Decisions; Our calls; Left to the builder), then a builder check by a fresh reviewer, then owner approval.
+4. Plan at `docs/superpowers/plans/YYYY-MM-DD-<family>.md` in the forum plan's shape (Global Constraints,
+   Review Focus, tasks with Files / Interfaces / test-first steps / exact commit).
+5. Subagent-driven execution: a fresh implementer and reviewer per task, one commit per task on `main`,
+   staged by explicit path, no push. The controller re-runs the check chain before each review.
+6. Final review, one fix wave, leftovers into `docs/known-issues.md`.
+7. Family guide `docs/<family>-pages.md`, README rows, gallery manifest entry, capture
+   (`make gallery ONLY=<family>`), look at the PNGs, commit them.
+8. Ask whether to push or keep local.
+
+Family layout follows the existing convention: `packages/ui/src/pages/<family>/` (`types.ts`,
+`content.ts`, `schemas.ts`, one file per page, colocated tests, `index.ts`), preview routes under
+`apps/preview/src/app/`, a demo under `apps/preview/src/components/<family>/`, mocks in
+`apps/preview/src/lib/mock-<family>.ts(x)`, a reducer in a route `layout.tsx` when state must outlive
+navigation, a deterministic demo clock, and the "fail" convention for mock handlers.
+
+## Where subagents run in parallel
+
+- Research before each spec (library docs, prior art, code reading): parallel read-only agents.
+- The two reviews of each task (against the spec, and code quality).
+- Preparing the next family's research, mockups and spec while the current family is being implemented.
+- Implementation tasks stay sequential: one checkout, one build, one e2e port.
+
+## Critical files
+
+- `packages/ui/src/index.ts`, `packages/ui/src/components/ui/index.ts`, `packages/ui/panda.config.ts`
+- `packages/ui/src/layouts/app-shell/app-shell.tsx`, `packages/ui/src/pages/blog/blog-layout.tsx`,
+  `packages/ui/src/pages/forum/forum-layout.tsx`
+- `packages/ui/src/components/blog-prose/blog-prose.tsx`, `packages/ui/src/lib/blog-types.ts`
+- `packages/ui/src/widgets/yaml-editor/{yaml-editor.tsx,extensions.ts,theme.ts}`
+- `packages/ui/src/pages/resources/resource-detail-shell.tsx`,
+  `packages/ui/src/pages/forum/{parts,pager,crumbs,search-field,reactions}.tsx`
+- `scripts/park-ui/{sync,port}.mjs`, `packages/ui/components.json`, `eslint.config.mjs`
+- `apps/preview/src/components/preview-panel.tsx`, `apps/preview/src/components/console/console-frame.tsx`,
+  `apps/preview/src/lib/mock-dashboard.ts`, `apps/preview/src/app/components/*`
+- `apps/preview/gallery/manifest.ts`, `apps/preview/e2e/{smoke,blog,forum}.spec.ts`
+- `docs/known-issues.md`, `docs/development.md`, `README.md`
+
+## Verification
+
+Every task: `pnpm --filter @kemo/ui lib && pnpm test && pnpm typecheck && pnpm lint && pnpm format:check`.
+
+Every phase, before its last commit:
+
+- `pnpm build` then `pnpm test:e2e` (built preview on :3100; the owner's `next dev` on :3000 is never
+  stopped; these need the sandbox disabled).
+- Phase 0.1 specifically: the existing 183 e2e tests pass unchanged apart from the two panel-order
+  assertions, and a gallery re-capture of blog, forum, access and deployments shows no visual change.
+- New family: its own `e2e/<family>.spec.ts` (each route 200 with one `h1` and no console errors, no
+  horizontal scroll at 375px, unknown ids 404, panel links, the main flows and the "fail" path, dark theme),
+  then `make gallery ONLY=<family>` and a look at every PNG in both themes.
+
+## First steps
+
+1. Phase 0.1: write its plan (a refactor: plan only, no mockups) and run it.
+2. Phase 0.2: research the 21 components' registry dependencies, then its mockup session (reference page
+   grouping and the console Settings demo), spec and plan. Its research and mockups are prepared while
+   Phase 0.1 is being built.
