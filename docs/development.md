@@ -124,19 +124,25 @@ in step with the mocks; an entry with a `heading` fails instead of saving a clie
 
 ## CI
 
-GitHub Actions runs five jobs:
+GitHub Actions runs six jobs:
 
 - `check`: install, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`
 - `e2e`: `pnpm build`, `pnpm e2e:install`, `pnpm test:e2e`
-- `container`: builds the image with the Containerfile and pushes it to GHCR
+- `container`: builds the image with the Containerfile for `linux/amd64` and `linux/arm64`, each on a
+  runner of that architecture (Docker Buildx). On a push to `main` each build is pushed to GHCR by
+  digest
+- `container-merge`: on a push to `main`, joins the two digests into one multi-platform image at
+  `ghcr.io/<owner>/<repository>` (lowercased), tagged `main`, the commit hash (short and long) and
+  `latest`
 - `pages-build`: the static export with `NEXT_OUTPUT=export` and
   `NEXT_PUBLIC_BASE_PATH=/kemo-design-system`, then `pnpm --filter @kemo/preview test:e2e:pages`.
   On a push to `main` it also uploads `apps/preview/out` as the Pages artifact
 - `pages-deploy`: on a push to `main`, after `check`, `e2e` and `pages-build`, deploys that artifact
   to the `github-pages` environment
 
-Pull requests build and check the export but do not publish it. All of it can be reproduced locally
-with `make`.
+Pull requests build and check the export and build the image for both platforms, but publish
+neither. The checks, both builds of the preview and a single-platform image can be reproduced
+locally with `make`.
 
 ## GitHub Pages
 
@@ -204,3 +210,7 @@ The Containerfile builds on a UBI 9 Node 24 image, runs the Next.js standalone s
 `CONTAINER_ENGINE` (default `podman`) and `IMAGE` (default `kemo-design-system:local`) can be
 overridden, for example `make container-build CONTAINER_ENGINE=docker`. The build needs network
 access because `next build` fetches DM Sans from Google Fonts.
+
+CI builds the same Containerfile with Docker Buildx, which reads `.dockerignore` and not
+`.containerignore`. A CI checkout is clean, so of what `.containerignore` lists only `.git` is
+there to be copied, and it reaches the build stage only, never the runtime image.
