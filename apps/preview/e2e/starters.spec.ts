@@ -57,6 +57,24 @@ test.describe('starter routes', () => {
     await expect(page.locator('#main')).toBeFocused()
   })
 
+  for (const [route, current] of [
+    ['/blank/site', 'Starter'],
+    ['/blank/site-fill', 'Full height'],
+  ] as const) {
+    test(`${route}: the site nav has distinct links and marks ${current} current`, async ({
+      page,
+    }) => {
+      await open(page, route)
+      const links = page.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link')
+
+      await expect(links).toHaveCount(3)
+      const hrefs = await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))
+      expect(new Set(hrefs).size).toBe(3)
+      await expect(links.filter({ hasText: current })).toHaveAttribute('aria-current', 'page')
+      await expect(page.locator('nav[aria-label="Site"] [aria-current="page"]')).toHaveCount(1)
+    })
+  }
+
   test('the preview panel lists the three starter routes under Pages', async ({ page }) => {
     await open(page, '/blank')
     await page.getByTestId('preview-panel-trigger').click()
