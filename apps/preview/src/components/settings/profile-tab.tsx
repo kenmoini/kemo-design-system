@@ -14,19 +14,21 @@ import {
   Text,
 } from '@kemo/ui'
 import { PencilIcon } from 'lucide-react'
-import { useId, useState } from 'react'
+import { type ComponentProps, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { css } from '../../../styled-system/css'
 import { Box, Grid, HStack, Stack } from '../../../styled-system/jsx'
-import { notify } from '@/lib/notify'
 import { USER_ID } from '@/lib/mock-settings'
-import { hasErrors, profileChanged, profileSaveErrors } from '@/lib/settings-reducer'
-import { SAVE_DELAY_MS, SaveFooter, SettingsCard, useSettings, wait } from './settings-shell'
+import { profileChanged, profileSaveOutcome } from '@/lib/settings-reducer'
+import { SaveFooter, SettingsCard, useCardSave, useSettings } from './settings-shell'
 
 /** One PNG or JPEG of at most 2 MB. */
 const PICTURE_TYPES = ['image/png', 'image/jpeg']
 const PICTURE_MAX_BYTES = 2 * 1024 * 1024
 /** The drop zone never holds a file itself: the draft holds the chosen picture. */
 const NO_FILES: File[] = []
+
+type UploadApi = Parameters<ComponentProps<typeof FileUpload.Context>['children']>[0]
+type Rejection = Parameters<NonNullable<FileUpload.RootProps['onFileReject']>>[0]['files'][number]
 
 function DisplayNameField({ error }: Readonly<{ error?: string }>) {
   const { state, dispatch } = useSettings()
@@ -139,11 +141,52 @@ function UserIdField() {
   )
 }
 
+/** Hands the drop zone's API, which Ark gives only to the zone's children, to `apiRef`. */
+function UploadApiRef({
+  api,
+  apiRef,
+}: Readonly<{ api: UploadApi; apiRef: RefObject<UploadApi | null> }>) {
+  useEffect(() => {
+    apiRef.current = api
+  })
+  return null
+}
+
 /** The picture (or the initials without one) and the drop zone that replaces it. */
 function PictureField() {
   const { state, chooseAvatar } = useSettings()
   const { avatar, displayName } = state.draft.profile
-  const [rejected, setRejected] = useState(false)
+  const [message, setMessage] = useState('')
+  const api = useRef<UploadApi | null>(null)
+
+  // Ark reports one drop (or pick) through two calls in a row, in the same task: its accepted
+  // file, then its rejected ones. They are gathered and the drop settled once, after both, so a
+  // drop that brought a usable picture shows no message whatever else it brought.
+  const drop = useRef<{ file?: File; rejections: Rejection[] } | null>(null)
+  const settle = () => {
+    const settled = drop.current
+    drop.current = null
+    if (!settled) return
+    if (settled.file) {
+      setMessage('')
+      chooseAvatar(settled.file)
+    } else {
+      const tooMany = settled.rejections.some((r) => r.errors.includes('TOO_MANY_FILES'))
+      setMessage(tooMany ? 'Choose one picture.' : 'Use a PNG or JPEG up to 2 MB.')
+    }
+    // Ark reports its rejected list only when it changes: emptying it lets the next drop of the
+    // same file be reported again.
+    api.current?.clearRejectedFiles()
+  }
+  const gather = (part: { file?: File; rejections?: Rejection[] }) => {
+    if (!drop.current) {
+      drop.current = { rejections: [] }
+      queueMicrotask(settle)
+    }
+    if (part.file) drop.current.file = part.file
+    if (part.rejections) drop.current.rejections.push(...part.rejections)
+  }
+
   return (
     <HStack gap="4" alignItems="flex-start">
       {avatar ? (
@@ -168,15 +211,18 @@ function PictureField() {
           acceptedFiles={NO_FILES}
           onFileAccept={(details) => {
             const file = details.files[0]
-            if (!file) return
-            setRejected(false)
-            chooseAvatar(file)
+            if (file) gather({ file })
           }}
-          onFileReject={(details) => setRejected(details.files.length > 0)}
+          onFileReject={(details) => {
+            if (details.files.length > 0) gather({ rejections: details.files })
+          }}
           translations={{
             dropzone: 'Profile picture: drop a picture here or browse (PNG or JPEG, up to 2 MB)',
           }}
         >
+          <FileUpload.Context>
+            {(context) => <UploadApiRef api={context} apiRef={api} />}
+          </FileUpload.Context>
           <FileUpload.HiddenInput />
           <FileUpload.Dropzone
             minH="0"
@@ -197,7 +243,7 @@ function PictureField() {
           </FileUpload.Dropzone>
         </FileUpload.Root>
         <Text role="status" textStyle="sm" color="error">
-          {rejected ? 'Use a PNG or JPEG up to 2 MB.' : ''}
+          {message}
         </Text>
       </Stack>
     </HStack>
@@ -209,22 +255,12 @@ export function ProfileTab() {
   const { state, dispatch } = useSettings()
   const { draft, profileErrors: errors } = state
   const changed = profileChanged(state)
-  const [saving, setSaving] = useState(false)
-
-  const save = async () => {
-    if (!changed || saving) return
-    // The reducer makes the same check when the save lands, and shows the errors in the card.
-    const fails = hasErrors(profileSaveErrors(draft.profile))
-    setSaving(true)
-    await wait(SAVE_DELAY_MS)
-    dispatch({ type: 'profile/save' })
-    setSaving(false)
-    notify(
-      fails
-        ? { title: 'Could not save profile', type: 'error' }
-        : { title: 'Profile saved', type: 'success' },
-    )
-  }
+  // The toast and the reducer decide from the same draft: the one there as the save lands.
+  const { saving, save } = useCardSave(changed, { type: 'profile/save' }, (landing) =>
+    profileSaveOutcome(landing.draft.profile).ok
+      ? { title: 'Profile saved', type: 'success' }
+      : { title: 'Could not save profile', type: 'error' },
+  )
 
   return (
     <SettingsCard

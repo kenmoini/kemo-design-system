@@ -6,15 +6,18 @@ import {
   createContext,
   type Dispatch,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useReducer,
   useRef,
+  useState,
 } from 'react'
 import { css } from '../../../styled-system/css'
 import { Stack } from '../../../styled-system/jsx'
 import { ConsoleFrame } from '@/components/console/console-frame'
 import { settingsTabs, tabHref } from '@/lib/mock-settings'
+import { notify } from '@/lib/notify'
 import {
   initialSettingsState,
   type SettingsAction,
@@ -25,11 +28,13 @@ import {
 /** How long a mock save takes; the Save button shows its loading state meanwhile. */
 export const SAVE_DELAY_MS = 300
 
-export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 interface SettingsContextValue {
   state: SettingsState
   dispatch: Dispatch<SettingsAction>
+  /** The state as last rendered, for work that finishes after a wait (a save landing). */
+  latest: RefObject<SettingsState>
   /** Put a picture from the drop zone into the Profile draft, shown through an object URL. */
   chooseAvatar: (file: File) => void
 }
@@ -53,6 +58,10 @@ export function SettingsShell({ children }: Readonly<{ children: ReactNode }>) {
   const segment = useSelectedLayoutSegment()
   const tab = settingsTabs.find((t) => t.id === segment)?.id ?? 'profile'
   const [state, dispatch] = useReducer(settingsReducer, initialSettingsState)
+  const latest = useRef(state)
+  useEffect(() => {
+    latest.current = state
+  }, [state])
 
   // Every object URL made for a chosen picture. One is let go once neither the saved nor the edited
   // profile shows it (replaced, or reset away), and all of them when the demo goes away.
@@ -77,6 +86,7 @@ export function SettingsShell({ children }: Readonly<{ children: ReactNode }>) {
   const value: SettingsContextValue = {
     state,
     dispatch,
+    latest,
     chooseAvatar: (file) => {
       const url = URL.createObjectURL(file)
       pictureUrls.current.add(url)
@@ -132,6 +142,31 @@ const offOutline = css({
 const offSolid = css({
   '&[aria-disabled=true]': { cursor: 'not-allowed', _hover: { bg: 'colorPalette.solid.bg' } },
 })
+
+/**
+ * A card's Save: refused while nothing has changed or a save runs; otherwise the button shows its
+ * loading state for `SAVE_DELAY_MS`, then `action` is dispatched and `report` picks the toast. The
+ * card stays editable during the wait, so `report` reads the state as the save lands: the same
+ * draft the reducer then saves, so the toast tells what was saved.
+ */
+export function useCardSave(
+  changed: boolean,
+  action: SettingsAction,
+  report: (state: SettingsState) => Parameters<typeof notify>[0],
+) {
+  const { dispatch, latest } = useSettings()
+  const [saving, setSaving] = useState(false)
+  const save = async () => {
+    if (!changed || saving) return
+    setSaving(true)
+    await wait(SAVE_DELAY_MS)
+    const toast = report(latest.current)
+    dispatch(action)
+    setSaving(false)
+    notify(toast)
+  }
+  return { saving, save }
+}
 
 interface SaveFooterProps {
   /** Whether the draft differs from the saved values; both buttons are off when it does not. */

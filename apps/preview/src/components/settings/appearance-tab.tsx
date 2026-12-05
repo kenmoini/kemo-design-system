@@ -22,7 +22,7 @@ import {
 } from '@/lib/mock-settings'
 import { notify } from '@/lib/notify'
 import { appearanceChanged } from '@/lib/settings-reducer'
-import { SAVE_DELAY_MS, SaveFooter, SettingsCard, useSettings, wait } from './settings-shell'
+import { SaveFooter, SettingsCard, useCardSave, useSettings } from './settings-shell'
 
 type Color = ReturnType<typeof parseColor>
 
@@ -174,18 +174,12 @@ export function AppearanceTab() {
   const { state, dispatch } = useSettings()
   const appearance = state.draft.appearance
   const changed = appearanceChanged(state)
-  const [saving, setSaving] = useState(false)
+  const { saving, save } = useCardSave(changed, { type: 'appearance/save' }, () => ({
+    title: 'Appearance saved',
+    type: 'success',
+  }))
   const themeLabelId = useId()
   const edit = (values: Partial<AppearanceValues>) => dispatch({ type: 'appearance/edit', values })
-
-  const save = async () => {
-    if (!changed || saving) return
-    setSaving(true)
-    await wait(SAVE_DELAY_MS)
-    dispatch({ type: 'appearance/save' })
-    setSaving(false)
-    notify({ title: 'Appearance saved', type: 'success' })
-  }
 
   return (
     <SettingsCard

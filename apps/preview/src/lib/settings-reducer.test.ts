@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { appearanceDefaults, profileDefaults, settingsTabs, tabHref } from './mock-settings'
+import {
+  appearanceDefaults,
+  profileDefaults,
+  type ProfileValues,
+  settingsTabs,
+  tabHref,
+} from './mock-settings'
 import {
   appearanceChanged,
   initialSettingsState,
   PROFILE_REFUSED,
   profileChanged,
+  profileSaveOutcome,
   type SettingsAction,
   type SettingsState,
   settingsReducer,
@@ -171,6 +178,56 @@ describe('Profile', () => {
   it('an edit does not show an error before the first save', () => {
     const state = run(initialSettingsState, { type: 'profile/edit', values: { displayName: '' } })
     expect(state.profileErrors).toEqual({})
+  })
+
+  it('saves the display name trimmed', () => {
+    const state = run(
+      initialSettingsState,
+      { type: 'profile/edit', values: { displayName: '  Ken  ' } },
+      { type: 'profile/save' },
+    )
+    expect(state.saved.profile.displayName).toBe('Ken')
+    expect(state.draft.profile.displayName).toBe('Ken')
+    expect(profileChanged(state)).toBe(false)
+  })
+})
+
+describe('profileSaveOutcome', () => {
+  // The Save button's toast reports `profileSaveOutcome` of the draft as the save lands, and the
+  // reducer saves that same draft: the two must agree on every kind of draft.
+  const drafts: [string, Partial<ProfileValues>][] = [
+    ['a valid draft', { displayName: ' Ken M. ', website: 'kemo.dev' }],
+    ['a draft with field errors', { displayName: '', website: 'not a host' }],
+    ['a draft containing "fail"', { website: 'fail.example' }],
+  ]
+  for (const [name, values] of drafts) {
+    it(`agrees with the reducer on ${name}`, () => {
+      const edited = run(initialSettingsState, { type: 'profile/edit', values })
+      const outcome = profileSaveOutcome(edited.draft.profile)
+      const saved = run(edited, { type: 'profile/save' })
+      if (outcome.ok) {
+        expect(saved.saved.profile).toEqual(outcome.profile)
+        expect(saved.profileErrors).toEqual({})
+      } else {
+        expect(saved.saved).toEqual(edited.saved)
+        expect(saved.profileErrors).toEqual(outcome.errors)
+      }
+    })
+  }
+
+  it('saves a valid draft, and fails the other two', () => {
+    expect(profileSaveOutcome({ ...profileDefaults, displayName: ' Ken ' })).toEqual({
+      ok: true,
+      profile: { ...profileDefaults, displayName: 'Ken' },
+    })
+    expect(profileSaveOutcome({ ...profileDefaults, displayName: '' })).toEqual({
+      ok: false,
+      errors: { displayName: 'Enter a display name.' },
+    })
+    expect(profileSaveOutcome({ ...profileDefaults, displayName: 'Fail' })).toEqual({
+      ok: false,
+      errors: { form: PROFILE_REFUSED },
+    })
   })
 })
 

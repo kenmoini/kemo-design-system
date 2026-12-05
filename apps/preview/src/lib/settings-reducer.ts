@@ -70,20 +70,25 @@ export function validateProfile(profile: ProfileValues): ProfileErrors {
 export const PROFILE_REFUSED =
   'Could not save your profile: the demo refuses a display name or website that contains "fail".'
 
+export type ProfileSaveOutcome =
+  { ok: true; profile: ProfileValues } | { ok: false; errors: SettingsState['profileErrors'] }
+
 /**
- * Why saving `profile` fails: the fields' errors when there are any (an invalid profile is never
- * sent), else the server's refusal; empty when it saves.
+ * What saving `profile` does. The reducer's `profile/save` applies it and the Save button's toast
+ * reports it, both from the same draft. It fails with the fields' errors when there are any (an
+ * invalid profile is never sent), else with the server's refusal; otherwise it saves the profile
+ * with its display name trimmed.
  */
-export function profileSaveErrors(profile: ProfileValues): SettingsState['profileErrors'] {
+export function profileSaveOutcome(profile: ProfileValues): ProfileSaveOutcome {
   const errors = validateProfile(profile)
-  if (hasErrors(errors)) return errors
+  if (hasErrors(errors)) return { ok: false, errors }
   if (/fail/i.test(profile.displayName) || /fail/i.test(profile.website)) {
-    return { form: PROFILE_REFUSED }
+    return { ok: false, errors: { form: PROFILE_REFUSED } }
   }
-  return {}
+  return { ok: true, profile: { ...profile, displayName: profile.displayName.trim() } }
 }
 
-export const hasErrors = (errors: object): boolean => Object.keys(errors).length > 0
+const hasErrors = (errors: object): boolean => Object.keys(errors).length > 0
 
 /** Whether the Profile draft differs from what was last saved. */
 export function profileChanged({ saved, draft }: SettingsState): boolean {
@@ -131,11 +136,12 @@ export function settingsReducer(state: SettingsState, action: SettingsAction): S
       }
     }
     case 'profile/save': {
-      const errors = profileSaveErrors(state.draft.profile)
-      if (hasErrors(errors)) return { ...state, profileErrors: errors }
+      const outcome = profileSaveOutcome(state.draft.profile)
+      if (!outcome.ok) return { ...state, profileErrors: outcome.errors }
       return {
         ...state,
-        saved: { ...state.saved, profile: state.draft.profile },
+        saved: { ...state.saved, profile: outcome.profile },
+        draft: { ...state.draft, profile: outcome.profile },
         profileErrors: {},
       }
     }
