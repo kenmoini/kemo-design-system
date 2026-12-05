@@ -23,6 +23,12 @@ function barrelNames(): string[] {
 const sections = componentGroups.flatMap((group) => group.sections)
 
 describe('componentGroups', () => {
+  it('finds the barrel names, so the coverage tests are not vacuous', () => {
+    const names = barrelNames()
+    expect(names.length).toBeGreaterThanOrEqual(60)
+    for (const known of ['Button', 'DatePicker', 'toaster']) expect(names).toContain(known)
+  })
+
   it('lists the nine groups in tab order', () => {
     expect(componentGroups.map((group) => group.id)).toEqual([
       'buttons',

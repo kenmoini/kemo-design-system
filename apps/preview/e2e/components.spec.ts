@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { componentGroups, sectionId } from '../src/lib/component-groups'
 import { guardErrors, open } from './helpers'
 
 const GROUPS = [
@@ -68,11 +69,38 @@ test.describe('component reference pages', () => {
 
   test('an unknown group is a 404', async ({ page }) => {
     // The browser logs the failed document load of the 404 itself.
-    errors.expect('404')
+    errors.expect('status of 404')
     const response = await page.goto('/components/nope')
 
     expect(response?.status()).toBe(404)
   })
+
+  for (const id of ['buttons', 'forms']) {
+    const titles = componentGroups.find((group) => group.id === id)!.sections.map((s) => s.title)
+
+    test(`/components/${id} has one section per registry entry, in order`, async ({ page }) => {
+      await open(page, `/components/${id}`)
+
+      const headings = page.locator('main section > h2').filter({ hasNotText: /^On this page$/i })
+      await expect(headings).toHaveText(titles)
+      await expect(page.locator('main h2').filter({ hasNotText: /^On this page$/i })).toHaveCount(
+        titles.length,
+      )
+    })
+
+    test(`/components/${id} rail links the same names to existing anchors`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await open(page, `/components/${id}`)
+
+      const links = page.getByRole('navigation', { name: /on this page/i }).getByRole('link')
+      await expect(links).toHaveText(titles)
+      const hrefs = await links.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')))
+      expect(hrefs).toEqual(titles.map((title) => `#${sectionId(title)}`))
+      for (const title of titles) {
+        await expect(page.locator(`main h2#${sectionId(title)}`)).toHaveCount(1)
+      }
+    })
+  }
 
   test('the panel lists the nine groups in order', async ({ page }) => {
     await open(page, '/')
