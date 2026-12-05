@@ -97,6 +97,31 @@ export function sliderOrientation(source) {
   )
 }
 
+/**
+ * Image `fit` and `align` are runtime values Panda cannot extract: pass them as an inline style, and
+ * type them as plain CSS values (an inline style takes no responsive or conditional value). Idempotent.
+ */
+export function imageInlineFit(source) {
+  return source
+    .replace(
+      /import \{ forwardRef \} from 'react'/,
+      "import { forwardRef, type CSSProperties } from 'react'",
+    )
+    .replace(
+      /import type \{ HTMLStyledProps, SystemStyleObject \}/,
+      'import type { HTMLStyledProps }',
+    )
+    .replace(/SystemStyleObject(\[['"]object(?:Fit|Position)['"]\])/g, 'CSSProperties$1')
+    .replace(
+      /const \{ align, fit = ('cover'), \.\.\.rest \} = props/,
+      'const { align, fit = $1, style, ...rest } = props',
+    )
+    .replace(
+      /objectFit=\{fit\} objectPosition=\{align\} \{\.\.\.rest\} \/>/,
+      '{...rest}\n      style={{ objectFit: fit, objectPosition: align, ...style }}\n    />',
+    )
+}
+
 /** Apply the Panda v1 -> v2 transforms to one registry file. Idempotent. */
 export function portSource(source, filePath, uiRoot) {
   let rel = toPosix(path.relative(path.dirname(filePath), uiRoot))
@@ -115,6 +140,7 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'radio-card-group.ts') out = radioCardSubtleBorder(out)
   if (path.basename(filePath) === 'slider.ts') out = sliderRing(out)
   if (path.basename(filePath) === 'slider.tsx') out = sliderOrientation(out)
+  if (path.basename(filePath) === 'image.tsx') out = imageInlineFit(out)
   if (path.basename(filePath) === 'skeleton.ts') out = skeletonCircleRadius(out)
   if (toPosix(filePath).includes('/theme/recipes/')) out = raiseDropdownLayer(out)
   return out

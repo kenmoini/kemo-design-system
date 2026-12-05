@@ -9,6 +9,7 @@ import {
   collapseCheckboxControl,
   detectRecipeKind,
   findMissingPalettes,
+  imageInlineFit,
   portSource,
   raiseDropdownLayer,
   radioCardSubtleBorder,
@@ -309,4 +310,23 @@ test('portSource forwards orientation from the slider root, in slider.tsx only, 
   assert.equal(portSource(out, path, UI_ROOT), out)
   assert.equal(sliderOrientation(out), out)
   assert.equal(portSource(src, 'packages/ui/src/components/ui/segment-group.tsx', UI_ROOT), src)
+})
+
+test('portSource moves the image fit and align to an inline style, in image.tsx only, once', () => {
+  const src = `import { forwardRef } from 'react'\nimport type { HTMLStyledProps, SystemStyleObject } from 'styled-system/types'\ninterface O {\n  fit?: SystemStyleObject['objectFit'] | undefined\n  align?: SystemStyleObject['objectPosition'] | undefined\n}\nexport const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(props, ref) {\n  const { align, fit = 'cover', ...rest } = props\n  return <StyledImage ref={ref} objectFit={fit} objectPosition={align} {...rest} />\n})\n`
+  const path = 'packages/ui/src/components/ui/image.tsx'
+  const out = portSource(src, path, UI_ROOT)
+  assert.match(out, /const \{ align, fit = 'cover', style, \.\.\.rest \} = props/)
+  assert.match(out, /style=\{\{ objectFit: fit, objectPosition: align, \.\.\.style \}\}/)
+  assert.doesNotMatch(out, /objectFit=\{fit\}/)
+  assert.match(out, /import \{ forwardRef, type CSSProperties \} from 'react'/)
+  assert.match(out, /fit\?: CSSProperties\['objectFit'\]/)
+  assert.match(out, /align\?: CSSProperties\['objectPosition'\]/)
+  assert.doesNotMatch(out, /SystemStyleObject/)
+  assert.equal(portSource(out, path, UI_ROOT), out)
+  assert.equal(imageInlineFit(out), out)
+  assert.match(
+    portSource(src, 'packages/ui/src/components/ui/avatar.tsx', UI_ROOT),
+    /objectFit=\{fit\} objectPosition=\{align\}/,
+  )
 })

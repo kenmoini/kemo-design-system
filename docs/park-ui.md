@@ -40,6 +40,9 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
 - the slider recipe's thumb focus ring uses `colorPalette.solid.bg` (Park's `colorPalette.solid` names a
   group) and drops `ringOffsetColor`, which is not a Panda utility in this setup
 - `Slider.Root` lists `forwardProps: ['orientation']`, so the recipe's vertical variant reaches Ark
+- `Image` passes `fit` and `align` as an inline `style` (`objectFit`, `objectPosition`, then the caller's
+  own `style`), because Panda cannot extract runtime style-prop values; the two props are typed as plain
+  CSS values (`CSSProperties`), since an inline style takes no responsive value
 - the skeleton recipe gets a compound variant so `SkeletonCircle` keeps a full radius over the loading
   radius
 - in every recipe under `theme/recipes/`, `zIndex: 'dropdown'` and `'zIndex.dropdown'` become `popover`, so
