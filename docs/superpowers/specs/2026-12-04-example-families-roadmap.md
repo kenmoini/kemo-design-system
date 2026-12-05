@@ -270,3 +270,34 @@ leaves the rest, and records each leftover in `docs/known-issues.md`.
 - **`SiteLayout`:** gains a `compact` prop for the forum's tighter phone header, so neither layout changes.
 - **Starter routes:** `/blank/fill`, `/blank/site` and `/blank/site-fill` are added so the two full-height
   modes and `SiteFrame` have a page to be tested and photographed on.
+
+## Changes made during the Phase 0.1 build (they override the text above)
+
+Phase 0.1 landed on 2026-12-04 and 2026-12-05 (commits `afbfc18..243618d`); the shared pieces are documented
+in `docs/shared-pieces.md` and the leftovers in `docs/known-issues.md` (rows L1 to L13).
+
+- **A new rule for every later phase:** a shared piece that passes a recipe variant (`size`, `variant`,
+  `colorPalette`) to a Park component passes literal values, or is tracked by that recipe's `jsx` list in
+  `packages/ui/panda.config.ts` (as `LinkButton` and `ActionButton` are for the button recipe). The preview
+  pre-generates every recipe variant, so nothing else shows the gap; `packages/ui/src/panda-manifest.test.ts`
+  reads the built manifest and each new wrapper adds a row to it.
+- **Phase 0.2 gains row L13:** `EntityDialog`'s `size` and the form fields' `Input` props are still runtime
+  values, so a host without `staticCss` loses those variants. Fix it with the Park work, which already edits
+  the Panda config. The research for that phase is in `.superpowers/research/2026-12-04-park-components.md`.
+- **Names:** the search hook is `useSearchQuery` (the lifted name `useQuery` would have collided with data
+  libraries). The root barrel names what it exports from `lib/` files; `export *` is for component and
+  layout folders. `public-exports.test.ts` and `public-types.test.ts` guard the value and type names.
+- **`SiteLayout`:** its skip link is the first child inside the header (the console shell's is before the
+  header), nav items are keyed by position, and it never pads its content. A page body meant for either
+  shell supplies its own gutter under `SiteLayout`; in fill mode the page's root needs `flex="1" minH="0"`.
+- **`LinkButton`** takes `target`, `rel` and `download` and no button-only props.
+- **Limits left for the consuming family to settle** (known-issues L7 to L9): the reaction pills' closed
+  emoji set (Chat), `DetailShell` requiring tabs (tickets, orders, issues), `SearchField`'s fixed widths
+  (Careers, Docs).
+- **Visual checks compare against a same-day baseline.** The committed gallery PNGs drift from any new
+  capture by scattered anti-aliasing pixels, so "no visual change" is proved by capturing the previous commit
+  in a scratch copy (`git archive`, `make gallery ONLY=…`) and comparing bytes, not by diffing against the
+  committed images.
+- **New e2e specs use `guardErrors`, `hydrated` and `open`** from `apps/preview/e2e/helpers.ts`.
+- **Two flaky unit tests that predate the phase were fixed** (the data table's indeterminate checkbox, the
+  forum composer's tag entry); both raced a state change under load.
