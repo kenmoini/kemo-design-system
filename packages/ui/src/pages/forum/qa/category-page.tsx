@@ -13,7 +13,7 @@ import { Pager, usePager } from '../../../components/pager/pager'
 import { SearchField } from '../search-field'
 import { SearchResults } from '../search-results'
 import type { ForumCategoryPageProps } from '../types'
-import { useQuery } from '../../../lib/use-query'
+import { useSearchQuery } from '../../../lib/use-search-query'
 import { QuestionCell } from './question-cell'
 
 type Filter = 'newest' | 'unanswered' | 'votes'
@@ -26,7 +26,7 @@ const PAGE_SIZE = 10
 
 export function QaCategory(props: ForumCategoryPageProps) {
   const { category, categories, topics, linkComponent, now } = props
-  const { input, setInput, query, commit, clear } = useQuery(props)
+  const { input, setInput, query, commit, clear } = useSearchQuery(props)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const binding = { value: input, onChange: setInput, onSubmit: commit, inputRef }
   const [filter, setFilter] = useState<Filter>('newest')

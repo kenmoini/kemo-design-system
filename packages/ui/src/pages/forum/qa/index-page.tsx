@@ -21,12 +21,12 @@ import { ListStatus } from '../list-status'
 import { SearchField } from '../search-field'
 import { SearchResults } from '../search-results'
 import type { ForumIndexPageProps, ForumTopic } from '../types'
-import { useQuery } from '../../../lib/use-query'
+import { useSearchQuery } from '../../../lib/use-search-query'
 import { QuestionCell, titleLink } from './question-cell'
 
 export function QaIndex(props: ForumIndexPageProps) {
   const { categories, topics, linkComponent, now } = props
-  const { input, setInput, query, commit, clear } = useQuery(props)
+  const { input, setInput, query, commit, clear } = useSearchQuery(props)
   const uid = useId()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const binding = { value: input, onChange: setInput, onSubmit: commit, inputRef }

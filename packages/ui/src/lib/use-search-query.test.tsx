@@ -1,13 +1,13 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useQuery } from './use-query'
+import { useSearchQuery } from './use-search-query'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
-describe('useQuery uncontrolled', () => {
+describe('useSearchQuery uncontrolled', () => {
   it('commits the typed input after 300 ms', () => {
-    const { result } = renderHook(() => useQuery({}))
+    const { result } = renderHook(() => useSearchQuery({}))
     act(() => result.current.setInput('cr'))
     expect(result.current.input).toBe('cr')
     expect(result.current.query).toBe('')
@@ -18,7 +18,7 @@ describe('useQuery uncontrolled', () => {
   })
 
   it('restarts the delay on every keystroke', () => {
-    const { result } = renderHook(() => useQuery({}))
+    const { result } = renderHook(() => useSearchQuery({}))
     act(() => result.current.setInput('c'))
     act(() => void vi.advanceTimersByTime(200))
     act(() => result.current.setInput('cr'))
@@ -30,7 +30,7 @@ describe('useQuery uncontrolled', () => {
 
   it('commit is immediate and cancels the pending commit', () => {
     const onQueryChange = vi.fn()
-    const { result } = renderHook(() => useQuery({ onQueryChange }))
+    const { result } = renderHook(() => useSearchQuery({ onQueryChange }))
     act(() => result.current.setInput('cr'))
     act(() => result.current.commit())
     expect(result.current.query).toBe('cr')
@@ -40,7 +40,7 @@ describe('useQuery uncontrolled', () => {
   })
 
   it('commits whitespace as an empty query', () => {
-    const { result } = renderHook(() => useQuery({ defaultQuery: 'x' }))
+    const { result } = renderHook(() => useSearchQuery({ defaultQuery: 'x' }))
     expect(result.current.query).toBe('x')
     act(() => result.current.setInput('   '))
     act(() => result.current.commit())
@@ -49,7 +49,7 @@ describe('useQuery uncontrolled', () => {
 
   it('clear empties both and notifies', () => {
     const onQueryChange = vi.fn()
-    const { result } = renderHook(() => useQuery({ defaultQuery: 'x', onQueryChange }))
+    const { result } = renderHook(() => useSearchQuery({ defaultQuery: 'x', onQueryChange }))
     act(() => result.current.clear())
     expect(result.current.input).toBe('')
     expect(result.current.query).toBe('')
@@ -58,7 +58,7 @@ describe('useQuery uncontrolled', () => {
 
   it('does not commit after unmount', () => {
     const onQueryChange = vi.fn()
-    const { result, unmount } = renderHook(() => useQuery({ onQueryChange }))
+    const { result, unmount } = renderHook(() => useSearchQuery({ onQueryChange }))
     act(() => result.current.setInput('cr'))
     unmount()
     act(() => void vi.advanceTimersByTime(500))
@@ -66,11 +66,11 @@ describe('useQuery uncontrolled', () => {
   })
 })
 
-describe('useQuery controlled', () => {
+describe('useSearchQuery controlled', () => {
   it('follows the prop and notifies, without holding its own query', () => {
     const onQueryChange = vi.fn()
     const { result, rerender } = renderHook(
-      (p: { query: string }) => useQuery({ query: p.query, onQueryChange }),
+      (p: { query: string }) => useSearchQuery({ query: p.query, onQueryChange }),
       { initialProps: { query: 'a' } },
     )
     expect(result.current.query).toBe('a')
@@ -87,7 +87,7 @@ describe('useQuery controlled', () => {
 
   it('keeps the typed input when the prop is only its trimmed echo', () => {
     const { result, rerender } = renderHook(
-      (p: { query: string }) => useQuery({ query: p.query }),
+      (p: { query: string }) => useSearchQuery({ query: p.query }),
       {
         initialProps: { query: 'a' },
       },

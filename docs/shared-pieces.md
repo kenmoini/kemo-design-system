@@ -18,7 +18,7 @@ the same way. Every piece is presentational: data in through props, the host sup
 | `StatusBadge`                                       | The status next to a resource's name: a subtle badge with a dot and the word. Props: `tone` (`good`, `warning`, `critical`, `off`), `label`                                                                                                                              |
 | `DetailShell`                                       | A detail page: `Crumbs`, the `h1` with an optional badge, a context line, actions and `RouteTabs`. Props: `breadcrumb`, `title`, `badge`, `context`, `actions`, `tabs`, `activeTab`, `tabHref`, `linkComponent`, `children`                                              |
 | `Pager`, `usePager`                                 | Numbered paging, rendered only when `total` exceeds `pageSize`. `Pager` props: `page`, `pageSize`, `total`, `onPageChange`, `label`. `usePager(total, pageSize, resetKey)` returns `{ page, setPage, pageCount, range }` and returns to page one when `resetKey` changes |
-| `SearchField`, `SearchBinding`                      | A search form. Props: `binding` (`{ value, onChange, onSubmit, inputRef? }`, which `useQuery` supplies), `placeholder`, `size` (`sm`, or `lg` with a Search button), `label`                                                                                             |
+| `SearchField`, `SearchBinding`                      | A search form. Props: `binding` (`{ value, onChange, onSubmit, inputRef? }`, which `useSearchQuery` supplies), `placeholder`, `size` (`sm`, or `lg` with a Search button), `label`                                                                                       |
 | `ListStatus`                                        | A visually hidden live region that announces how many rows a list shows. Props: `count` (null announces nothing), `noun`, `singular`, `empty`. Render it once, unconditionally                                                                                           |
 | `FilterChips`                                       | A row of toggle buttons that picks one option. Props: `label`, `options` (`{ id, label }[]`), `value`, `onChange`, `size` (`xs`, `sm`), `wrap` (default true)                                                                                                            |
 | `UserAvatar`                                        | An avatar with an initials fallback. Props: `user` (`{ name, avatarSrc? }`), `size` (`xs`, `sm`, `md`)                                                                                                                                                                   |
@@ -37,13 +37,13 @@ the same way. Every piece is presentational: data in through props, the host sup
 
 ## `lib/`
 
-| Export                                        | What it is for                                                                                                                                                                                                                    |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useQuery`                                    | The search query of a list page. `useQuery({ query?, defaultQuery?, onQueryChange? })` returns `{ input, setInput, query, commit, clear }`. Typing commits after 300 ms, Enter at once. Controlled exactly when `query` is passed |
-| `formatCount`                                 | A number with thousands separators (`1,204`), the same in every locale                                                                                                                                                            |
-| `relativeTime`, `absoluteTime`                | `relativeTime(iso, now)` gives "3h ago" against a clock the host supplies; `absoluteTime(iso)` gives the full date for a tooltip                                                                                                  |
-| `REACTION_EMOJI`, `Reaction`, `ReactionEmoji` | The five reaction emoji, and the shapes `ReactionPills` takes                                                                                                                                                                     |
-| `useCurrentSection`                           | The id of the section in view, or the one the URL hash names. Behind `OnThisPage` and the FAQ index; exported with the console pages, see [Status pages](status-pages.md)                                                         |
+| Export                                        | What it is for                                                                                                                                                                                                                          |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useSearchQuery`                              | The search query of a list page. `useSearchQuery({ query?, defaultQuery?, onQueryChange? })` returns `{ input, setInput, query, commit, clear }`. Typing commits after 300 ms, Enter at once. Controlled exactly when `query` is passed |
+| `formatCount`                                 | A number with thousands separators (`1,204`), the same in every locale                                                                                                                                                                  |
+| `relativeTime`, `absoluteTime`                | `relativeTime(iso, now)` gives "3h ago" against a clock the host supplies; `absoluteTime(iso)` gives the full date for a tooltip                                                                                                        |
+| `REACTION_EMOJI`, `Reaction`, `ReactionEmoji` | The five reaction emoji, and the shapes `ReactionPills` takes                                                                                                                                                                           |
+| `useCurrentSection`                           | The id of the section in view, or the one the URL hash names. Behind `OnThisPage` and the FAQ index ([Status pages](status-pages.md))                                                                                                   |
 
 ### Internal helpers
 
@@ -60,7 +60,7 @@ These are shared between modules inside `@kemo/ui` and are **not** exported. Do 
 ## Using them
 
 ```tsx
-const search = useQuery({ query, onQueryChange: setQuery })
+const search = useSearchQuery({ query, onQueryChange: setQuery })
 const pager = usePager(rows.length, 10, search.query)
 
 <SearchField

@@ -14,7 +14,7 @@ import { CategoryTile } from '../parts'
 import { SearchField } from '../search-field'
 import { SearchResults } from '../search-results'
 import type { ForumCategoryPageProps, ListFilter } from '../types'
-import { useQuery } from '../../../lib/use-query'
+import { useSearchQuery } from '../../../lib/use-search-query'
 import { focusSearch } from '../focus-search'
 import { BoardsTopicRow } from './topic-row'
 
@@ -28,7 +28,7 @@ const PAGE_SIZE = 10
 
 export function BoardsCategory(props: ForumCategoryPageProps) {
   const { category, categories, topics, linkComponent, now } = props
-  const { input, setInput, query, commit, clear } = useQuery(props)
+  const { input, setInput, query, commit, clear } = useSearchQuery(props)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const mobileRef = useRef<HTMLInputElement | null>(null)
   const search = { value: input, onChange: setInput, onSubmit: commit, inputRef }

@@ -19,7 +19,7 @@ import type {
   ForumTopic,
   ListFilter,
 } from '../types'
-import { useQuery } from '../../../lib/use-query'
+import { useSearchQuery } from '../../../lib/use-search-query'
 import { FeedRow } from './feed-row'
 import { DiscussionsRail, StartDiscussion } from './rail'
 
@@ -53,7 +53,7 @@ function countLabel(filter: Filter, n: number): string {
 /** The feed page both Discussions pages share: filters and rows beside a rail. */
 export function DiscussionsFeed(props: DiscussionsFeedProps) {
   const { mode, category, categories, topics, linkComponent, now } = props
-  const { input, setInput, query, commit, clear } = useQuery(props)
+  const { input, setInput, query, commit, clear } = useSearchQuery(props)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const mobileRef = useRef<HTMLInputElement | null>(null)
   const search = { value: input, onChange: setInput, onSubmit: commit, inputRef }

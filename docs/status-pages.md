@@ -13,8 +13,9 @@ Screenshots: [gallery](gallery/README.md#status-pages-and-console-pages).
   forced dark mode, with a decorative watermark, the message bottom-left and the request id and
   version in the footer.
 - Console pages, rendered inside your `AppShell`: `FaqPage` (a topic index beside always-open,
-  linkable answers), `BlankPage`, the `useCurrentSection` hook behind the index, and the types
-  `FaqTopic`, `FaqQuestion`, `FaqPageProps` and `BlankPageProps`.
+  linkable answers), `BlankPage` and the types `FaqTopic`, `FaqQuestion`, `FaqPageProps` and
+  `BlankPageProps`. The `useCurrentSection` hook behind the index is a shared export (see
+  [Shared pieces](shared-pieces.md)).
 
 Every status page string is a prop. `actions` merge into the page's defaults by label, so
 `{ label: 'Try again', onSelect: reset }` wires the default "Try again" and keeps the others; an

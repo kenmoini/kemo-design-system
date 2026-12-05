@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { ButtonAction } from '../../components/link-button'
 import type { LinkComponent } from '../../lib/link-component'
 
 /** One FAQ entry; `id` must be unique across the whole page, as it becomes the DOM id `q-{id}`. */
@@ -24,7 +25,7 @@ export interface FaqPageProps {
   description?: ReactNode
   topics: FaqTopic[]
   /** One outline action in the header: a link with `href`, else a button (inert without `onSelect`). */
-  action?: { label: string; href?: string; onSelect?: () => void }
+  action?: ButtonAction
   linkComponent?: LinkComponent
 }
 
@@ -32,7 +33,7 @@ export interface BlankPageProps {
   title: string
   context?: ReactNode
   /** One solid action in the header: a link with `href`, else a button (inert without `onSelect`). */
-  action?: { label: string; href?: string; onSelect?: () => void }
+  action?: ButtonAction
   /** Default "Nothing here yet. Replace this area with your content." */
   emptyMessage?: string
   emptyAction?: { label: string; onSelect?: () => void }

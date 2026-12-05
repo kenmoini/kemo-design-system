@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export interface UseQueryOptions {
+export interface UseSearchQueryOptions {
   query?: string
   defaultQuery?: string
   onQueryChange?: (query: string) => void
@@ -14,7 +14,7 @@ const DELAY = 300
  * that filters the list. Controlled exactly when `'query' in opts`; `input` then re-syncs
  * during render when the `query` prop changes to something other than a trimmed echo of it.
  */
-export function useQuery(opts: UseQueryOptions) {
+export function useSearchQuery(opts: UseSearchQueryOptions) {
   const controlled = 'query' in opts
   const [input, setInputState] = useState(opts.query ?? opts.defaultQuery ?? '')
   const [inner, setInner] = useState(() => (opts.query ?? opts.defaultQuery ?? '').trim())

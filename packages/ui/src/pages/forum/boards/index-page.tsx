@@ -14,7 +14,7 @@ import { ListStatus } from '../list-status'
 import { SearchField } from '../search-field'
 import { SearchResults } from '../search-results'
 import type { ForumCategory, ForumIndexPageProps, ForumTopic } from '../types'
-import { useQuery } from '../../../lib/use-query'
+import { useSearchQuery } from '../../../lib/use-search-query'
 import { focusSearch } from '../focus-search'
 import { BoardsTopicRow } from './topic-row'
 
@@ -51,7 +51,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 
 export function BoardsIndex(props: ForumIndexPageProps) {
   const { title, description, categories, topics, memberCount, linkComponent, now } = props
-  const { input, setInput, query, commit, clear } = useQuery(props)
+  const { input, setInput, query, commit, clear } = useSearchQuery(props)
   const uid = useId()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const mobileRef = useRef<HTMLInputElement | null>(null)
