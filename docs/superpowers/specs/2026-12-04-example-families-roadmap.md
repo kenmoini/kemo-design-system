@@ -301,3 +301,53 @@ in `docs/shared-pieces.md` and the leftovers in `docs/known-issues.md` (rows L1 
 - **New e2e specs use `guardErrors`, `hydrated` and `open`** from `apps/preview/e2e/helpers.ts`.
 - **Two flaky unit tests that predate the phase were fixed** (the data table's indeterminate checkbox, the
   forum composer's tag entry); both raced a state change under load.
+
+## Changes made during the Phase 0.2 build (they override the text above)
+
+Phase 0.2 landed on 2026-12-05 (commits `8721a42..276fd2e`; spec
+`docs/superpowers/specs/2026-12-05-park-components-design.md`, plan
+`docs/superpowers/plans/2026-12-05-park-components.md`). The 21 components are synced, the nine reference
+pages are at `/components/<group>`, and the Settings demo is at `/settings` (guide `docs/settings-demo.md`).
+Leftovers are in `docs/known-issues.md` (rows K1 to K24); H1 and L13 are closed.
+
+- **Park leaves many slots unstyled on purpose** (inputs, triggers, calendar cells, value swatches). Compose
+  them with `asChild` onto the library's `Input`, `Button` and `IconButton`; `docs/park-ui.md` ("Composing the
+  components") has the rules. A `CloseTrigger` slot is a corner button named "close": a footer action is a
+  plain button that closes the overlay. `DatePicker.PresetTrigger` is named by a date sentence: presets are
+  plain buttons. Open every overlay in a capture before calling a section done.
+- **Three preview-only pieces the library families will need** (K19): `DatePickerCalendar`
+  (`apps/preview/src/components/date-picker-calendar.tsx`), the `offOutline` / `offSolid` aria-disabled
+  classes and the refocus-after-loading effect. The first library family that needs a date picker (Project
+  management, or earlier) lifts the calendar into `packages/ui` in its own plan.
+- **Values a host holds:** `parseColor`, `parseDate` and the types `Color` and `DateValue` come from
+  `@kemo/ui`. Ark's date picker reads the real clock for "today" and its named presets (K9), so a demo with a
+  fixed today passes `min`, `max` and its own preset buttons.
+- **Static extraction, again:** a recipe with no synced `jsx` list loses its default name when a wrapper name
+  is added, so wrappers are added through `track(set, key, …names)` in `packages/ui/panda.config.ts`. The
+  preview no longer pre-generates `colorPalette`: a palette, like any style prop, is written as a literal.
+  Reference rows that loop over a recipe's variants still render only because the preview sets
+  `staticCss: { recipes: '*' }`; the guide says so.
+- **The sync checks its own result.** `checkPortConditions` fails a sync or re-port when a transform's
+  leftover text is present or its required text is missing. A new transform adds its entry to `PORT_ABSENT`
+  or `PORT_REQUIRED` (K23 lists three entries to tighten).
+- **Recipes without a disabled state get one by transform** (`disabledLayer`: slider, rating group, radio
+  card group). A disabled `FileUpload` is still undrawn (K22). Empty rating stars keep Park's faint surface
+  tone (K8); Storefront, Marketplace and the LMS show ratings, so the first of them settles the colour.
+- **Layering:** select, menu, combobox and the pickers open above a drawer or dialog. A picker inside a
+  popover inside a modal still opens under the popover (K16).
+- **Toasts:** one `Toaster` in the preview's root layout; demos call `notify` and `notifyTask` from
+  `apps/preview/src/lib/notify.ts` (closable, five seconds; `notifyTask` rethrows, so the caller catches).
+  Library pages still never fire toasts. Toasts and the preview panel's trigger share the bottom-end corner,
+  and the trigger covers that corner of every modal (K1, K2): align a drawer or dialog footer to the start,
+  or hide the trigger while a modal is open (not scheduled).
+- **The outcome-function pattern** from the Settings demo is the model for a demo action that can be refused:
+  one pure function decides the result, the reducer and the tab both call it, and the tab reads the draft
+  when the mock wait ends, not when the button was clicked (`useCardSave`).
+- **Tests:** any `console.error` fails a library test (shared setup; K24 lists its gaps). An e2e that depends
+  on a mock delay uses Playwright's clock (`install`, `pauseAt`, `runFor`, `resume`) instead of racing it.
+  The gallery's component shots come from `apps/preview/src/lib/component-groups.ts`, which also drives the
+  tabs, the panel links and the registry test, so a new Park component fails a test until it has a section.
+- **Gallery filter:** `GALLERY_ONLY=settings` also selects the Access family's `settings` shot; address the
+  Settings family's shots as `settings/<id>`.
+- **Settings departures from the approved playback, left for the owner** (K20): Accent is a trigger that
+  opens a popover with the swatches and hex field, and date inputs show Ark's locale format.

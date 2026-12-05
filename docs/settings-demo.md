@@ -1,6 +1,6 @@
 # Settings demo
 
-A five-tab Settings page for the preview app, built to exercise the Park UI components that the earlier example families do not use: inputs with addons, an editable field, a file upload with an avatar, clipboards, a pin input, a hover card, a popover, toggle groups, a color picker, a radio card group, a slider, a combobox, date pickers, an accordion of switches, a collapsible, a radio group, a rating group, a confirm dialog and toasts. It lives only in `apps/preview` and is not exported from `@kemo/ui`. Copy what you need from it; do not import it.
+A five-tab Settings page for the preview app, built to exercise the Park UI components that the earlier example families do not use: inputs with addons, an editable field, a file upload with an avatar and an image, clipboards, a pin input, a hover card, a popover, toggle groups, a color picker, a radio card group, a slider, a combobox, date pickers, an accordion of switches, a collapsible, a radio group, a rating group, a confirm dialog and toasts. It lives only in `apps/preview` and is not exported from `@kemo/ui`. Copy what you need from it; do not import it.
 
 Screenshots: [gallery](gallery/README.md#settings-demo).
 
@@ -19,8 +19,10 @@ Screenshots: [gallery](gallery/README.md#settings-demo).
   (`apps/preview/src/components/settings/settings-shell.tsx`): the console frame, the page header, the
   tab strip and the reducer with its context. They sit above the page because Next remounts a page when
   its params change, so state held in the page would reset on every tab switch. That is what keeps a
-  draft, and every other choice (the Export card's advanced options too), while you move between
-  tabs; a reload resets everything. The page renders `SettingsDemo`
+  draft and every setting you have picked (the Export card's advanced options too) while you move
+  between tabs. Three transient things live in their own component and reset on a tab change: typed
+  verification digits, a half-picked date range and whether Advanced options is open. A reload resets
+  everything. The page renders `SettingsDemo`
   (`settings-demo.tsx`), which picks the tab's component from the URL.
 - State is one reducer, `apps/preview/src/lib/settings-reducer.ts`, over the mock data in
   `apps/preview/src/lib/mock-settings.ts`. Each tab is a client component in
