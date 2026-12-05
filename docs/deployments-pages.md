@@ -148,10 +148,14 @@ In the preview, `/deployments`, `/deployments/new` and
 `apps/preview/src/app/deployments/`: the segment's `layout.tsx` renders `DeploymentsDemoShell`
 (the console frame and the state), so the list, the create page and the detail tabs share one
 state and a YAML draft survives a trip to another tab or page; the detail route prerenders the
-three tabs of every seeded Deployment with `generateStaticParams` and answers an unknown cluster,
-namespace or tab with `notFound()`. A name the server has not prerendered is checked in the
-browser instead, where the Deployments created during the visit live: an unknown one shows the 404
-page once the page has hydrated. The demos are in `apps/preview/src/components/deployments/`, and
+three tabs of every seeded Deployment with `generateStaticParams` and, with `dynamicParams = false`,
+answers every other path with a 404. A Deployment created during the visit has no page of its own
+(a static host can't make one), so it opens on the one prerendered placeholder page,
+`/deployments/created?cluster=&namespace=&name=[&tab=yaml|events]`, where `DeploymentCreatedDemo`
+reads the query and finds the Deployment in the state: a query that names no page (a missing
+field, a namespace the cluster doesn't have, an unknown tab) or a name the state doesn't have shows
+the 404 page once the page has hydrated. `deploymentHref` in `apps/preview/src/lib/deployment-hrefs.ts`
+picks between the two. The demos are in `apps/preview/src/components/deployments/`, and
 every control works on in-memory state through `deploymentsReducer` in
 `apps/preview/src/lib/deployments-reducer.ts`: the scope (kept in `localStorage` under
 `kemo.deployments.scope`), Scale, Restart (the rollout runs for three seconds; a paused Deployment

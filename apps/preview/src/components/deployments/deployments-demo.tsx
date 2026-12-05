@@ -33,6 +33,7 @@ import {
   initialState,
   ROLLOUT_MS,
 } from '@/lib/deployments-reducer'
+import { deploymentHref } from '@/lib/deployment-hrefs'
 import { clusters } from '@/lib/mock-deployments'
 
 /** Where the list's scope is kept between visits. */
@@ -211,7 +212,7 @@ export function DeploymentsDemoShell({ children }: Readonly<{ children: ReactNod
 
 /** A row's detail page. */
 const detailHref = (row: DeploymentSummary) =>
-  `/deployments/${row.cluster}/${row.namespace}/${row.name}`
+  deploymentHref(`${row.cluster}/${row.namespace}/${row.name}`)
 
 /** The list (`/deployments`): the Deployments in the scope, every action wired to the state. */
 export function DeploymentsDemo() {

@@ -803,8 +803,13 @@ test.describe('deployments', () => {
     })
     page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
   })
+  // The browser's own console error for a document answered 404, which a test declares.
+  let expected: string[] = []
+  test.beforeEach(() => {
+    expected = []
+  })
   test.afterEach(() => {
-    expect(errors).toEqual([])
+    expect(errors.filter((error) => !expected.some((text) => error.includes(text)))).toEqual([])
   })
 
   const DETAIL = '/deployments/prod-us-east/checkout/checkout-api'
@@ -973,6 +978,64 @@ test.describe('deployments', () => {
     await page.getByText('Deployment only', { exact: true }).click()
     await expect(objects.first()).toHaveText(/^Deployment\//)
     for (const object of await objects.all()) await expect(object).not.toContainText('Pod/')
+  })
+
+  const NOTHING_HERE = { level: 1, name: "There's nothing at this address." } as const
+  const CREATED = '/deployments/created?cluster=prod-us-east&namespace=checkout&name=my-app'
+
+  test('an unknown name on a seeded cluster and namespace is a 404', async ({ page, baseURL }) => {
+    // Only the seeded Deployments have a page; anything else is answered 404 by the server.
+    expected = [`status of 404 (Not Found) [${baseURL}/deployments/prod-us-east/checkout/nope]`]
+    const response = await page.goto('/deployments/prod-us-east/checkout/nope')
+
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', NOTHING_HERE)).toBeVisible()
+  })
+
+  for (const href of [
+    '/deployments/created',
+    '/deployments/created?cluster=prod-us-east&namespace=checkout&name=nope',
+    '/deployments/created?cluster=prod-us-east&namespace=checkout&name=checkout-api&tab=bogus',
+  ]) {
+    test(`${href} shows the 404 page once hydrated`, async ({ page }) => {
+      // The placeholder page is prerendered; the browser reads the query and finds no such page.
+      const response = await page.goto(href)
+      await hydrated(page)
+
+      expect(response?.status()).toBe(200)
+      await expect(page.getByRole('heading', NOTHING_HERE)).toBeVisible()
+    })
+  }
+
+  test('a created deployment opens on the placeholder page, tabs included', async ({
+    page,
+    baseURL,
+  }) => {
+    await open(page, '/deployments/new')
+    await editor(page)
+
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+
+    const heading = page.getByRole('heading', { level: 1, name: 'my-app' })
+    await expect(page).toHaveURL(`${baseURL}${CREATED}`)
+    await expect(heading).toBeVisible()
+    await expect(tab(page, 'Overview')).toHaveAttribute('aria-selected', 'true')
+
+    await tab(page, 'YAML').click()
+    await expect(page).toHaveURL(`${baseURL}${CREATED}&tab=yaml`)
+    await expect(tab(page, 'YAML')).toHaveAttribute('aria-selected', 'true')
+    await expect(heading).toBeVisible()
+    await editor(page)
+
+    await tab(page, 'Events').click()
+    await expect(page).toHaveURL(`${baseURL}${CREATED}&tab=events`)
+    await expect(tab(page, 'Events')).toHaveAttribute('aria-selected', 'true')
+    await expect(heading).toBeVisible()
+
+    await tab(page, 'Overview').click()
+    await expect(page).toHaveURL(`${baseURL}${CREATED}`)
+    await expect(tab(page, 'Overview')).toHaveAttribute('aria-selected', 'true')
+    await expect(heading).toBeVisible()
   })
 
   test('deployments at 375', async ({ page }) => {

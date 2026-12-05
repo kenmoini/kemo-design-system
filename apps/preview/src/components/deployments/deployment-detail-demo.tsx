@@ -10,11 +10,12 @@ import {
   toYaml,
 } from '@kemo/ui'
 import NextLink from 'next/link'
-import { notFound, useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { notFound, useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDeploymentsDemo } from '@/components/deployments/deployments-demo'
+import { deploymentHref } from '@/lib/deployment-hrefs'
 import { type DeploymentItem, LIVE_TICK_MS } from '@/lib/deployments-reducer'
-import { eventRotation, relatedFor } from '@/lib/mock-deployments'
+import { clusters, eventRotation, relatedFor } from '@/lib/mock-deployments'
 import { useHydrated } from '@/lib/use-hydrated'
 
 /** The YAML tab's schema: the registry's entry for the kind (the bundled one). */
@@ -34,12 +35,11 @@ export interface DeploymentDetailDemoProps {
  * layout's state: the YAML draft lives there, so it outlasts the tab; the events tick while the
  * Events tab shows.
  *
- * A name the state doesn't have is a 404, decided here in the browser: the server knows only the
- * seeded Deployments, not the ones created in this visit. Next renders a route it didn't prerender
- * once, in full, and keeps the result for every later request (the page and the payload a client
- * navigation fetches), so a 404 there would also answer the navigation to a Deployment just
- * created. The server render of an unknown name is therefore empty, and the browser shows the 404
- * page once it has hydrated.
+ * A name the state doesn't have is a 404, decided here in the browser once it has hydrated: the
+ * server knows only the seeded Deployments, not the ones created in this visit. Those open on the
+ * placeholder page (`DeploymentCreatedDemo`), which hands its query to this component; a seeded
+ * page whose Deployment was deleted keeps its last copy until the router has left. The server
+ * render of a name the state doesn't have is empty.
  */
 export function DeploymentDetailDemo(props: DeploymentDetailDemoProps) {
   const { state } = useDeploymentsDemo()
@@ -58,6 +58,42 @@ export function DeploymentDetailDemo(props: DeploymentDetailDemoProps) {
   return <DeploymentDetail {...props} item={item} deleted={current === undefined} />
 }
 
+/**
+ * The placeholder page of a Deployment created in this visit
+ * (`/deployments/created?cluster=&namespace=&name=[&tab=yaml|events]`), which no prerendered page
+ * of its own can hold. A query that names no page is a 404 once in the browser.
+ */
+export function DeploymentCreatedDemo() {
+  return (
+    <Suspense fallback={null}>
+      <DeploymentFromUrl />
+    </Suspense>
+  )
+}
+
+function DeploymentFromUrl() {
+  const query = useSearchParams()
+  const hydrated = useHydrated()
+  const cluster = query.get('cluster')
+  const namespace = query.get('namespace')
+  const name = query.get('name')
+  const tab = query.get('tab')
+  const wellFormed =
+    cluster && namespace && name && (tab === null || tab === 'yaml' || tab === 'events')
+  if (!wellFormed || !clusters.find((c) => c.id === cluster)?.namespaces.includes(namespace)) {
+    if (hydrated) notFound()
+    return null
+  }
+  return (
+    <DeploymentDetailDemo
+      cluster={cluster}
+      namespace={namespace}
+      name={name}
+      tab={tab ?? 'overview'}
+    />
+  )
+}
+
 function DeploymentDetail({
   cluster,
   namespace,
@@ -74,11 +110,7 @@ function DeploymentDetail({
   const yamlText = useMemo(() => toYaml(resource), [resource])
   const summary = useMemo(() => summarize(resource, cluster), [resource, cluster])
   const related = useMemo(() => relatedFor(resource, cluster), [resource, cluster])
-  const base = `/deployments/${id}`
-  const tabHref = useCallback(
-    (next: DeploymentTab) => (next === 'overview' ? base : `${base}/${next}`),
-    [base],
-  )
+  const tabHref = useCallback((next: DeploymentTab) => deploymentHref(id, next), [id])
 
   // While a reader is on the live events their rows hold still; so do the stream and the clock,
   // or the ages of the rows held would change under them.

@@ -2,7 +2,7 @@ import type { DeploymentTab } from '@kemo/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { DeploymentDetailDemo } from '@/components/deployments/deployment-detail-demo'
-import { clusters, deployments } from '@/lib/mock-deployments'
+import { deployments } from '@/lib/mock-deployments'
 
 interface DeploymentRouteProps {
   params: Promise<{ cluster: string; namespace: string; name: string; tab?: string[] }>
@@ -26,16 +26,16 @@ export function generateStaticParams() {
   )
 }
 
-/**
- * What a URL names: an unknown cluster, a namespace the cluster doesn't have, an unknown tab or
- * anything below one is a 404. The name is checked by the page, which knows the Deployments
- * created since the visit began.
- */
+// Only the seeded Deployments have pages here: Next answers 404 for every other path (an unknown
+// cluster, namespace, name or tab, anything below a tab), so a Deployment created in the visit
+// opens on /deployments/created instead.
+export const dynamicParams = false
+
+/** The tab a URL names. Every path that reaches the route was listed by `generateStaticParams`. */
 async function resolve(params: DeploymentRouteProps['params']) {
   const { cluster, namespace, name, tab = [] } = await params
   const match = TABS.find(({ segment }) => segment === tab[0])
-  const known = clusters.find((c) => c.id === cluster)
-  if (!known?.namespaces.includes(namespace) || !match || tab.length > 1) notFound()
+  if (!match) notFound() // Narrows the type; no listed path gets here.
   return { cluster, namespace, name, tab: match }
 }
 

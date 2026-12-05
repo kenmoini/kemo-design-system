@@ -17,6 +17,7 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { Grid, Stack } from '../../../styled-system/jsx'
 import { useDeploymentsDemo } from '@/components/deployments/deployments-demo'
+import { deploymentHref } from '@/lib/deployment-hrefs'
 import { clusters, namespaceOf, starterTemplate, withNamespace } from '@/lib/mock-deployments'
 
 const schema = schemaFor(defaultSchemaRegistry, 'apps/v1', 'Deployment') ?? deploymentSchema
@@ -82,7 +83,7 @@ export function DeploymentCreateDemo() {
         schema={schema}
         onSave={async (saved) => {
           const id = await create(cluster, saved)
-          router.push(`/deployments/${id}`)
+          router.push(deploymentHref(id))
         }}
         fileName="new-deployment.yaml"
         cleanText={(shown) => {
