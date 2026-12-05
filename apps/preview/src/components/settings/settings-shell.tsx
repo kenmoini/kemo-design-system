@@ -136,10 +136,10 @@ export function SettingsCard({
 
 // The button recipe tints on hover unless the button is `:disabled`; one that is off through
 // `aria-disabled` (so it keeps focus) keeps its resting background instead.
-const offOutline = css({
+export const offOutline = css({
   '&[aria-disabled=true]': { cursor: 'not-allowed', _hover: { bg: 'transparent' } },
 })
-const offSolid = css({
+export const offSolid = css({
   '&[aria-disabled=true]': { cursor: 'not-allowed', _hover: { bg: 'colorPalette.solid.bg' } },
 })
 

@@ -1,20 +1,38 @@
 import { describe, expect, it } from 'vitest'
 import {
   appearanceDefaults,
+  dataDefaults,
+  eventGroups,
+  notificationDefaults,
   profileDefaults,
   type ProfileValues,
+  securityDefaults,
+  SETTINGS_TODAY,
   settingsTabs,
   tabHref,
+  timeZones,
 } from './mock-settings'
 import {
+  addDays,
   appearanceChanged,
+  CODE_INCOMPLETE,
+  CODE_REFUSED,
+  formatDay,
+  formatSignedIn,
   initialSettingsState,
+  lastDaysRange,
+  type NotificationsPatch,
+  notificationsOutcome,
+  PAUSE_REFUSED,
+  pickedDay,
   PROFILE_REFUSED,
   profileChanged,
   profileSaveOutcome,
   type SettingsAction,
   type SettingsState,
   settingsReducer,
+  TIME_ZONE_REFUSED,
+  twoStepOutcome,
   validateProfile,
 } from './settings-reducer'
 
@@ -277,5 +295,207 @@ describe('Appearance', () => {
     const both = run(state, { type: 'appearance/save' })
     expect(both.saved.profile.displayName).toBe('Ken M.')
     expect(both.saved.appearance.theme).toBe('dark')
+  })
+})
+
+describe('the seed of the other tabs', () => {
+  it('starts with two-step verification off, three sessions and one of them current', () => {
+    expect(initialSettingsState.security).toEqual(securityDefaults)
+    expect(securityDefaults.twoStep).toBe(false)
+    expect(securityDefaults.sessions).toHaveLength(3)
+    expect(securityDefaults.sessions.filter((session) => session.current)).toHaveLength(1)
+  })
+
+  it('pauses notifications until a day after today, and holds a full export range', () => {
+    expect(initialSettingsState.notifications).toEqual(notificationDefaults)
+    expect(notificationDefaults.pauseUntil).toBe('2026-12-12')
+    expect(notificationDefaults.pauseUntil > SETTINGS_TODAY).toBe(true)
+    expect(timeZones).toContain(notificationDefaults.timeZone)
+    expect(initialSettingsState.data).toEqual(dataDefaults)
+    expect(dataDefaults.range).toEqual({ from: '2026-11-01', to: '2026-11-30' })
+    expect(dataDefaults.stars).toBe(0)
+  })
+
+  it('has a switch for every event the accordion lists, and nothing else', () => {
+    const ids = eventGroups.flatMap((group) => group.events.map((event) => event.id))
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(Object.keys(notificationDefaults.events).sort()).toEqual([...ids].sort())
+  })
+})
+
+describe('Security: two-step verification', () => {
+  it('a code ending in 0 is refused: two-step verification stays off', () => {
+    expect(twoStepOutcome('123450')).toEqual({ ok: false, error: CODE_REFUSED })
+    const state = run(initialSettingsState, { type: 'security/verify', code: '123450' })
+    expect(state.security.twoStep).toBe(false)
+  })
+
+  it('any other six-digit code turns it on', () => {
+    expect(twoStepOutcome('123456')).toEqual({ ok: true })
+    const state = run(initialSettingsState, { type: 'security/verify', code: '123456' })
+    expect(state.security.twoStep).toBe(true)
+  })
+
+  it('a code that is not six digits is refused', () => {
+    for (const code of ['', '12345', '1234567', '12a456', ' 23456']) {
+      expect(twoStepOutcome(code)).toEqual({ ok: false, error: CODE_INCOMPLETE })
+      expect(run(initialSettingsState, { type: 'security/verify', code }).security.twoStep).toBe(
+        false,
+      )
+    }
+  })
+
+  it('turn off turns it off again', () => {
+    const state = run(
+      initialSettingsState,
+      { type: 'security/verify', code: '987654' },
+      { type: 'security/turnOff' },
+    )
+    expect(state.security.twoStep).toBe(false)
+  })
+
+  // The Turn on button's toast reports `twoStepOutcome` of the code it sends, and the reducer
+  // applies that same code: the two must agree.
+  for (const code of ['123456', '123450', '12345']) {
+    it(`the toast and the reducer agree on ${code}`, () => {
+      const outcome = twoStepOutcome(code)
+      const state = run(initialSettingsState, { type: 'security/verify', code })
+      expect(state.security.twoStep).toBe(outcome.ok)
+    })
+  }
+})
+
+describe('Security: sessions', () => {
+  const [current, other, third] = securityDefaults.sessions
+
+  it('sign out removes that session and keeps the others in order', () => {
+    const state = run(initialSettingsState, { type: 'security/signOut', sessionId: other!.id })
+    expect(state.security.sessions.map((session) => session.id)).toEqual([current!.id, third!.id])
+  })
+
+  it('never removes the current session', () => {
+    expect(current!.current).toBe(true)
+    const state = run(initialSettingsState, { type: 'security/signOut', sessionId: current!.id })
+    expect(state.security.sessions).toEqual(securityDefaults.sessions)
+  })
+
+  it('an unknown session changes nothing', () => {
+    const state = run(initialSettingsState, { type: 'security/signOut', sessionId: 'nope' })
+    expect(state.security.sessions).toEqual(securityDefaults.sessions)
+  })
+
+  it('formats the sign-in time as an absolute UTC time', () => {
+    expect(current!.signedInAt).toBe('2026-12-02T09:14:00Z')
+    expect(formatSignedIn(current!.signedInAt)).toBe('2 Dec 2026, 09:14 UTC')
+    expect(formatSignedIn('2026-01-09T23:05:00Z')).toBe('9 Jan 2026, 23:05 UTC')
+  })
+})
+
+describe('Notifications', () => {
+  const set = (patch: NotificationsPatch) =>
+    run(initialSettingsState, { type: 'notifications/set', patch }).notifications
+
+  it('saves the channels, in a fixed order and without repeats', () => {
+    expect(set({ channels: ['sms', 'email', 'sms'] }).channels).toEqual(['email', 'sms'])
+    expect(set({ channels: [] }).channels).toEqual([])
+  })
+
+  it('saves a time zone from the list and refuses any other', () => {
+    expect(set({ timeZone: 'Asia/Tokyo' }).timeZone).toBe('Asia/Tokyo')
+    expect(notificationsOutcome(notificationDefaults, { timeZone: 'Mars/Olympus' })).toEqual({
+      ok: false,
+      error: TIME_ZONE_REFUSED,
+    })
+    expect(set({ timeZone: 'Mars/Olympus' })).toEqual(notificationDefaults)
+  })
+
+  it('pauses until today or a later day', () => {
+    expect(set({ pauseUntil: SETTINGS_TODAY }).pauseUntil).toBe('2026-12-05')
+    expect(set({ pauseUntil: '2027-01-10' }).pauseUntil).toBe('2027-01-10')
+  })
+
+  it('refuses a pause-until day before today, or no day at all', () => {
+    for (const pauseUntil of ['2026-12-04', '2025-12-31', '', '2026-02-30', 'soon']) {
+      expect(notificationsOutcome(notificationDefaults, { pauseUntil })).toEqual({
+        ok: false,
+        error: PAUSE_REFUSED,
+      })
+      expect(set({ pauseUntil })).toEqual(notificationDefaults)
+    }
+  })
+
+  it('switches one event and leaves the others alone', () => {
+    const events = set({ events: { rolloutFails: false } }).events
+    expect(events).toEqual({ ...notificationDefaults.events, rolloutFails: false })
+  })
+
+  it('ignores an event it does not know', () => {
+    expect(set({ events: { nope: true } }).events).toEqual(notificationDefaults.events)
+  })
+
+  it('a refused change leaves every other notification setting as it was', () => {
+    const state = run(
+      initialSettingsState,
+      { type: 'notifications/set', patch: { channels: ['sms'] } },
+      { type: 'notifications/set', patch: { channels: ['email'], pauseUntil: '2026-12-01' } },
+    )
+    expect(state.notifications.channels).toEqual(['sms'])
+  })
+})
+
+describe('Data', () => {
+  it('counts days on ISO dates, across months and years', () => {
+    expect(addDays('2026-12-05', -6)).toBe('2026-11-29')
+    expect(addDays('2026-12-05', -29)).toBe('2026-11-06')
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+    expect(addDays('2028-03-01', -1)).toBe('2028-02-29')
+  })
+
+  it('the presets end today: "Last 7 days" and "Last 30 days"', () => {
+    expect(lastDaysRange(7)).toEqual({ from: '2026-11-29', to: '2026-12-05' })
+    expect(lastDaysRange(30)).toEqual({ from: '2026-11-06', to: '2026-12-05' })
+  })
+
+  it('setRange with a preset gives the expected ISO dates', () => {
+    const state = run(initialSettingsState, { type: 'data/setRange', range: lastDaysRange(7) })
+    expect(state.data.range).toEqual({ from: '2026-11-29', to: '2026-12-05' })
+    const longer = run(state, { type: 'data/setRange', range: lastDaysRange(30) })
+    expect(longer.data.range).toEqual({ from: '2026-11-06', to: '2026-12-05' })
+  })
+
+  it('keeps an incomplete range as none, and refuses a range that ends before it starts', () => {
+    expect(run(initialSettingsState, { type: 'data/setRange', range: null }).data.range).toBe(null)
+    for (const range of [
+      { from: '2026-11-30', to: '2026-11-01' },
+      { from: '2026-11-01', to: 'later' },
+    ]) {
+      expect(run(initialSettingsState, { type: 'data/setRange', range }).data.range).toEqual(
+        dataDefaults.range,
+      )
+    }
+  })
+
+  it('a rating is a whole number of stars from 0 to 5', () => {
+    const rate = (stars: number) =>
+      run(initialSettingsState, { type: 'data/rate', stars }).data.stars
+    expect(rate(4)).toBe(4)
+    expect(rate(0)).toBe(0)
+    expect(rate(7)).toBe(5)
+    expect(rate(-1)).toBe(0)
+    expect(rate(2.6)).toBe(3)
+  })
+})
+
+describe('formatDay', () => {
+  it('writes an ISO date as day, short month and year', () => {
+    expect(formatDay('2026-12-12')).toBe('12 Dec 2026')
+    expect(formatDay('2026-01-05')).toBe('5 Jan 2026')
+  })
+})
+
+describe('pickedDay', () => {
+  it('keeps the day of what the date picker gives: a date, or a date-time', () => {
+    expect(pickedDay({ toString: () => '2026-12-12' })).toBe('2026-12-12')
+    expect(pickedDay({ toString: () => '2026-12-12T00:00:00+00:00[UTC]' })).toBe('2026-12-12')
   })
 })
