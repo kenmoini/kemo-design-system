@@ -67,6 +67,7 @@ and the theme toggle. `make help` lists every target. Every target is a thin wra
 | [Deployments pages, YamlEditor and SchemaBrowser](docs/deployments-pages.md) | The list and detail pages, the CodeMirror editor and the pluggable schema browser |
 | [Blog pages](docs/blog-pages.md)                                             | Three blog variations with comments                                               |
 | [Forum pages](docs/forum-pages.md)                                           | Three forum variations: Boards, Discussions feed and Q&A desk                     |
+| [Shared pieces](docs/shared-pieces.md)                                       | The components, layouts and helpers that more than one page family uses           |
 | [Gallery](docs/gallery/README.md)                                            | A screenshot of every page, by family (`make gallery` regenerates it)             |
 
 Design specs and implementation plans for each phase live under `docs/superpowers/`.

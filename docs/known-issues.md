@@ -5,6 +5,17 @@ for triage: **Fix** (worth a cleanup task), **Document** (a known limitation or 
 here), **Drop** (by design, or not worth carrying). Once triaged, fixed rows are removed and the rest
 stay as the record. Dates are the phase that left the item.
 
+## Shared lifts (2026-12-04)
+
+| #   | Item                                                                                     | Proposed | Why                                                                               |
+| --- | ---------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
+| L1  | Three pager styles remain: the forum's shared `Pager`, `DataTable`'s and the blog grid's | Document | Different markup and behaviour; merging them would change how existing pages look |
+| L2  | The blog's topic chips and avatars keep their own markup                                 | Document | They differ from `FilterChips` and `UserAvatar` in classes and sizes              |
+| L3  | `FaqIndex` stays in `pages/console`                                                      | Document | Only the FAQ uses it; lift it when a second page needs it                         |
+| L4  | The tone-to-colour switches in the widgets are not shared                                | Document | They map different properties and have different defaults                         |
+| L5  | Five comment and reply renderers remain until the shared thread arrives with Marketplace | Document | The thread is built with its first new consumer                                   |
+| L6  | `SiteLayout` has no mobile menu yet                                                      | Document | The About page adds it; its nav hides below `md`                                  |
+
 ## Forum pages (2026-11-12)
 
 | #   | Item                                                                                                  | Proposed | Why                                                                                             |

@@ -74,6 +74,11 @@ even when the page is too short to bring it to the top.
 over a dashed `EmptyState` (`emptyMessage`, `emptyAction`) that your `children` replace. Copy
 `apps/preview/src/components/console/blank-demo.tsx` to begin one.
 
+Three more starters show the shell modes: `/blank/fill` is the Blank page in `content="fill"` (the
+content column is the full height under the top bar, with no padding or footer; the page supplies
+both), `/blank/site` is the same page in `SiteLayout`, the chrome for a site outside the console
+shell, and `/blank/site-fill` is that with `content="fill"`. See [Shared pieces](shared-pieces.md).
+
 In the preview, `/maintenance` and `/errors/401` to `/errors/503` render
 `apps/preview/src/components/status/status-demo.tsx` with the props in
 `apps/preview/src/lib/mock-status.ts`; `apps/preview/src/app/not-found.tsx` and `error.tsx` are the

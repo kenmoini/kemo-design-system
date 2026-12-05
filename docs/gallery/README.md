@@ -14,7 +14,7 @@ To add a page or component, add it to `apps/preview/gallery/manifest.ts` and run
 | --- | --- | --- |
 | [Auth pages](#auth-pages) | 4 | [Auth pages](../auth-pages.md) |
 | [Dashboard](#dashboard) | 2 | [Dashboard](../dashboard.md) |
-| [Status pages and console pages](#status-pages-and-console-pages) | 10 | [Status pages and console pages](../status-pages.md) |
+| [Status pages and console pages](#status-pages-and-console-pages) | 16 | [Status pages and console pages](../status-pages.md) |
 | [Access page](#access-page) | 20 | [Access page](../access-page.md) |
 | [Deployments pages](#deployments-pages) | 10 | [Deployments pages](../deployments-pages.md) |
 | [Blog pages](#blog-pages) | 12 | [Blog pages](../blog-pages.md) |
@@ -49,7 +49,7 @@ The application shell (top bar, side navigation, page header and footer) around 
 
 ## Status pages and console pages
 
-The bare status pages (401, 403, 404, 500, 503 and Maintenance, forced dark on the muted gradient, so captured once) and the console pages rendered inside the shell (FAQ and the Blank page). Guide: [Status pages and console pages](../status-pages.md).
+The bare status pages (401, 403, 404, 500, 503 and Maintenance, forced dark on the muted gradient, so captured once) and the console pages rendered inside the shell (FAQ and the Blank page), then the full-height and standalone-site starters. Guide: [Status pages and console pages](../status-pages.md).
 
 <table>
 <tr>
@@ -71,6 +71,18 @@ The bare status pages (401, 403, 404, 500, 503 and Maintenance, forced dark on t
 <tr>
 <td width="50%" valign="top"><a href="status/blank.png"><img src="status/blank.png" width="420" alt="Blank page"></a><br><strong>Blank page</strong> · <code>/blank</code></td>
 <td width="50%" valign="top"><a href="status/blank.dark.png"><img src="status/blank.dark.png" width="420" alt="Blank page (dark)"></a><br><strong>Blank page (dark)</strong> · <code>/blank</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="status/blank-fill.png"><img src="status/blank-fill.png" width="420" alt="Blank page: full height"></a><br><strong>Blank page: full height</strong> · <code>/blank/fill</code></td>
+<td width="50%" valign="top"><a href="status/blank-fill.dark.png"><img src="status/blank-fill.dark.png" width="420" alt="Blank page: full height (dark)"></a><br><strong>Blank page: full height (dark)</strong> · <code>/blank/fill</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="status/site-blank.png"><img src="status/site-blank.png" width="420" alt="Standalone blank page"></a><br><strong>Standalone blank page</strong> · <code>/blank/site</code></td>
+<td width="50%" valign="top"><a href="status/site-blank.dark.png"><img src="status/site-blank.dark.png" width="420" alt="Standalone blank page (dark)"></a><br><strong>Standalone blank page (dark)</strong> · <code>/blank/site</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="status/site-blank-fill.png"><img src="status/site-blank-fill.png" width="420" alt="Standalone blank page: full height"></a><br><strong>Standalone blank page: full height</strong> · <code>/blank/site-fill</code></td>
+<td width="50%" valign="top"><a href="status/site-blank-fill.dark.png"><img src="status/site-blank-fill.dark.png" width="420" alt="Standalone blank page: full height (dark)"></a><br><strong>Standalone blank page: full height (dark)</strong> · <code>/blank/site-fill</code></td>
 </tr>
 </table>
 

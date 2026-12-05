@@ -93,7 +93,7 @@ export const families: GalleryFamily[] = [
     id: 'status',
     title: 'Status pages and console pages',
     description:
-      'The bare status pages (401, 403, 404, 500, 503 and Maintenance, forced dark on the muted gradient, so captured once) and the console pages rendered inside the shell (FAQ and the Blank page).',
+      'The bare status pages (401, 403, 404, 500, 503 and Maintenance, forced dark on the muted gradient, so captured once) and the console pages rendered inside the shell (FAQ and the Blank page), then the full-height and standalone-site starters.',
     guide: '../status-pages.md',
     shots: [
       { id: '401', title: '401 Unauthorized', route: '/errors/401', themes: forcedDark },
@@ -104,6 +104,13 @@ export const families: GalleryFamily[] = [
       { id: 'maintenance', title: 'Maintenance', route: '/maintenance', themes: forcedDark },
       { id: 'faq', title: 'FAQ', route: '/faq' },
       { id: 'blank', title: 'Blank page', route: '/blank' },
+      { id: 'blank-fill', title: 'Blank page: full height', route: '/blank/fill' },
+      { id: 'site-blank', title: 'Standalone blank page', route: '/blank/site' },
+      {
+        id: 'site-blank-fill',
+        title: 'Standalone blank page: full height',
+        route: '/blank/site-fill',
+      },
     ],
   },
   {
