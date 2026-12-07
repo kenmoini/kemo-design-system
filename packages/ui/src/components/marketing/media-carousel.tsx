@@ -1,9 +1,10 @@
 'use client'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
-import { type ReactNode, useSyncExternalStore } from 'react'
-import { css } from '../../../styled-system/css'
+import { type MouseEvent, type ReactNode, useSyncExternalStore } from 'react'
+import { css, cva } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
 import { MEDIA_LG, MEDIA_MD, useMediaQuery } from '../../layouts/app-shell/use-media-query'
+import { ariaDisabledOutline } from '../../lib/aria-disabled'
 import type { BlogCoverSpec } from '../../lib/blog-types'
 import { BlogCover } from '../blog-cover/blog-cover'
 import { Carousel, Heading, IconButton } from '../ui'
@@ -27,8 +28,13 @@ export interface MediaCarouselProps {
   slides: MediaCarouselSlide[]
 }
 
-// Ark's own names are "Previous slide" and "Next slide"; these buttons move a whole page.
-const TRANSLATIONS = { prevTrigger: 'Previous slides', nextTrigger: 'Next slides' }
+// Ark's own names are "Previous slide", "Next slide" and "Go to slide N"; these move a whole page,
+// and a dot stands for a page.
+const TRANSLATIONS = {
+  prevTrigger: 'Previous slides',
+  nextTrigger: 'Next slides',
+  indicator: (index: number) => `Go to page ${index + 1}`,
+}
 
 const root = css({ gap: '0' })
 
@@ -45,8 +51,44 @@ const group = css({
   focusVisibleRing: 'outside',
 })
 
-// The current dot is also wider, so the page is not shown by colour alone.
-const dots = css({ justifyContent: 'center', mt: '4', '& [data-current]': { w: '5' } })
+// The dots' row is as tall as a dot and is there from the first paint wherever there will be dots,
+// so filling it after mount moves nothing. Where one page holds every slide (two slides from `md`,
+// three from `lg`) there are never dots, and it only hides. The current dot is also wider, so the
+// page is not shown by colour alone.
+const dotRow = cva({
+  base: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: '3',
+    h: '2.5',
+    mt: '4',
+    '& [data-current]': { w: '5' },
+  },
+  variants: {
+    onePageFrom: {
+      md: { display: { base: 'flex', md: 'none' } },
+      lg: { display: { base: 'flex', lg: 'none' } },
+      never: { display: 'flex' },
+    },
+  },
+})
+
+/**
+ * At its end an arrow is off through `aria-disabled`, not `disabled`, so a focused arrow keeps
+ * focus when it reaches the end (Ark's own `disabled` is overridden). It looks off (the button
+ * recipe's disabled style matches `aria-disabled`; the class drops the hover tint), and a press does
+ * nothing: this handler runs before Ark's, which skips a prevented event.
+ */
+function arrow(off: boolean) {
+  return {
+    disabled: false,
+    'aria-disabled': off || undefined,
+    className: off ? ariaDisabledOutline : undefined,
+    onClick: (event: MouseEvent) => {
+      if (off) event.preventDefault()
+    },
+  }
+}
 
 const subscribeToNothing = () => () => {}
 
@@ -75,14 +117,26 @@ export function MediaCarousel({ id, label, eyebrow, title, slides }: MediaCarous
   // changes then.
   const perPage = !hydrated || lg ? 3 : md ? 2 : 1
 
+  // Ark is told one slide a page and `perPage` a move, because it counts pages twice and the two
+  // counts must agree:
+  // - Before mount (the server HTML and the hydrating render) it seeds the count from its props: a
+  //   page starts at every `slidesPerMove`-th slide and counts while start + `slidesPerPage` is at
+  //   most the slide count. With `slidesPerPage` 1 every start below the count counts.
+  // - After mount it measures: the scroll-snap positions of the slides it marks
+  //   `scroll-snap-align: start` (every `slidesPerMove`-th), clamped to the item group's scroll
+  //   range and deduplicated, so a last, partial page counts (it is the scroll's end).
+  // Both are ceil(slides / perPage), so the server's dots and arrows are already final. With
+  // `slidesPerPage` = `perPage` the seed would drop a partial last page (four slides at three a
+  // page: one page, then two after mount). `slidesPerPage` does nothing else here: it only sets the
+  // root's `--slides-per-page`, which the item group's widths (above) do not read.
+  //
+  // Off the current page Ark sets `aria-hidden="true"` on each slide its IntersectionObserver does
+  // not report at least 60% in view (and on every slide before mount). That hides them from
+  // assistive technology, not from Tab, but the slides hold nothing focusable (a cover and a
+  // caption): the item group is their one tab stop (Ark gives it `tabindex="0"` when it holds
+  // nothing tabbable), and while it has focus the arrow keys page.
   return (
     <MarketingSection id={id}>
-      {/* Ark counts pages twice: before mount from `slideCount`, `slidesPerMove` and
-          `slidesPerPage` (a page counts only if it is full), and after mount from the slides'
-          scroll-snap positions (a last, partial page counts). With one slide a page and `perPage`
-          a move, both counts are ceil(slides / perPage), so the server's dots and disabled buttons
-          are final; the snap points (every `perPage`-th slide) are the same either way. The
-          widths come from CSS (above), not from `slidesPerPage`. */}
       <Carousel.Root
         aria-label={label}
         className={root}
@@ -110,18 +164,22 @@ export function MediaCarousel({ id, label, eyebrow, title, slides }: MediaCarous
               {title}
             </Heading>
           </styled.div>
-          <styled.div display="flex" gap="2" flexShrink="0">
-            <Carousel.PrevTrigger asChild>
-              <IconButton variant="outline" size="sm">
-                <ChevronLeftIcon />
-              </IconButton>
-            </Carousel.PrevTrigger>
-            <Carousel.NextTrigger asChild>
-              <IconButton variant="outline" size="sm">
-                <ChevronRightIcon />
-              </IconButton>
-            </Carousel.NextTrigger>
-          </styled.div>
+          <Carousel.Context>
+            {(carousel) => (
+              <styled.div display="flex" gap="2" flexShrink="0">
+                <Carousel.PrevTrigger asChild {...arrow(!carousel.canScrollPrev)}>
+                  <IconButton variant="outline" size="sm">
+                    <ChevronLeftIcon />
+                  </IconButton>
+                </Carousel.PrevTrigger>
+                <Carousel.NextTrigger asChild {...arrow(!carousel.canScrollNext)}>
+                  <IconButton variant="outline" size="sm">
+                    <ChevronRightIcon />
+                  </IconButton>
+                </Carousel.NextTrigger>
+              </styled.div>
+            )}
+          </Carousel.Context>
         </styled.div>
         <Carousel.ItemGroup className={group}>
           {slides.map((slide, index) => (
@@ -152,11 +210,30 @@ export function MediaCarousel({ id, label, eyebrow, title, slides }: MediaCarous
             </Carousel.Item>
           ))}
         </Carousel.ItemGroup>
-        <Carousel.Context>
-          {(carousel) =>
-            carousel.pageSnapPoints.length > 1 ? <Carousel.IndicatorGroup className={dots} /> : null
-          }
-        </Carousel.Context>
+        {slides.length > 1 ? (
+          <Carousel.Context>
+            {(carousel) => (
+              // Park's IndicatorGroup renders its own dots, with no way to mark the current one for
+              // assistive technology, so the group takes Ark's props (its arrow-key paging) here.
+              <div
+                {...carousel.getIndicatorGroupProps()}
+                className={dotRow({
+                  onePageFrom: slides.length <= 2 ? 'md' : slides.length <= 3 ? 'lg' : 'never',
+                })}
+              >
+                {carousel.pageSnapPoints.length > 1
+                  ? carousel.pageSnapPoints.map((_, index) => (
+                      <Carousel.Indicator
+                        key={index}
+                        index={index}
+                        aria-current={index === carousel.page ? 'true' : undefined}
+                      />
+                    ))
+                  : null}
+              </div>
+            )}
+          </Carousel.Context>
+        ) : null}
       </Carousel.Root>
     </MarketingSection>
   )

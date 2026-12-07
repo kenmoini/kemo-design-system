@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { hydrateRoot, type Root } from 'react-dom/client'
+import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, type MockInstance, vi } from 'vitest'
 import { MEDIA_LG, MEDIA_MD } from '../../layouts/app-shell/use-media-query'
@@ -17,9 +18,9 @@ const CAPTIONS = [
 ]
 
 function slides(count: number): MediaCarouselSlide[] {
-  return CAPTIONS.slice(0, count).map((caption, index) => ({
+  return Array.from({ length: count }, (_, index) => ({
     cover: { preset: ((index % 6) + 1) as 1 | 2 | 3 | 4 | 5 | 6 },
-    caption,
+    caption: CAPTIONS[index] ?? `Slide ${index + 1}`,
   }))
 }
 
@@ -89,9 +90,58 @@ function viewport(perPage: 1 | 2 | 3) {
   )
 }
 
-const dots = () => screen.queryAllByRole('button', { name: /^Go to slide/ })
-const previous = () => screen.getByRole('button', { name: 'Previous slides' })
-const next = () => screen.getByRole('button', { name: 'Next slides' })
+const DOT = /^Go to page/
+const dots = (host: HTMLElement = document.body) =>
+  within(host).queryAllByRole('button', { name: DOT })
+const previous = (host: HTMLElement = document.body) =>
+  within(host).getByRole('button', { name: 'Previous slides' })
+const next = (host: HTMLElement = document.body) =>
+  within(host).getByRole('button', { name: 'Next slides' })
+
+/** An arrow at an end is off through `aria-disabled` and stays focusable (no native `disabled`). */
+function expectOff(button: HTMLElement) {
+  expect(button).toHaveAttribute('aria-disabled', 'true')
+  expect(button).toBeEnabled()
+}
+
+function expectOn(button: HTMLElement) {
+  expect(button).not.toHaveAttribute('aria-disabled')
+  expect(button).toBeEnabled()
+}
+
+/** The current page, 1-based, as the dots say it: `aria-current="true"` on that dot alone. */
+function expectPage(page: number, host: HTMLElement = document.body) {
+  const found = dots(host)
+  expect(found.map((dot) => dot.getAttribute('aria-current'))).toEqual(
+    found.map((_, index) => (index === page - 1 ? 'true' : null)),
+  )
+}
+
+// Hydrated roots are not Testing Library's, so its cleanup does not unmount them.
+let hydrated: { root?: Root; host: HTMLElement }[] = []
+afterEach(() => {
+  for (const { root, host } of hydrated) {
+    act(() => root?.unmount())
+    host.remove()
+  }
+  hydrated = []
+})
+
+/** Renders `ui` to HTML (kept as `server`), then hydrates it in the document (`host`). */
+async function serverThenHydrate(ui: ReactElement) {
+  const host = document.createElement('div')
+  host.innerHTML = renderToString(ui)
+  const server = host.cloneNode(true) as HTMLElement
+  document.body.append(host)
+  const entry: (typeof hydrated)[number] = { host }
+  hydrated.push(entry)
+  const recovered: unknown[] = []
+  await act(async () => {
+    entry.root = hydrateRoot(host, ui, { onRecoverableError: (error) => recovered.push(error) })
+  })
+  await act(async () => {})
+  return { server, host, recovered }
+}
 
 describe('MediaCarousel', () => {
   it('is a region named by label, holding the heading row with the two buttons at its end', () => {
@@ -114,28 +164,67 @@ describe('MediaCarousel', () => {
     ).toBeTruthy()
   })
 
-  it('at lg, six slides are two pages: two dots, the first current, Previous disabled', async () => {
+  it('at lg, six slides are two pages: dots named by page, the first current, Previous off', async () => {
     viewport(3)
     render(<MediaCarousel {...heading} slides={slides(6)} />)
     await waitFor(() => expect(dots()).toHaveLength(2))
-    expect(dots()[0]).toHaveAttribute('data-current')
-    expect(previous()).toBeDisabled()
-    expect(next()).toBeEnabled()
+    expect(dots().map((dot) => dot.getAttribute('aria-label'))).toEqual([
+      'Go to page 1',
+      'Go to page 2',
+    ])
+    expectPage(1)
+    expectOff(previous())
+    expectOn(next())
   })
 
-  it('Next slides moves to page two and disables itself; a dot returns to page one', async () => {
+  it('Next slides moves to page two and turns itself off; a dot returns to page one', async () => {
     viewport(3)
     const user = userEvent.setup()
     render(<MediaCarousel {...heading} slides={slides(6)} />)
     await waitFor(() => expect(dots()).toHaveLength(2))
     await user.click(next())
-    await waitFor(() => expect(dots()[1]).toHaveAttribute('data-current'))
-    expect(dots()[0]).not.toHaveAttribute('data-current')
-    expect(next()).toBeDisabled()
-    expect(previous()).toBeEnabled()
-    await user.click(screen.getByRole('button', { name: 'Go to slide 1' }))
-    await waitFor(() => expect(dots()[0]).toHaveAttribute('data-current'))
-    expect(previous()).toBeDisabled()
+    await waitFor(() => expectPage(2))
+    expectOff(next())
+    expectOn(previous())
+    await user.click(screen.getByRole('button', { name: 'Go to page 1' }))
+    await waitFor(() => expectPage(1))
+    expectOff(previous())
+  })
+
+  it('focus stays on Next slides when it reaches the last page', async () => {
+    viewport(3)
+    const user = userEvent.setup()
+    render(<MediaCarousel {...heading} slides={slides(6)} />)
+    await waitFor(() => expect(dots()).toHaveLength(2))
+    act(() => next().focus())
+    await user.keyboard('{Enter}')
+    await waitFor(() => expectPage(2))
+    expectOff(next())
+    expect(next()).toHaveFocus()
+  })
+
+  it('an arrow that is off does nothing when clicked or pressed with Enter or Space', async () => {
+    viewport(3)
+    const user = userEvent.setup()
+    render(<MediaCarousel {...heading} slides={slides(6)} />)
+    await waitFor(() => expect(dots()).toHaveLength(2))
+    expectOff(previous())
+    await user.click(previous())
+    act(() => previous().focus())
+    await user.keyboard('{Enter}')
+    await user.keyboard(' ')
+    await act(async () => {})
+    expectPage(1)
+    expectOff(previous())
+    await user.click(next())
+    await waitFor(() => expectPage(2))
+    await user.click(next())
+    act(() => next().focus())
+    await user.keyboard('{Enter}')
+    await user.keyboard(' ')
+    await act(async () => {})
+    expectPage(2)
+    expectOff(next())
   })
 
   it('with the slides focused, the arrow keys move a page', async () => {
@@ -146,21 +235,21 @@ describe('MediaCarousel', () => {
     await waitFor(() => expect(group).toHaveAttribute('tabindex', '0'))
     act(() => group.focus())
     await user.keyboard('{ArrowRight}')
-    await waitFor(() => expect(dots()[1]).toHaveAttribute('data-current'))
+    await waitFor(() => expectPage(2))
     await user.keyboard('{ArrowLeft}')
-    await waitFor(() => expect(dots()[0]).toHaveAttribute('data-current'))
+    await waitFor(() => expectPage(1))
   })
 
-  it('at lg, three slides fill one page: no dots and both buttons disabled', async () => {
+  it('at lg, three slides fill one page: no dots and both arrows off', async () => {
     viewport(3)
     render(<MediaCarousel {...heading} slides={slides(3)} />)
     await act(async () => {})
     expect(dots()).toHaveLength(0)
-    expect(previous()).toBeDisabled()
-    expect(next()).toBeDisabled()
+    expectOff(previous())
+    expectOff(next())
   })
 
-  it('one or two slides: no empty page, no dots, both buttons disabled, at every width', async () => {
+  it('one or two slides: no empty page, no dots, both arrows off, at every width', async () => {
     const cases = [
       [3, 1],
       [3, 2],
@@ -173,8 +262,8 @@ describe('MediaCarousel', () => {
       const { unmount } = render(<MediaCarousel {...heading} slides={slides(count)} />)
       await act(async () => {})
       expect(dots()).toHaveLength(0)
-      expect(previous()).toBeDisabled()
-      expect(next()).toBeDisabled()
+      expectOff(previous())
+      expectOff(next())
       expect(document.querySelectorAll('[data-part=item]')).toHaveLength(count)
       unmount()
     }
@@ -202,6 +291,25 @@ describe('MediaCarousel', () => {
     ])
   })
 
+  it('reserves the dot row from the first paint, hidden only where one page holds every slide', () => {
+    // One a page below `md`, two from `md`, three from `lg`: the row is needed below `md` from two
+    // slides, from `md` from three, from `lg` from four.
+    const hidden = { 1: null, 2: ['md:d_none'], 3: ['lg:d_none'], 4: [], 7: [] } as const
+    for (const [count, expected] of Object.entries(hidden)) {
+      viewport(3)
+      const { unmount } = render(<MediaCarousel {...heading} slides={slides(Number(count))} />)
+      const row = document.querySelector('[data-part=indicator-group]')
+      if (expected === null) {
+        expect(row).toBeNull()
+      } else {
+        const classes = row!.className.split(/\s+/)
+        expect(classes).toEqual(expect.arrayContaining(['d_flex', 'h_2.5']))
+        expect(classes.filter((name) => name.includes('d_none'))).toEqual(expected)
+      }
+      unmount()
+    }
+  })
+
   it('renders the same server HTML at every width', () => {
     viewport(1)
     const phone = renderToString(<MediaCarousel {...heading} slides={slides(6)} />)
@@ -211,58 +319,40 @@ describe('MediaCarousel', () => {
 
   it('hydrates at lg without a warning, the server HTML already showing the final page', async () => {
     viewport(3)
-    const ui = <MediaCarousel {...heading} slides={slides(6)} />
-    const host = document.createElement('div')
-    host.innerHTML = renderToString(ui)
-    expect(within(host).getAllByRole('button', { name: /^Go to slide/ })).toHaveLength(2)
-    expect(within(host).getByRole('button', { name: 'Previous slides' })).toBeDisabled()
-    expect(within(host).getByRole('button', { name: 'Next slides' })).toBeEnabled()
-    document.body.append(host)
-    const recovered: unknown[] = []
-    let root: Root | undefined
-    await act(async () => {
-      root = hydrateRoot(host, ui, { onRecoverableError: (error) => recovered.push(error) })
-    })
-    await act(async () => {})
-    expect(recovered).toEqual([])
-    expect(within(host).getAllByRole('button', { name: /^Go to slide/ })).toHaveLength(2)
-    expect(within(host).getByRole('button', { name: 'Previous slides' })).toBeDisabled()
-    expect(within(host).getByRole('button', { name: 'Next slides' })).toBeEnabled()
-    act(() => root?.unmount())
-    host.remove()
+    const page = await serverThenHydrate(<MediaCarousel {...heading} slides={slides(6)} />)
+    for (const host of [page.server, page.host]) {
+      expect(dots(host)).toHaveLength(2)
+      expectPage(1, host)
+      expectOff(previous(host))
+      expectOn(next(host))
+    }
+    expect(page.recovered).toEqual([])
   })
 
   it('hydrates at md without a warning, then takes two slides a page', async () => {
     viewport(2)
-    const ui = <MediaCarousel {...heading} slides={slides(6)} />
-    const host = document.createElement('div')
-    host.innerHTML = renderToString(ui)
-    expect(within(host).getAllByRole('button', { name: /^Go to slide/ })).toHaveLength(2)
-    document.body.append(host)
-    const recovered: unknown[] = []
-    let root: Root | undefined
-    await act(async () => {
-      root = hydrateRoot(host, ui, { onRecoverableError: (error) => recovered.push(error) })
-    })
-    await waitFor(() =>
-      expect(within(host).getAllByRole('button', { name: /^Go to slide/ })).toHaveLength(3),
-    )
-    expect(recovered).toEqual([])
-    act(() => root?.unmount())
-    host.remove()
+    const page = await serverThenHydrate(<MediaCarousel {...heading} slides={slides(6)} />)
+    expect(dots(page.server)).toHaveLength(2)
+    await waitFor(() => expect(dots(page.host)).toHaveLength(3))
+    expect(page.recovered).toEqual([])
+  })
+
+  it('at phone width, two slides: the server sends the row empty, and the dots fill it', async () => {
+    viewport(1)
+    const page = await serverThenHydrate(<MediaCarousel {...heading} slides={slides(2)} />)
+    expect(page.server.querySelector('[data-part=indicator-group]')).not.toBeNull()
+    expect(dots(page.server)).toHaveLength(0)
+    await waitFor(() => expect(dots(page.host)).toHaveLength(2))
+    expect(page.recovered).toEqual([])
   })
 
   it('counts a last partial page from the server on: four slides at lg are two pages', async () => {
     viewport(3)
-    const ui = <MediaCarousel {...heading} slides={slides(4)} />
-    const host = document.createElement('div')
-    host.innerHTML = renderToString(ui)
-    expect(within(host).getAllByRole('button', { name: /^Go to slide/ })).toHaveLength(2)
-    expect(within(host).getByRole('button', { name: 'Next slides' })).toBeEnabled()
-    render(ui)
-    await act(async () => {})
-    expect(dots()).toHaveLength(2)
-    expect(next()).toBeEnabled()
+    const page = await serverThenHydrate(<MediaCarousel {...heading} slides={slides(4)} />)
+    for (const host of [page.server, page.host]) {
+      expect(dots(host)).toHaveLength(2)
+      expectOn(next(host))
+    }
   })
 
   it('a slide is a figure captioned by its caption; an image slide also keeps its alt', () => {
