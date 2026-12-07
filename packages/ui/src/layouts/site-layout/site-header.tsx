@@ -34,6 +34,10 @@ const bar = cva({
       true: {
         // `main` starts under the bar: the bar keeps its height but takes none from the flow.
         mb: '-14',
+        // Pinned only once measured. Until then (the server HTML, or no script at all) the bar sits
+        // in the same place in the flow but scrolls away with the hero, so a page opened at a hash
+        // or part way down never shows the clear bar over the content under it.
+        '&:not([data-measured])': { position: 'relative' },
         // The clear look, written once and selected two ways: `data-clear` once script has measured,
         // and before that (the server HTML) whenever `main` holds a hero end. The class that forces
         // Park's dark mode (`NIGHT_MODE`) is on the bar in both cases.
@@ -54,16 +58,16 @@ const bar = cva({
 
 /**
  * Whether the bar is clear: the first hero end in `main` is below the bar's lower edge. `null` until
- * measured, which is the server HTML and the first client render; CSS styles the bar until then.
- * Re-measured when `main`'s content adds or removes a hero end.
+ * measured, which is the server HTML and the first client render; CSS styles the bar until then,
+ * and does not pin it. Re-measured when `main`'s content adds or removes a hero end.
  */
 function useClearBar(header: RefObject<HTMLElement | null>, active: boolean) {
   const [clear, setClear] = useState<boolean | null>(null)
   useEffect(() => {
     if (!active) return
-    const bar = header.current
-    const main = bar?.parentElement?.querySelector(':scope > main')
-    if (!bar || !main) {
+    const node = header.current
+    const main = node?.parentElement?.querySelector(':scope > main')
+    if (!node || !main) {
       setClear(false)
       return
     }
@@ -85,10 +89,10 @@ function useClearBar(header: RefObject<HTMLElement | null>, active: boolean) {
         (entries) => {
           const entry = entries.at(-1)
           if (!entry) return
-          const edge = entry.rootBounds?.top ?? bar.getBoundingClientRect().bottom
+          const edge = entry.rootBounds?.top ?? node.getBoundingClientRect().bottom
           setClear(entry.boundingClientRect.top >= edge)
         },
-        { rootMargin: `-${bar.offsetHeight}px 0px ${BELOW_THE_FOLD} 0px` },
+        { rootMargin: `-${node.offsetHeight}px 0px ${BELOW_THE_FOLD} 0px` },
       )
       observer.observe(next)
     }
@@ -117,9 +121,10 @@ function useScrolled(active: boolean) {
 }
 
 /**
- * The top bar of `SiteLayout`: today's solid bar in `static`; pinned in `sticky` and `overlay`, with
- * a shadow once the page scrolls; in `overlay`, clear and forced dark while a hero end in `main` is
- * below it. `contained` centres its content in a row at `SITE_MAX_W`.
+ * The top bar of `SiteLayout`: today's solid bar in `static`; pinned in `sticky`, and in `overlay`
+ * once script has measured it, with a shadow once the page scrolls; in `overlay`, clear and forced
+ * dark while a hero end in `main` is below it. `contained` centres its content in a row at
+ * `SITE_MAX_W`.
  */
 export function SiteHeader({
   mode,

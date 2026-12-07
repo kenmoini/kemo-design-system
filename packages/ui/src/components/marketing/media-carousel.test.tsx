@@ -240,6 +240,19 @@ describe('MediaCarousel', () => {
     await waitFor(() => expectPage(1))
   })
 
+  it('with a dot focused, the arrow keys move a page', async () => {
+    // The dots' group takes Ark's group props on a plain `div` (its key handling), not Park's part.
+    viewport(3)
+    const user = userEvent.setup()
+    render(<MediaCarousel {...heading} slides={slides(6)} />)
+    await waitFor(() => expect(dots()).toHaveLength(2))
+    act(() => screen.getByRole('button', { name: 'Go to page 1' }).focus())
+    await user.keyboard('{ArrowRight}')
+    await waitFor(() => expectPage(2))
+    await user.keyboard('{ArrowLeft}')
+    await waitFor(() => expectPage(1))
+  })
+
   it('at lg, three slides fill one page: no dots and both arrows off', async () => {
     viewport(3)
     render(<MediaCarousel {...heading} slides={slides(3)} />)

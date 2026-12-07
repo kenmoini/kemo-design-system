@@ -230,9 +230,24 @@ describe('AboutPage', () => {
       })
   })
 
-  it('the story figure is named by its caption; a photo cover uses its alt', () => {
+  it('trims the team to the first six below lg and the first four below md', () => {
+    renderPage()
+    const team = screen.getByRole('heading', { name: 'The people' }).closest('section')!
+    const classes = team.querySelector('ul')!.className
+    expect(classes).toContain('[&_>_li:nth-child(n_+_5)]:mdDown:d_none')
+    expect(classes).toContain('[&_>_li:nth-child(n_+_7)]:lgDown:d_none')
+  })
+
+  it('the story figure is captioned by its own figcaption; a photo cover uses its alt', () => {
     const view = renderPage()
-    expect(screen.getByRole('figure', { name: 'The first office' })).toBeInTheDocument()
+    // A browser names a figure from its figcaption (jsdom does not compute it): the caption is the
+    // figure's own, and no `aria-labelledby` repeats it.
+    const caption = screen.getByText('The first office')
+    expect(caption.tagName).toBe('FIGCAPTION')
+    const figure = caption.parentElement!
+    expect(figure.tagName).toBe('FIGURE')
+    expect(figure.closest('section')).toHaveAttribute('id', 'story')
+    expect(figure).not.toHaveAttribute('aria-labelledby')
     view.unmount()
     renderPage({
       ...testContent,

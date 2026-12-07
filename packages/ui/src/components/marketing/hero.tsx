@@ -14,7 +14,11 @@ export interface HeroProps {
   lede?: ReactNode
   /** Nodes (buttons) laid out in a row; stacked full width on phones. */
   actions?: ReactNode
-  /** `night` is the Nightfall gradient, forced dark; `plain` follows the theme. */
+  /**
+   * `night` is the Nightfall gradient, forced dark; `plain` follows the theme. Only a night hero
+   * renders the `SiteHeroEnd` marker, so under `header="overlay"` a plain hero gets the solid bar
+   * (the clear bar is forced dark: its light text would sit on a light plain hero).
+   */
   tone?: 'night' | 'plain'
   align?: 'center' | 'start'
   /** Leaves room at the bottom for a `StatsBand overlap` pulled up over the hero. */
@@ -98,7 +102,7 @@ export function Hero({
           ) : null}
         </styled.div>
         {/* Outside the gapped stack: a zero-height marker must not add a gap. */}
-        <SiteHeroEnd />
+        {tone === 'night' ? <SiteHeroEnd /> : null}
       </styled.div>
     </styled.div>
   )

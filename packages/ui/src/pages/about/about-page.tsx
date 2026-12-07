@@ -109,7 +109,7 @@ export function AboutPage({
               title={team.title}
               description={team.description}
             />
-            <TeamGrid people={team.people} />
+            <TeamGrid people={team.people} trim />
           </MarketingSection>
         ) : null}
         {testimonial ? (

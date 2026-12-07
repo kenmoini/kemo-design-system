@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { stubLayout } from '../../test/layout'
@@ -110,6 +110,47 @@ describe('BlogLayout', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await user.click(screen.getByRole('button', { name: 'Subscribe' }))
     expect(await screen.findByLabelText('Email')).toHaveValue('')
+  })
+
+  it('keeps the desktop bar as it was and ends it with the menu button, hidden from md', () => {
+    render(
+      <BlogLayout
+        {...base}
+        onSubscribe={async () => {}}
+        nav={[
+          { label: 'Posts', href: '/blog', current: true },
+          { label: 'About', href: '/about' },
+        ]}
+      >
+        x
+      </BlogLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    const nav = within(banner).getByRole('navigation', { name: 'Blog' })
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Posts', 'About'])
+    // The bar shows its links from md; below, the menu holds them.
+    expect(nav).toHaveClass('d_none', 'md:d_flex')
+    const subscribe = within(banner).getByRole('button', { name: 'Subscribe' })
+    // Subscribe shows at every width, as before: no actions box hides it below md.
+    expect(banner.querySelector('[data-actions-from]')).toBeNull()
+    const menu = within(banner).getByRole('button', { name: 'Open menu' })
+    expect(menu).toHaveClass('hide_md')
+    const order = [
+      within(banner).getByRole('link', { name: 'Skip to content' }),
+      within(banner).getByRole('link', { name: /Kemo/ }),
+      nav,
+      subscribe,
+      menu,
+    ]
+    order.slice(1).forEach((node, i) => {
+      expect(
+        order[i]!.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
   })
 
   it('routes links through the host link component', () => {

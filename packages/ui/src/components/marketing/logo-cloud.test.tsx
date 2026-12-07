@@ -31,4 +31,13 @@ describe('LogoCloud', () => {
     expect(list.className).toContain('rg_4')
     expect(list.className).toContain('cg_3')
   })
+
+  it('keeps its list role in Safari and wraps its row from md', () => {
+    render(<LogoCloud label="L" logos={[{ name: 'A' }, { name: 'B' }]} />)
+    const list = screen.getByRole('list', { name: 'L' })
+    // A list-style-none list outside a `nav` loses its semantics in Safari without the role.
+    expect(list).toHaveAttribute('role', 'list')
+    // Many or long names wrap to a second row instead of overflowing the section.
+    expect(list).toHaveClass('md:d_flex', 'md:flex-wrap_wrap')
+  })
 })

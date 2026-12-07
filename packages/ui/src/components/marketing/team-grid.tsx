@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css'
+import { css, cx } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
 import { hashPreset } from '../../lib/cover-preset'
 import { BlogCover } from '../blog-cover/blog-cover'
@@ -17,6 +17,11 @@ export interface TeamPerson {
 
 export interface TeamGridProps {
   people: TeamPerson[]
+  /**
+   * Shows the first six people below `lg` and the first four below `md` (everyone from `lg`).
+   * Default `false`: everyone at every width.
+   */
+  trim?: boolean
 }
 
 /** A stable gradient preset (1 to 6) for a name: the same name always gets the same one. */
@@ -33,9 +38,6 @@ export function initialsOf(name: string): string {
   return (first + last).toUpperCase()
 }
 
-// Eight tiles at desktop; six from `md` to `lg`; the first four on phones. Rules only hide (range
-// conditions), never re-show, so none can undo another. The extra tiles are
-// `display: none` (out of the accessibility tree), by position, so server and client markup match.
 const grid = css({
   display: 'grid',
   listStyle: 'none',
@@ -44,15 +46,21 @@ const grid = css({
   gridTemplateColumns: { base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' },
   columnGap: { base: '3', md: '4' },
   rowGap: { base: '4', md: '6' },
+})
+
+// With `trim`: everyone from `lg`; the first six from `md` to `lg`; the first four on phones. Rules
+// only hide (range conditions), never re-show, so none can undo another. The extra tiles are
+// `display: none` (out of the accessibility tree), by position, so server and client markup match.
+const trimmed = css({
   '& > li:nth-child(n + 5)': { display: { mdDown: 'none' } },
   '& > li:nth-child(n + 7)': { display: { lgDown: 'none' } },
 })
 
 /** Portrait tiles (gradient with initials, or a photo), then the name and "role · place". */
-export function TeamGrid({ people }: TeamGridProps) {
+export function TeamGrid({ people, trim = false }: TeamGridProps) {
   if (people.length === 0) return null
   return (
-    <ul role="list" className={grid}>
+    <ul role="list" className={cx(grid, trim && trimmed)}>
       {people.map((person, index) => (
         <styled.li key={`${index}-${person.name}`} minW="0">
           <styled.div position="relative" h={{ base: '28', md: '36' }}>
@@ -79,7 +87,7 @@ export function TeamGrid({ people }: TeamGridProps) {
           <styled.b display="block" textStyle="md" fontWeight="medium" mt="2">
             {person.name}
           </styled.b>
-          <styled.span display="block" textStyle="sm" color="fg.subtle">
+          <styled.span display="block" textStyle="sm" color="fg.muted">
             {person.location ? `${person.role} · ${person.location}` : person.role}
           </styled.span>
         </styled.li>

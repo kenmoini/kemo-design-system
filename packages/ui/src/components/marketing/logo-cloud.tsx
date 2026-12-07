@@ -15,7 +15,10 @@ export interface LogoCloudProps {
   logos: LogoCloudItem[]
 }
 
-/** Customer logos under a centred eyebrow: spread across the row, three by two on phones. */
+/**
+ * Customer logos under a centred eyebrow: spread across the row from `md` (wrapping to another
+ * row when they do not fit), three across on phones.
+ */
 export function LogoCloud({ label, logos }: LogoCloudProps) {
   const labelId = useId()
   if (logos.length === 0) return null
@@ -24,13 +27,16 @@ export function LogoCloud({ label, logos }: LogoCloudProps) {
       <Eyebrow id={labelId} textAlign="center">
         {label}
       </Eyebrow>
+      {/* `role="list"`: Safari drops a list-style-none list's semantics without it. */}
       <styled.ul
+        role="list"
         aria-labelledby={labelId}
         listStyle="none"
         m="0"
         p="0"
         mt="4"
         display={{ base: 'grid', md: 'flex' }}
+        flexWrap={{ md: 'wrap' }}
         gridTemplateColumns="repeat(3, 1fr)"
         justifyContent="space-between"
         alignItems="center"

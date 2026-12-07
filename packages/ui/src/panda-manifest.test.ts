@@ -88,6 +88,7 @@ describe('the Panda manifest', () => {
 
 // The built preset carries the recipes a host extends, with the component names each one tracks.
 interface Preset {
+  globalCss: { extend: Record<string, Record<string, unknown>> }
   theme: {
     extend: {
       recipes: Record<string, { jsx?: (string | RegExp)[] }>
@@ -125,6 +126,20 @@ describe('the built preset', () => {
         'PasswordField',
       ]),
     )
+  })
+
+  it('pads the document by the bar under a pinned SiteLayout bar, and not the bar itself', async () => {
+    const { extend } = (await loadPreset()).globalCss
+    // Hash targets, scripted scrolls and focus land below a sticky or overlay bar...
+    expect(extend['html:has([data-header="sticky"], [data-header="overlay"])']).toEqual({
+      scrollPaddingTop: '{sizes.14}',
+    })
+    // ...but the bar's own content is already clear of it: focus inside a pinned bar must not
+    // scroll the page (its snap area is moved down by the padding it sits in).
+    expect(extend['[data-header="sticky"] *, [data-header="overlay"] *']).toEqual({
+      scrollMarginTop: 'calc(-1 * {sizes.14})',
+      scrollMarginBottom: '{sizes.14}',
+    })
   })
 
   it('still tracks Button, LinkButton and ActionButton for the button recipe', async () => {

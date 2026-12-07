@@ -6,12 +6,6 @@ import type { LinkComponent } from '../../lib/link-component'
 import type { SiteFooterGroup, SiteNavItem } from './site-layout'
 import { SITE_MAX_W } from './site-max-w'
 
-// A ring that resolves: the layout's `colorPalette.default` ring does not.
-const ring = {
-  outline: '2px solid',
-  outlineColor: 'fg.default',
-  outlineOffset: '2px',
-} as const
 const brandLink = css({
   display: 'flex',
   alignItems: 'center',
@@ -22,14 +16,14 @@ const brandLink = css({
   textDecoration: 'none',
   rounded: 'l1',
   w: 'fit-content',
-  _focusVisible: ring,
+  focusVisibleRing: 'outside',
 })
 const footLink = css({
   color: 'fg.muted',
   textDecoration: 'none',
   rounded: 'l1',
   _hover: { color: 'fg.default', textDecoration: 'underline' },
-  _focusVisible: ring,
+  focusVisibleRing: 'outside',
   '&[aria-current=page]': { color: 'fg.default', fontWeight: 'medium' },
 })
 const list = css({
@@ -165,7 +159,9 @@ export function SiteFooter({
             {footer ? <Box>{footer}</Box> : null}
           </Box>
           {legal && legal.length > 0 ? (
+            // `role="list"`: outside a `nav`, Safari drops a list-style-none list's semantics.
             <ul
+              role="list"
               aria-label="Legal"
               className={css({ listStyle: 'none', m: '0', p: '0', display: 'flex', gap: '4' })}
             >

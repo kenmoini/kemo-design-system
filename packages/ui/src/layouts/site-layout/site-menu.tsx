@@ -20,11 +20,8 @@ const menuLink = css({
   textDecoration: 'none',
   rounded: 'l1',
   _hover: { bg: 'gray.surface.bg.hover', color: 'fg.default' },
-  _focusVisible: {
-    outline: '2px solid',
-    outlineColor: 'colorPalette.default',
-    outlineOffset: '-2px',
-  },
+  // Inside the row, as `SideNav`'s links: the rows sit a pixel apart.
+  focusVisibleRing: 'inside',
   '&[aria-current=page]': { bg: 'gray.subtle.bg', color: 'fg.default', fontWeight: 'medium' },
 })
 
@@ -36,8 +33,8 @@ const header = css({
   alignItems: 'center',
   justifyContent: 'space-between',
   py: '0',
-  pl: '4',
-  pr: '3',
+  ps: '4',
+  pe: '3',
   borderBottomWidth: '1px',
   borderColor: 'border',
 })
@@ -120,7 +117,17 @@ export function SiteMenu({
               </Drawer.Body>
               {menuActions ? (
                 <Drawer.Footer className={footer}>
-                  <Stack gap="2" w="full" align="stretch" css={{ '& > *': { width: 'full' } }}>
+                  <Stack
+                    gap="2"
+                    w="full"
+                    align="stretch"
+                    css={{ '& > *': { width: 'full' } }}
+                    // A link in the foot closes the menu too, as the nav links do: on a same-page
+                    // link, or under a layout that outlives the navigation, it would stay open.
+                    onClick={(event) => {
+                      if ((event.target as Element).closest('a')) setOpen(false)
+                    }}
+                  >
                     {menuActions}
                   </Stack>
                 </Drawer.Footer>

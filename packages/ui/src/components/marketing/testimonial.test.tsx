@@ -20,6 +20,11 @@ describe('Testimonial', () => {
     expect(caption).toContainElement(screen.getByTestId('av'))
   })
 
+  it('sets the role in fg.muted', () => {
+    render(<Testimonial quote="Good." name="Sam" role="Head of Platform" />)
+    expect(screen.getByText('Head of Platform')).toHaveClass('c_fg.muted')
+  })
+
   it('works without a role or an avatar', () => {
     const { container } = render(<Testimonial quote="Good." name="Sam" />)
     expect(container.querySelector('figcaption')).toHaveTextContent('Sam')

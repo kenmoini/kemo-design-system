@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ForumLayout, type ForumLayoutProps } from './forum-layout'
@@ -45,6 +45,42 @@ describe('ForumLayout', () => {
     const nav = screen.getByRole('navigation', { name: 'Forum' })
     expect(nav.querySelector('[aria-current=page]')).toHaveTextContent('Boards')
     expect(screen.getByRole('link', { name: 'Docs' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('keeps the desktop bar as it was and ends it with the menu button, hidden from md', () => {
+    renderLayout({
+      signInHref: '/login',
+      searchHref: (q) => `/forum?q=${q}`,
+      nav: [
+        { label: 'Boards', href: '/forum', current: true },
+        { label: 'Docs', href: '/docs' },
+      ],
+    })
+    const banner = screen.getByRole('banner')
+    const nav = within(banner).getByRole('navigation', { name: 'Forum' })
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Boards', 'Docs'])
+    expect(nav).toHaveClass('d_none', 'md:d_flex')
+    // Sign in and the primary action show at every width, as before.
+    expect(banner.querySelector('[data-actions-from]')).toBeNull()
+    const menu = within(banner).getByRole('button', { name: 'Open menu' })
+    expect(menu).toHaveClass('hide_md')
+    const order = [
+      within(banner).getByRole('link', { name: /Kemo/ }),
+      nav,
+      within(banner).getByRole('searchbox'),
+      within(banner).getByRole('link', { name: 'Sign in' }),
+      within(banner).getByRole('link', { name: 'New topic' }),
+      menu,
+    ]
+    order.slice(1).forEach((node, i) => {
+      expect(
+        order[i]!.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
   })
 
   it('omits the primary action with hidePrimary', () => {

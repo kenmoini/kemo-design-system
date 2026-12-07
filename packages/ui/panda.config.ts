@@ -86,6 +86,19 @@ export default defineConfig({
       // descendants inherit the resolved values. Re-declare them on every subtree that forces a
       // mode (the auth drawer's `.dark`, say) so buttons and focus rings follow that mode.
       '.dark, .light': { colorPalette: 'gray' },
+      // `SiteLayout`'s pinned bar (`sticky`, or `overlay`) covers the top of the viewport: hash
+      // targets, scripted `scrollIntoView` and focus scrolling stop below it. `static` bars and
+      // the console shell are not matched.
+      'html:has([data-header="sticky"], [data-header="overlay"])': {
+        scrollPaddingTop: '{sizes.14}',
+      },
+      // The bar's own content is already clear of it, but Chrome scrolls a sticky element's content
+      // as if it could leave the padding: focus moving into a pinned bar mid-page would scroll the
+      // page by half a viewport. Its snap area moves down by the padding, so it counts as in view.
+      '[data-header="sticky"] *, [data-header="overlay"] *': {
+        scrollMarginTop: 'calc(-1 * {sizes.14})',
+        scrollMarginBottom: '{sizes.14}',
+      },
     },
   },
   theme: {

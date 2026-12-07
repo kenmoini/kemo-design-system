@@ -39,7 +39,7 @@ export function Testimonial({ quote, name, role, avatar }: TestimonialProps) {
             {name}
           </styled.b>
           {role ? (
-            <styled.span display="block" textStyle="sm" color="fg.subtle">
+            <styled.span display="block" textStyle="sm" color="fg.muted">
               {role}
             </styled.span>
           ) : null}

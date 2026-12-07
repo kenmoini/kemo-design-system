@@ -86,9 +86,15 @@ describe('TeamGrid', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
 
-  it('only hides extra tiles (never re-shows): two range-condition rules, no display: block', () => {
+  it('shows everyone at every width by default: no tile is hidden by position', () => {
     const people = Array.from({ length: 8 }, (_, i) => ({ name: `Person ${i}`, role: 'r' }))
     const { container } = render(<TeamGrid people={people} />)
+    expect(container.querySelector('ul')!.className).not.toContain('nth-child')
+  })
+
+  it('with trim, only hides extra tiles (never re-shows): two range-condition rules', () => {
+    const people = Array.from({ length: 8 }, (_, i) => ({ name: `Person ${i}`, role: 'r' }))
+    const { container } = render(<TeamGrid people={people} trim />)
     const classes = container.querySelector('ul')!.className.split(/\s+/)
     const nth = classes.filter((c) => c.includes('nth-child'))
     expect(nth.sort()).toEqual([
@@ -96,5 +102,10 @@ describe('TeamGrid', () => {
       '[&_>_li:nth-child(n_+_7)]:lgDown:d_none',
     ])
     expect(nth.some((c) => c.includes('d_block'))).toBe(false)
+  })
+
+  it('sets the role and place line in fg.muted', () => {
+    render(<TeamGrid people={people} />)
+    expect(screen.getByText('Co-founder, CEO · Lisbon')).toHaveClass('c_fg.muted')
   })
 })

@@ -49,9 +49,11 @@ export type SiteLayoutProps = {
   compact?: boolean
   /**
    * `static` is the bar in the flow. `sticky` pins it to the top, with a shadow once the page
-   * scrolls. `overlay` pins it too and starts `main` under it: the bar is clear (no background or
-   * border, forced dark) while the first `SiteHeroEnd` in `main` is below it, and solid otherwise.
-   * Ignored when `content` is `fill`.
+   * scrolls. `overlay` pins it too, once its script has measured it, and starts `main` under it:
+   * the bar is clear (no background or border, forced dark) while the first `SiteHeroEnd` in
+   * `main` is below it, and solid otherwise. Under `sticky` and `overlay` the theme pads the
+   * document by the bar's height, so hash targets and focus land below it. Ignored when `content`
+   * is `fill`.
    */
   header?: 'static' | 'sticky' | 'overlay'
   /** Centres the rows of the header and the footer at 72rem, with the same gutters. */
@@ -69,26 +71,16 @@ const brandLink = css({
   color: 'fg.default',
   textDecoration: 'none',
   rounded: 'l1',
-  _focusVisible: {
-    outline: '2px solid',
-    outlineColor: 'colorPalette.default',
-    outlineOffset: '2px',
-  },
+  focusVisibleRing: 'outside',
 })
 const navLink = css({
   textStyle: 'sm',
   color: 'fg.muted',
   textDecoration: 'none',
   _hover: { color: 'fg.default' },
-  _focusVisible: {
-    outline: '2px solid',
-    outlineColor: 'colorPalette.default',
-    outlineOffset: '2px',
-  },
+  focusVisibleRing: 'outside',
   '&[aria-current=page]': { color: 'fg.default', fontWeight: 'medium' },
 })
-// Under a pinned bar, `main` and an element in it reached by a hash scroll to just below the bar.
-const underBar = css({ scrollMarginTop: '14', '& :target': { scrollMarginTop: '14' } })
 // How far a pinned bar reaches over `main`'s top; a hero adds it to its top padding.
 const overBar = css({ '--site-header-offset': '{sizes.14}' })
 const besideBar = css({ '--site-header-offset': '0px' })
@@ -224,14 +216,7 @@ export function SiteLayout({
           {children}
         </Box>
       ) : (
-        <Box
-          as="main"
-          id="main"
-          tabIndex={-1}
-          outline="none"
-          flex="1"
-          className={mode === 'static' ? undefined : underBar}
-        >
+        <Box as="main" id="main" tabIndex={-1} outline="none" flex="1">
           {children}
         </Box>
       )}

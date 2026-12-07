@@ -99,6 +99,21 @@ describe('SiteLayout', () => {
     expect(screen.getByRole('banner')).toHaveClass('gap_3', 'md:gap_6')
   })
 
+  it('rings the brand and nav links with the library focus ring', () => {
+    render(
+      <SiteLayout {...base} nav={[{ label: 'Posts', href: '/blog' }]}>
+        x
+      </SiteLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    for (const name of [/Kemo/, 'Posts']) {
+      const link = within(banner).getByRole('link', { name })
+      expect(link).toHaveClass('focus-v-ring_outside')
+      // `colorPalette.default` names a variable nothing declares.
+      expect(link.className).not.toContain('colorPalette.default')
+    }
+  })
+
   it('renders search and actions in the top bar', () => {
     render(
       <SiteLayout {...base} search={<input aria-label="Find" />} actions={<button>Act</button>}>
@@ -207,6 +222,16 @@ describe('SiteLayout', () => {
       const nav = screen.getByRole('navigation', { name: 'Footer' })
       expect(nav.compareDocumentPosition(legal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(nav.contains(legal)).toBe(false)
+      // Outside a `nav`, Safari drops a list-style-none list's semantics without the explicit role.
+      expect(legal).toHaveAttribute('role', 'list')
+    })
+
+    it('rings its links with the library focus ring', () => {
+      columned()
+      const footer = screen.getByRole('contentinfo')
+      for (const link of within(footer).getAllByRole('link')) {
+        expect(link).toHaveClass('focus-v-ring_outside')
+      }
     })
 
     it('is dark only with footerTone dark, over the nightfall background', () => {
@@ -360,6 +385,54 @@ describe('SiteLayout phone menu', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
+  it('closes when a link in menuActions is activated, and stays open for a button', async () => {
+    const user = userEvent.setup()
+    render(
+      <SiteLayout
+        {...base}
+        nav={nav}
+        menuActions={
+          <>
+            <button type="button">Sign in</button>
+            <NoNavLink href="/careers">
+              <span>See open roles</span>
+            </NoNavLink>
+          </>
+        }
+      >
+        x
+      </SiteLayout>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    let dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Sign in' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    // A click on a node inside the link counts as the link's.
+    await user.click(within(dialog).getByText('See open roles'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('link', { name: 'See open roles' })).toBeInTheDocument()
+  })
+
+  it('rings the menu links with the library focus ring and pads its header logically', async () => {
+    const user = userEvent.setup()
+    render(
+      <SiteLayout {...base} nav={nav}>
+        x
+      </SiteLayout>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    const dialog = await screen.findByRole('dialog')
+    for (const link of within(dialog).getAllByRole('link')) {
+      expect(link).toHaveClass('focus-v-ring_inside')
+      expect(link.className).not.toContain('colorPalette.default')
+    }
+    const header = dialog.querySelector('[data-slot="header"]')!
+    expect(header).toHaveClass('ps_4', 'pe_3')
+    expect(header.className).not.toMatch(/\bp[lr]_/)
+  })
+
   it('closes when the viewport reaches md', async () => {
     const listeners = new Set<() => void>()
     const original = window.matchMedia
@@ -500,6 +573,36 @@ describe('SiteLayout header modes', () => {
     expect(banner).toHaveClass('dark')
   })
 
+  it('pins an overlay bar only once it is measured; sticky is pinned from the server HTML', () => {
+    // Unmeasured, `position: relative` (the same space in the flow as `sticky`) beats the pinned
+    // variant's `position: sticky`: without script the clear bar scrolls away with the hero.
+    const unpinned = '[&:not([data-measured])]:pos_relative'
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(
+      <SiteLayout {...base} header="overlay">
+        {hero}
+      </SiteLayout>,
+    )
+    const server = host.querySelector('header')!
+    expect(server).not.toHaveAttribute('data-measured')
+    expect(server).toHaveClass('pos_sticky', unpinned)
+    host.innerHTML = renderToString(
+      <SiteLayout {...base} header="sticky">
+        {hero}
+      </SiteLayout>,
+    )
+    expect(host.querySelector('header')).toHaveClass('pos_sticky')
+    expect(host.querySelector('header')).not.toHaveClass(unpinned)
+
+    fakeIntersectionObserver('above')
+    render(
+      <SiteLayout {...base} header="overlay">
+        {hero}
+      </SiteLayout>,
+    )
+    expect(screen.getByRole('banner')).toHaveAttribute('data-measured')
+  })
+
   it('overlay gives outline buttons a light border in the clear look only', () => {
     const clearOutline = (header: HTMLElement) =>
       header.className
@@ -591,19 +694,19 @@ describe('SiteLayout header modes', () => {
     expect(banner).toHaveClass('dark')
   })
 
-  it('keeps hash targets in main clear of a sticky or overlay bar', () => {
-    const { rerender } = render(
-      <SiteLayout {...base} header="sticky">
-        x
-      </SiteLayout>,
-    )
-    expect(screen.getByRole('main')).toHaveClass('scr-mt_14', '[&_:target]:scr-mt_14')
-    rerender(
-      <SiteLayout {...base} header="overlay">
-        x
-      </SiteLayout>,
-    )
-    expect(screen.getByRole('main')).toHaveClass('scr-mt_14', '[&_:target]:scr-mt_14')
+  it('leaves clearing a pinned bar to the theme: main sets no scroll margin of its own', () => {
+    // The preset's global rule pads the document by the bar's height whenever a `data-header`
+    // of `sticky` or `overlay` is on the page; a margin here as well would add up with it.
+    for (const header of ['sticky', 'overlay'] as const) {
+      const { unmount } = render(
+        <SiteLayout {...base} header={header}>
+          x
+        </SiteLayout>,
+      )
+      expect(screen.getByRole('banner')).toHaveAttribute('data-header', header)
+      expect(screen.getByRole('main').className).not.toContain('scr-mt')
+      unmount()
+    }
   })
 
   it('content="fill" ignores header', () => {

@@ -41,9 +41,11 @@ describe('Hero', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Only' })).toBeInTheDocument()
   })
 
-  it('keeps the hero-end marker and no dark class for plain', () => {
-    const { container } = render(<Hero title="T" tone="plain" />)
+  it('marks its end for the overlay bar only on night: a plain hero gets the solid bar', () => {
+    const { container, rerender } = render(<Hero title="T" />)
     expect(container.querySelector('[data-site-hero-end]')).toBeInTheDocument()
+    rerender(<Hero title="T" tone="plain" />)
+    expect(container.querySelector('[data-site-hero-end]')).toBeNull()
     expect(container.querySelector('.dark')).toBeNull()
   })
 
