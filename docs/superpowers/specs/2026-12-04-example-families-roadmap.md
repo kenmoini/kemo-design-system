@@ -168,7 +168,7 @@ in its mockup session.
 
 | #   | Family                    | Pages                                                                                                                                                      | Shared pieces it introduces                                                                                                                                | New Park / deps used                                                      |
 | --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 1   | About                     | `/about/[variant]`: story, values, stats, team, timeline, CTA                                                                                              | `SiteLayout` mobile menu, sticky header, columned footer; `components/marketing` (Hero, FeatureGrid, StatsBand, LogoCloud, Testimonial, TeamGrid, CtaBand) | image, carousel                                                           |
+| 1   | About                     | `/about` (one layout): story, values, stats, team, timeline, CTA                                                                                           | `SiteLayout` mobile menu, sticky header, columned footer; `components/marketing` (Hero, FeatureGrid, StatsBand, LogoCloud, Testimonial, TeamGrid, CtaBand) | image, carousel                                                           |
 | 2   | Contact                   | `/contact/[variant]`: form (topic, message), offices, channels, sent state                                                                                 | none (uses `components/forms`, `emailSchema`, `useFormSubmit`)                                                                                             | radio-card-group                                                          |
 | 3   | Careers                   | `/careers/[variant]`, `/careers/[variant]/[job]`: openings with filters, job page, apply form                                                              | `FileField` (file-upload form field)                                                                                                                       | file-upload                                                               |
 | 4   | Pricing                   | public `/pricing/[variant]`: plans, monthly/annual, comparison, FAQ. Console `/billing`: current plan, usage, change-plan dialog, payment method, invoices | `lib/money`, `PlanCard`, `ComparisonTable`, FAQ accordion                                                                                                  | accordion, slider                                                         |
@@ -353,3 +353,69 @@ closed.
 - **Settings departures from the approved playback** (K20): Accent is a trigger that opens a popover with
   the swatches and hex field (the owner kept it as built, 2026-12-05), and date inputs show Ark's locale
   format.
+
+## Changes made during the Phase 1 build (they override the text above)
+
+Phase 1 (About) landed on 2026-12-06 and 2026-12-07 (commits `83b175d..c427e64`, then this section; spec
+`docs/superpowers/specs/2026-12-06-about-page-design.md`, plan
+`docs/superpowers/plans/2026-12-06-about-page.md`). The page is at `/about`, its guide is
+`docs/about-page.md`, and the leftovers are known-issues rows M1 to M15 (M5 and M6 were fixed).
+
+- **About has one layout** (the owner's choice from four mockups), so its route is `/about`, not
+  `/about/[variant]`. Contact, Careers and public Pricing still get their own mockup sessions and may keep
+  two or three.
+- **`SiteLayout` is now the whole public chrome**, all by opt-in props (the blog and forum pass none and
+  are pixel-identical at desktop width): a phone menu drawer for any layout with nav links (`menuActions`
+  for its foot, `actionsFrom="md"` to move the bar's actions into it); `header="sticky"` and
+  `header="overlay"`; `contained` (the bar and footer rows centred at 72rem, the marketing sections'
+  width); a columned footer (`footerNav`, `tagline`, `legal`, `footerTone="dark"`). A site passes one
+  `SiteChrome` object to every page; the preview's is `apps/preview/src/lib/site-chrome.tsx`.
+- **The overlay bar's rule:** clear while the end of a night `Hero`'s content is below the bar, solid
+  otherwise. The `Hero` carries the marker (`SiteHeroEnd`); a plain hero carries none and gets the solid
+  bar. The bar is not pinned until script has measured it, so nothing light ever sits under white text. A
+  logo used with the overlay bar must draw in the current text colour.
+- **Night surfaces are one module** (`packages/ui/src/lib/night.ts`): forced dark, the Nightfall gradient
+  and a light outline border for outline buttons, guarded by a tripwire test in `theme.test.ts`. A child
+  with its own `colorPalette` does not get the border (M7).
+- **A pinned bar pads the document** (`scroll-padding-top` through the theme's `globalCss`), so hash
+  targets, scripted scrolls and keyboard focus land below it. Forms on Contact and Careers rely on this.
+- **The marketing sections** (`components/marketing`: `MarketingSection`, `SectionHeading`, `Hero`,
+  `StatsBand`, `LogoCloud`, `MediaSplit`, `FeatureGrid`, `MediaCarousel`, `TeamGrid`, `Testimonial`,
+  `Timeline`, `CtaBand`) take content as props and action buttons as nodes; none takes an href. `Hero`
+  takes `overlap` when a `StatsBand overlap` follows; `CtaBand`'s actions are passed secondary first and
+  it stacks the primary on top on phones; `TeamGrid` shows everyone unless `trim` is set. Internal and
+  not exported: `Eyebrow`, the section title, `CoverFigure` (export it when a second family needs a
+  captioned cover).
+- **The preview's nav and footer list only pages that exist.** Each family adds its own entries when it
+  lands. About's "See open roles" and "Contact us" point at `/careers` and `/contact`, which 404 until
+  those phases; prefetch is off for the two through a `SiteLink` wrapper, and both the wrapper and row M1
+  go when the second of them lands.
+- **The preview panel's trigger hides while a modal is open** (K2 closed), and `BrandMark` has a `current`
+  tone for the site chrome.
+- **The gallery takes phone and viewport-only shots** (`viewport`, `fullPage` on a shot).
+- **Two decisions are with the owner:** the eyebrow labels' colour (`fg.subtle`, about 3.7:1 on the light
+  canvas, M12) and the text wordmarks' (`gray.8`, about 1.9:1, M8). Both are the approved mockup's colours.
+- **Lessons for every later phase:**
+  - A two-value string in a Panda spacing prop (`gap="4 3"`, `paddingBlock: '5 0'`) is emitted as unitless
+    numbers. Use the longhand props.
+  - Show or hide by position with hide-only range conditions (`mdDown`, `lgDown`); a re-show at a wider
+    breakpoint collides with other position rules of equal specificity.
+  - Park's drawer `header` and `footer` slots carry `flex: 0`, so a height on them needs `flex: 'none'`.
+    Style Park slot components with `css()` classes (utilities beat recipes); they carry `data-slot`
+    attributes, which make stable e2e locators.
+  - With a modal open, everything behind it is out of the accessibility tree: locate it by CSS or test
+    id, or measure it first. Playwright treats an `aria-disabled` button as disabled: `toBeDisabled()`
+    passes and a plain `click()` times out.
+  - A control that turns itself off while focused uses `aria-disabled` and refuses the action; the native
+    `disabled` attribute drops focus to the page.
+  - A component cannot be judged from its unit tests: the first task that renders it on a page compares it
+    with the mockup at three widths and both themes, and that task should come as early as the plan allows.
+    Next prefetches links to routes that do not exist and logs a 404 for each.
+  - A responsive count that script must know (slides per page) is laid out with CSS first and told to the
+    library after mount, with the server render equal to the desktop state.
+  - `make pages-e2e` leaves the export build in `.next`; run `pnpm build` before the next e2e or gallery
+    run. The owner's `pnpm dev` runs a Panda watcher that can merge stale atoms into
+    `packages/ui/dist/panda/buildinfo.json`; `pnpm --filter @kemo/ui lib` writes a clean one.
+  - Implementers skipped the failing-test-first step in three tasks; the reviews then found the cases their
+    tests missed. Dispatches now say to keep the failing output, and reviewers judge each test by whether
+    it would fail if its requirement broke.
