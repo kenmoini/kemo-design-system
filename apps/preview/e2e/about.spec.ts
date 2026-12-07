@@ -40,16 +40,26 @@ const scrollToTop = (page: Page, target: Locator, offset = 0) =>
     offset,
   )
 
-/** The background of the first values card ("Calm over clever"). */
-const cardBackground = (page: Page) =>
-  page.getByText('Calm over clever', { exact: true }).evaluate((el) => {
-    for (let node: Element | null = el; node; node = node.parentElement) {
-      const color = getComputedStyle(node).backgroundColor
-      if (!/,\s*0\)$/.test(color) && color !== 'transparent') return color
-    }
-    return 'transparent'
-  })
+/** Waits until the heading's top is at or below the bar's lower edge. */
+const expectBelowBar = (page: Page, heading: Locator) =>
+  expect
+    .poll(async () => {
+      const [barBottom, headingTop] = await Promise.all([
+        bar(page).evaluate((el) => el.getBoundingClientRect().bottom),
+        heading.evaluate((el) => el.getBoundingClientRect().top),
+      ])
+      return headingTop >= barBottom
+    })
+    .toBe(true)
 
+/** The values card's own background (the list item that holds "Calm over clever"). */
+const cardBackground = (page: Page) =>
+  page
+    .getByRole('listitem')
+    .filter({ hasText: 'Calm over clever' })
+    .evaluate((el) => getComputedStyle(el).backgroundColor)
+
+/** The footer element's own background. */
 const footerBackground = (page: Page) =>
   page.locator('footer').evaluate((el) => getComputedStyle(el).backgroundColor)
 
@@ -107,15 +117,26 @@ test.describe('About page', () => {
   }) => {
     await open(page, '/about')
     await expect(bar(page)).toHaveAttribute('data-clear', '')
-    const above = await page.evaluate(() => {
-      const header = document.querySelector('header[data-header]')!.getBoundingClientRect()
-      const buttons = [...document.querySelectorAll('main a')]
-        .filter((a) => a.textContent === 'Read our story' || a.textContent === 'See open roles')
-        .map((a) => a.getBoundingClientRect().bottom)
-      return Math.max(...buttons) - header.bottom + 4
-    })
-    await scrollTo(page, above)
+    // How far to scroll so the hero's lower button's bottom is `gap` px above the bar's lower edge.
+    const scrollFor = (gap: number) =>
+      page.evaluate((offset) => {
+        const header = document.querySelector('header[data-header]')!.getBoundingClientRect()
+        // The hero's buttons are the ones above the hero's end marker (the closing band has its own).
+        const end = document.querySelector('[data-site-hero-end]')!.getBoundingClientRect().top
+        const buttons = [...document.querySelectorAll('main a')]
+          .filter((a) => a.textContent === 'Read our story' || a.textContent === 'See open roles')
+          .map((a) => a.getBoundingClientRect().bottom)
+          .filter((bottom) => bottom <= end + 1)
+        return window.scrollY + Math.max(...buttons) - header.bottom + offset
+      }, gap)
+    // 12 px below the bar's lower edge: still clear.
+    await scrollTo(page, await scrollFor(-12))
+    await expect(bar(page)).toHaveAttribute('data-clear', '')
+    await expect.poll(() => barBackground(page).then(isTransparent)).toBe(true)
+    // 4 px above it: solid.
+    await scrollTo(page, await scrollFor(4))
     await expect(bar(page)).not.toHaveAttribute('data-clear')
+    await expect.poll(() => barBackground(page).then(isTransparent)).toBe(false)
     await scrollTo(page, 0)
     await expect(bar(page)).toHaveAttribute('data-clear', '')
   })
@@ -143,17 +164,10 @@ test.describe('About page', () => {
   }) => {
     await open(page, '/about#story')
     await expect(bar(page)).not.toHaveAttribute('data-clear')
+    await expect.poll(() => barBackground(page).then(isTransparent)).toBe(false)
     const heading = page.getByRole('heading', { level: 2, name: STORY_TITLE })
     await expect(heading).toBeInViewport()
-    await expect
-      .poll(async () => {
-        const [barBottom, headingTop] = await Promise.all([
-          bar(page).evaluate((el) => el.getBoundingClientRect().bottom),
-          heading.evaluate((el) => el.getBoundingClientRect().top),
-        ])
-        return headingTop >= barBottom
-      })
-      .toBe(true)
+    await expectBelowBar(page, heading)
   })
 
   test('the footer is the same in both themes and a values card is not', async ({ page }) => {
@@ -166,6 +180,8 @@ test.describe('About page', () => {
       cards.push(await cardBackground(page))
     }
     expect(isTransparent(footers[0]!)).toBe(false)
+    expect(isTransparent(cards[0]!)).toBe(false)
+    expect(isTransparent(cards[1]!)).toBe(false)
     expect(footers[1]).toBe(footers[0])
     expect(cards[1]).not.toBe(cards[0])
   })
@@ -191,22 +207,17 @@ test.describe('About page', () => {
   })
 
   test('"Read our story" brings the story heading into view below the bar', async ({ page }) => {
+    // A short viewport, so the heading is surely below the fold before the click.
+    await page.setViewportSize({ width: 1440, height: 700 })
     await open(page, '/about')
+    const heading = page.getByRole('heading', { level: 2, name: STORY_TITLE })
+    await expect(heading).not.toBeInViewport()
     const link = page.getByRole('link', { name: 'Read our story' })
     await expect(link).toHaveAttribute('href', '#story')
     await link.click()
     await expect(page).toHaveURL(/#story$/)
-    const heading = page.getByRole('heading', { level: 2, name: STORY_TITLE })
     await expect(heading).toBeInViewport()
-    await expect
-      .poll(async () => {
-        const [barBottom, headingTop] = await Promise.all([
-          bar(page).evaluate((el) => el.getBoundingClientRect().bottom),
-          heading.evaluate((el) => el.getBoundingClientRect().top),
-        ])
-        return headingTop >= barBottom
-      })
-      .toBe(true)
+    await expectBelowBar(page, heading)
   })
 
   test('the team shows 8 people at 1440, 6 at 800 and 4 at 375', async ({ page }) => {
@@ -228,6 +239,7 @@ test.describe('About page', () => {
 
     async function openMenu(page: Page) {
       await open(page, '/about')
+      await expect(page.getByTestId('preview-panel-trigger')).toBeVisible()
       await page.getByRole('button', { name: 'Open menu' }).click()
       await expect(dialog(page)).toBeVisible()
     }
@@ -277,6 +289,9 @@ test.describe('About page', () => {
       await page.setViewportSize({ width: 1024, height: 800 })
       await expect(dialog(page)).toHaveCount(0)
       await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden()
+      // The page is not left locked.
+      await page.evaluate(() => window.scrollTo(0, 300))
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
     })
   })
 
@@ -299,10 +314,12 @@ test.describe('About page', () => {
         'aria-current',
         'true',
       )
-      await expect(caption(page, 'Demo day')).toBeInViewport()
+      await expect(caption(page, 'Demo day')).toBeInViewport({ ratio: 1 })
+      await expect(caption(page, 'Release day')).not.toBeInViewport()
 
       await next(page).click()
-      await expect(caption(page, 'Release day')).toBeInViewport()
+      await expect(caption(page, 'Release day')).toBeInViewport({ ratio: 1 })
+      await expect(caption(page, 'Team week, Porto')).not.toBeInViewport()
       await expect(next(page)).toHaveAttribute('aria-disabled', 'true')
       await expect(prev(page)).not.toHaveAttribute('aria-disabled', 'true')
       await expect(group(page).getByRole('button', { name: 'Go to page 2' })).toHaveAttribute(
@@ -311,8 +328,24 @@ test.describe('About page', () => {
       )
 
       await group(page).getByRole('button', { name: 'Go to page 1' }).click()
-      await expect(caption(page, 'Team week, Porto')).toBeInViewport()
+      await expect(caption(page, 'Team week, Porto')).toBeInViewport({ ratio: 1 })
+      await expect(caption(page, 'Release day')).not.toBeInViewport()
       await expect(prev(page)).toHaveAttribute('aria-disabled', 'true')
+    })
+
+    test('the previous arrow goes back a page', async ({ page }) => {
+      await open(page, '/about')
+      await scrollToTop(page, group(page), 120)
+      await next(page).click()
+      await expect(caption(page, 'Release day')).toBeInViewport({ ratio: 1 })
+      await prev(page).click()
+      await expect(caption(page, 'Team week, Porto')).toBeInViewport({ ratio: 1 })
+      await expect(caption(page, 'Release day')).not.toBeInViewport()
+      await expect(prev(page)).toHaveAttribute('aria-disabled', 'true')
+      await expect(group(page).getByRole('button', { name: 'Go to page 1' })).toHaveAttribute(
+        'aria-current',
+        'true',
+      )
     })
 
     test('the right arrow key moves a focused carousel', async ({ page }) => {
@@ -321,7 +354,8 @@ test.describe('About page', () => {
       const slides = group(page).locator('[tabindex="0"]').first()
       await slides.focus()
       await page.keyboard.press('ArrowRight')
-      await expect(caption(page, 'Release day')).toBeInViewport()
+      await expect(caption(page, 'Release day')).toBeInViewport({ ratio: 1 })
+      await expect(caption(page, 'Team week, Porto')).not.toBeInViewport()
       await expect(next(page)).toHaveAttribute('aria-disabled', 'true')
     })
   })

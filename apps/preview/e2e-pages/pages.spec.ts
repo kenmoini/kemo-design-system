@@ -73,11 +73,24 @@ test('the About page loads, marks About current and "Read our story" lands on th
     'aria-current',
     'page',
   )
+  // A short viewport, so the heading is below the fold before the click.
+  await page.setViewportSize({ width: 1440, height: 700 })
+  const heading = page.getByRole('heading', {
+    level: 2,
+    name: 'Built by people who carry the pager',
+  })
+  await expect(heading).not.toBeInViewport()
   await page.getByRole('link', { name: 'Read our story' }).click()
   await expect(page).toHaveURL(/#story$/)
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Built by people who carry the pager' }),
-  ).toBeInViewport()
+  await expect(heading).toBeInViewport()
+  await expect
+    .poll(async () => {
+      const barBottom = await page
+        .locator('header[data-header]')
+        .evaluate((el) => el.getBoundingClientRect().bottom)
+      return (await heading.evaluate((el) => el.getBoundingClientRect().top)) >= barBottom
+    })
+    .toBe(true)
 })
 
 test('the forum search reads its text from the URL', async ({ page }) => {
