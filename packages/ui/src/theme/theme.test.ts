@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { token } from '../../styled-system/tokens'
 import { radii } from './radii'
+import { button } from './recipes/button'
 
 describe('theme tokens', () => {
   it('fonts point at the DM Sans variable with DM Sans and sans-serif fallbacks', () => {
@@ -53,5 +54,16 @@ describe('theme tokens', () => {
   })
   it('includes the amber palette', () => {
     expect(token.var('colors.amber.9')).toBe('var(--colors-amber-9)')
+  })
+  // Tripwire. `Hero` and `CtaBand` on night, and `SiteLayout`'s clear overlay bar, give outline
+  // buttons a light border by setting `--colors-color-palette-outline-border`. That holds only while
+  // the synced button recipe's outline variant reads `colorPalette.outline.border` and Panda names
+  // that token's variable so; if either changes (a Park re-sync, a Panda upgrade), those buttons fall
+  // back to the dark grey border, nearly invisible on the gradient. Fix the three overrides to match.
+  it('outline buttons read the palette variable the night surfaces override', () => {
+    expect(button.variants?.variant?.outline?.borderColor).toBe('colorPalette.outline.border')
+    expect(token.var('colors.colorPalette.outline.border')).toBe(
+      'var(--colors-color-palette-outline-border)',
+    )
   })
 })

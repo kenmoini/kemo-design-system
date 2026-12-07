@@ -37,7 +37,8 @@ const hero = cva({
     },
     tone: {
       // On the gradient an outline button takes a translucent white border: the dark theme's grey
-      // one is darker than the gradient and all but disappears.
+      // one is darker than the gradient and all but disappears. Tripwire: theme.test.ts, "outline
+      // buttons read the palette variable the night surfaces override"; if it fails, fix this.
       night: { bgGradient: 'auth', '--colors-color-palette-outline-border': '{colors.white.a6}' },
       plain: { bg: 'canvas' },
     },

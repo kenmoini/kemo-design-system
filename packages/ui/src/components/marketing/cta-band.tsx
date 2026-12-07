@@ -20,7 +20,9 @@ export interface CtaBandProps {
 const band = cva({
   variants: {
     tone: {
-      // A translucent white border for outline buttons on the gradient (see `Hero`).
+      // A translucent white border for outline buttons on the gradient (see `Hero`). Tripwire:
+      // theme.test.ts, "outline buttons read the palette variable the night surfaces override";
+      // if it fails, fix this.
       night: { bgGradient: 'auth', '--colors-color-palette-outline-border': '{colors.white.a6}' },
       plain: { bg: 'gray.surface.bg', borderWidth: '1px', borderColor: 'border' },
     },

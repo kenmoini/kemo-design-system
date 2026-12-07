@@ -41,6 +41,8 @@ const bar = cva({
           borderColor: 'transparent',
           shadow: 'none',
           // Over the hero an outline button takes a translucent white border, as in the hero.
+          // Tripwire: theme.test.ts, "outline buttons read the palette variable the night
+          // surfaces override"; if it fails, fix this.
           '--colors-color-palette-outline-border': '{colors.white.a6}',
         },
         // Text the host's nodes do not colour (a `currentColor` logo, say) follows the bar's mode.

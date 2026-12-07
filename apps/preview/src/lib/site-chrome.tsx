@@ -10,7 +10,8 @@ import { useCurrentPath } from '@/lib/current-path'
 
 // Linked before their families land (known issue M1). Next prefetches a link in view, and a
 // prefetch answered 404 logs a console error and holds the request open, so these are not
-// prefetched. Each comes off this list when its route exists.
+// prefetched. Each comes off this list when its route exists; once both exist, this set and
+// `SiteLink` go, and the chrome passes Next's `Link` directly (as the spec has it).
 const unbuilt = new Set(['/careers', '/contact'])
 
 /** Next's `Link`, without the prefetch of a route that does not exist yet. */
