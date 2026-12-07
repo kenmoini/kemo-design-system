@@ -1,0 +1,89 @@
+import { css } from '../../../styled-system/css'
+import { styled } from '../../../styled-system/jsx'
+import { BlogCover } from '../blog-cover/blog-cover'
+
+export interface TeamPerson {
+  name: string
+  role: string
+  location?: string
+  /** Shown on the gradient tile; default the first letters of the first and last name. */
+  initials?: string
+  /** A gradient preset; default one picked stably from the name. */
+  cover?: 1 | 2 | 3 | 4 | 5 | 6
+  /** A photo that fills the tile in place of the gradient. */
+  image?: { src: string; alt: string }
+}
+
+export interface TeamGridProps {
+  people: TeamPerson[]
+}
+
+/** A stable gradient preset (1 to 6) for a name: the same name always gets the same one. */
+export function presetFor(name: string): 1 | 2 | 3 | 4 | 5 | 6 {
+  let hash = 0
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
+  return ((hash % 6) + 1) as 1 | 2 | 3 | 4 | 5 | 6
+}
+
+/** The first letters of the first and last word of a name (one letter for a single word). */
+export function initialsOf(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean)
+  if (words.length === 0) return ''
+  const first = [...words[0]!][0]!
+  const last = words.length > 1 ? [...words[words.length - 1]!][0]! : ''
+  return (first + last).toUpperCase()
+}
+
+// Eight tiles at desktop; six from `md` to `lg`; the first four on phones. The extra tiles are
+// `display: none` (out of the accessibility tree), by position, so server and client markup match.
+const grid = css({
+  display: 'grid',
+  listStyle: 'none',
+  m: '0',
+  p: '0',
+  gridTemplateColumns: { base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' },
+  columnGap: { base: '3', md: '4' },
+  rowGap: { base: '4', md: '6' },
+  '& > li:nth-child(n + 5)': { display: { base: 'none', md: 'block' } },
+  '& > li:nth-child(n + 7)': { display: { base: 'none', lg: 'block' } },
+})
+
+/** Portrait tiles (gradient with initials, or a photo), then the name and "role · place". */
+export function TeamGrid({ people }: TeamGridProps) {
+  if (people.length === 0) return null
+  return (
+    <ul role="list" className={grid}>
+      {people.map((person, index) => (
+        <styled.li key={`${index}-${person.name}`} minW="0">
+          <styled.div position="relative" h={{ base: '28', md: '36' }}>
+            <BlogCover
+              cover={person.image ?? { preset: person.cover ?? presetFor(person.name) }}
+              w="full"
+              h="full"
+            />
+            {person.image ? null : (
+              <styled.span
+                aria-hidden="true"
+                position="absolute"
+                inset="0"
+                display="grid"
+                placeItems="center"
+                color="white"
+                textStyle={{ base: 'xl', md: '2xl' }}
+                fontWeight="semibold"
+              >
+                {person.initials ?? initialsOf(person.name)}
+              </styled.span>
+            )}
+          </styled.div>
+          <styled.b display="block" textStyle="sm" fontWeight="medium" mt="2">
+            {person.name}
+          </styled.b>
+          <styled.span display="block" textStyle="xs" color="fg.subtle">
+            {person.location ? `${person.role} · ${person.location}` : person.role}
+          </styled.span>
+        </styled.li>
+      ))}
+    </ul>
+  )
+}

@@ -4,3 +4,8 @@ export { LogoCloud, type LogoCloudItem, type LogoCloudProps } from './logo-cloud
 export { MarketingSection, type MarketingSectionProps } from './marketing-section'
 export { SectionHeading, type SectionHeadingProps } from './section-heading'
 export { StatsBand, type StatsBandItem, type StatsBandProps } from './stats-band'
+export { FeatureGrid, type FeatureGridItem, type FeatureGridProps } from './feature-grid'
+export { MediaSplit, type MediaSplitProps } from './media-split'
+export { TeamGrid, type TeamGridProps, type TeamPerson } from './team-grid'
+export { Testimonial, type TestimonialProps } from './testimonial'
+export { Timeline, type TimelineItem, type TimelineProps } from './timeline'
