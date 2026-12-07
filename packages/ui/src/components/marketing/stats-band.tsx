@@ -31,9 +31,9 @@ export function StatsBand({ label, items, overlap = false }: StatsBandProps) {
         gap={{ base: '3', md: '4' }}
         m="0"
       >
-        {items.map((item) => (
+        {items.map((item, index) => (
           <styled.div
-            key={item.label}
+            key={`${index}-${item.label}`}
             display="flex"
             flexDirection="column-reverse"
             justifyContent="flex-end"

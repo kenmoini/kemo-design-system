@@ -24,4 +24,11 @@ describe('LogoCloud', () => {
     const { container } = render(<LogoCloud label="Trusted by" logos={[]} />)
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('survives duplicate names and sets row and column gaps', () => {
+    render(<LogoCloud label="L" logos={[{ name: 'A' }, { name: 'A' }]} />)
+    const list = screen.getByRole('list', { name: 'L' })
+    expect(list.className).toContain('rg_4')
+    expect(list.className).toContain('cg_3')
+  })
 })

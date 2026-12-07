@@ -32,4 +32,29 @@ describe('Hero', () => {
     render(<Hero title="Only" />)
     expect(screen.getByRole('heading', { level: 1, name: 'Only' })).toBeInTheDocument()
   })
+
+  it('keeps the hero-end marker and no dark class for plain', () => {
+    const { container } = render(<Hero title="T" tone="plain" />)
+    expect(container.querySelector('[data-site-hero-end]')).toBeInTheDocument()
+    expect(container.querySelector('.dark')).toBeNull()
+  })
+
+  it('aligns to the start', () => {
+    const { container } = render(<Hero title="T" align="start" actions={<a href="/x">Go</a>} />)
+    expect(container.querySelector('[class*="ta_start"]')).not.toBeNull()
+    expect(container.querySelector('[class*="ai_flex-start"]')).not.toBeNull()
+    expect(container.querySelector('[class*="ta_center"]')).toBeNull()
+  })
+
+  it('has deep bottom padding only when overlap is set', () => {
+    const { container, rerender } = render(<Hero title="T" overlap />)
+    expect(container.firstElementChild!.className).toContain('pb_24')
+    expect(container.firstElementChild!.className).toContain('md:pb_32')
+    rerender(<Hero title="T" />)
+    const cls = container.firstElementChild!.className
+    expect(cls).not.toContain('pb_24')
+    expect(cls).toContain('pb_12')
+    expect(cls).toContain('md:pb_16')
+    expect(container.querySelector('[data-site-hero-end]')).toBeInTheDocument()
+  })
 })

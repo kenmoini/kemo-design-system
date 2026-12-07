@@ -16,6 +16,8 @@ export interface HeroProps {
   /** `night` is the Nightfall gradient, forced dark; `plain` follows the theme. */
   tone?: 'night' | 'plain'
   align?: 'center' | 'start'
+  /** Leaves room at the bottom for a `StatsBand overlap` pulled up over the hero. */
+  overlap?: boolean
 }
 
 // Literal entries so Panda extracts each variant. The top padding adds the layout's
@@ -26,10 +28,13 @@ const hero = cva({
       base: 'calc(var(--site-header-offset, 0px) + {spacing.12})',
       md: 'calc(var(--site-header-offset, 0px) + {spacing.16})',
     },
-    // Deep enough for an overlapping `StatsBand` to pull up over it.
-    pb: { base: '24', md: '32' },
   },
   variants: {
+    // Deep enough for an overlapping `StatsBand` to pull up over it, or matching the top padding.
+    overlap: {
+      true: { pb: { base: '24', md: '32' } },
+      false: { pb: { base: '12', md: '16' } },
+    },
     tone: {
       night: { bgGradient: 'auth' },
       plain: { bg: 'canvas' },
@@ -45,10 +50,14 @@ export function Hero({
   actions,
   tone = 'night',
   align = 'center',
+  overlap = false,
 }: HeroProps) {
   const centered = align === 'center'
   return (
-    <styled.div className={cx(hero({ tone }), tone === 'night' && 'dark')} color="fg.default">
+    <styled.div
+      className={cx(hero({ tone, overlap }), tone === 'night' && 'dark')}
+      color="fg.default"
+    >
       <styled.div maxW={SITE_MAX_W} mx="auto" px={{ base: '4', md: '7' }}>
         <styled.div
           display="flex"

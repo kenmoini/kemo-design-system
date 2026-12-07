@@ -18,4 +18,23 @@ describe('CtaBand', () => {
     rerender(<CtaBand title="T" tone="plain" />)
     expect(container.querySelector('.dark')).toBeNull()
   })
+
+  it('keeps actions in the order passed and stacks them reversed below md', () => {
+    render(
+      <CtaBand
+        title="T"
+        actions={
+          <>
+            <a href="/a">Secondary</a>
+            <a href="/b">Primary</a>
+          </>
+        }
+      />,
+    )
+    const links = screen.getAllByRole('link')
+    expect(links.map((l) => l.textContent)).toEqual(['Secondary', 'Primary'])
+    const wrapper = links[0]!.parentElement!
+    expect(wrapper.className).toContain('flex-d_column-reverse')
+    expect(wrapper.className).toContain('md:flex-d_row')
+  })
 })

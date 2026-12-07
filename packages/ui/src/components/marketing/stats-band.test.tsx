@@ -23,4 +23,22 @@ describe('StatsBand', () => {
     const { container } = render(<StatsBand label="n" items={[]} overlap />)
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('draws each item as dl > div > dt then dd, and survives duplicate labels', () => {
+    const { container } = render(
+      <StatsBand
+        label="n"
+        items={[
+          { value: '1', label: 'Same' },
+          { value: '2', label: 'Same' },
+        ]}
+      />,
+    )
+    const groups = container.querySelectorAll('dl > div')
+    expect(groups).toHaveLength(2)
+    for (const g of groups) {
+      expect(g.children[0]!.tagName).toBe('DT')
+      expect(g.children[1]!.tagName).toBe('DD')
+    }
+  })
 })

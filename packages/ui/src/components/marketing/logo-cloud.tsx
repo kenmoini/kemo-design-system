@@ -34,11 +34,17 @@ export function LogoCloud({ label, logos }: LogoCloudProps) {
         gridTemplateColumns="repeat(3, 1fr)"
         justifyContent="space-between"
         alignItems="center"
-        gap={{ base: '4 3', md: '4' }}
+        rowGap="4"
+        columnGap={{ base: '3', md: '4' }}
         textAlign="center"
       >
-        {logos.map((logo) => (
-          <styled.li key={logo.name} display="flex" justifyContent="center" alignItems="center">
+        {logos.map((logo, index) => (
+          <styled.li
+            key={`${index}-${logo.name}`}
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+          >
             {logo.src ? (
               <styled.img src={logo.src} alt={logo.name} h="6" w="auto" opacity="0.6" />
             ) : (

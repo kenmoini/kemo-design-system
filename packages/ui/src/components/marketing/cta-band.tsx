@@ -7,7 +7,11 @@ import { MarketingSection } from './marketing-section'
 export interface CtaBandProps {
   title: ReactNode
   description?: ReactNode
-  /** Nodes (buttons) at the end of the row; stacked full width on phones. */
+  /**
+   * Nodes (buttons) at the end of the row, in desktop reading order: secondary first, primary last,
+   * so the primary sits at the end of the row from `md`. Below `md` they stack full width in
+   * reverse, so the last action (the primary) is on top.
+   */
   actions?: ReactNode
   /** `night` is the Nightfall gradient, forced dark; `plain` is a bordered surface. */
   tone?: 'night' | 'plain'
@@ -55,7 +59,7 @@ export function CtaBand({ title, description, actions, tone = 'night' }: CtaBand
         {actions ? (
           <styled.div
             display="flex"
-            flexDirection={{ base: 'column', md: 'row' }}
+            flexDirection={{ base: 'column-reverse', md: 'row' }}
             alignItems={{ base: 'stretch', md: 'center' }}
             justifyContent="flex-end"
             flexWrap="wrap"
