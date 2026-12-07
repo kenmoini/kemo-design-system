@@ -3,6 +3,7 @@ import { cva, cx } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
 import { SiteHeroEnd } from '../../layouts/site-layout'
 import { SITE_MAX_W } from '../../layouts/site-layout/site-max-w'
+import { nightBlock } from '../../lib/night'
 import { Heading, Text } from '../ui'
 import { Eyebrow } from './eyebrow'
 
@@ -36,11 +37,9 @@ const hero = cva({
       false: { pb: { base: '12', md: '16' } },
     },
     tone: {
-      // On the gradient an outline button takes a translucent white border: the dark theme's grey
-      // one is darker than the gradient and all but disappears. Tripwire: theme.test.ts, "outline
-      // buttons read the palette variable the night surfaces override"; if it fails, fix this.
-      night: { bgGradient: 'auth', '--colors-color-palette-outline-border': '{colors.white.a6}' },
-      plain: { bg: 'canvas' },
+      // The night block (`lib/night`): forced dark on the gradient.
+      night: {},
+      plain: { bg: 'canvas', color: 'fg.default' },
     },
   },
 })
@@ -57,10 +56,7 @@ export function Hero({
 }: HeroProps) {
   const centered = align === 'center'
   return (
-    <styled.div
-      className={cx(hero({ tone, overlap }), tone === 'night' && 'dark')}
-      color="fg.default"
-    >
+    <styled.div className={cx(hero({ tone, overlap }), tone === 'night' && nightBlock)}>
       <styled.div maxW={SITE_MAX_W} mx="auto" px={{ base: '4', md: '7' }}>
         <styled.div
           display="flex"

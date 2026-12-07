@@ -1,15 +1,16 @@
 'use client'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
-import { type MouseEvent, type ReactNode, useSyncExternalStore } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { css, cva } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
 import { MEDIA_LG, MEDIA_MD, useMediaQuery } from '../../layouts/app-shell/use-media-query'
 import { ariaDisabledOutline } from '../../lib/aria-disabled'
 import type { BlogCoverSpec } from '../../lib/blog-types'
-import { Carousel, Heading, IconButton } from '../ui'
+import { useHydrated } from '../../lib/use-hydrated'
+import { Carousel, IconButton } from '../ui'
 import { CoverFigure } from './cover-figure'
-import { Eyebrow } from './eyebrow'
 import { MarketingSection } from './marketing-section'
+import { SectionHeading } from './section-heading'
 
 export interface MediaCarouselSlide {
   /** A gradient preset, or a photo that fills the tile in its place. */
@@ -90,17 +91,6 @@ function arrow(off: boolean) {
   }
 }
 
-const subscribeToNothing = () => () => {}
-
-/** `false` on the server and while hydrating, `true` after, so both first renders agree. */
-function useHydrated(): boolean {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  )
-}
-
 /**
  * Photos or gradient covers with captions, a page at a time: three from `lg`, two from `md`, one
  * below. Previous and next buttons sit at the end of the heading row; dots below, one per page,
@@ -145,42 +135,30 @@ export function MediaCarousel({ id, label, eyebrow, title, slides }: MediaCarous
         slidesPerMove={perPage}
         translations={TRANSLATIONS}
       >
-        <styled.div
-          display="flex"
-          alignItems="flex-end"
-          justifyContent="space-between"
-          gap="4"
-          mb="5"
-        >
-          <styled.div minW="0" maxW="44rem">
-            {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-            <Heading
-              as="h2"
-              textStyle={{ base: '2xl', md: '3xl' }}
-              fontWeight="semibold"
-              letterSpacing="tight"
-              mt={eyebrow ? '1' : '0'}
-            >
-              {title}
-            </Heading>
-          </styled.div>
-          <Carousel.Context>
-            {(carousel) => (
-              <styled.div display="flex" gap="2" flexShrink="0">
-                <Carousel.PrevTrigger asChild {...arrow(!carousel.canScrollPrev)}>
-                  <IconButton variant="outline" size="sm">
-                    <ChevronLeftIcon />
-                  </IconButton>
-                </Carousel.PrevTrigger>
-                <Carousel.NextTrigger asChild {...arrow(!carousel.canScrollNext)}>
-                  <IconButton variant="outline" size="sm">
-                    <ChevronRightIcon />
-                  </IconButton>
-                </Carousel.NextTrigger>
-              </styled.div>
-            )}
-          </Carousel.Context>
-        </styled.div>
+        {/* The arrows stay on the title's row at every width. */}
+        <SectionHeading
+          eyebrow={eyebrow}
+          title={title}
+          wrap={false}
+          actions={
+            <Carousel.Context>
+              {(carousel) => (
+                <styled.div display="flex" gap="2" flexShrink="0">
+                  <Carousel.PrevTrigger asChild {...arrow(!carousel.canScrollPrev)}>
+                    <IconButton variant="outline" size="sm">
+                      <ChevronLeftIcon />
+                    </IconButton>
+                  </Carousel.PrevTrigger>
+                  <Carousel.NextTrigger asChild {...arrow(!carousel.canScrollNext)}>
+                    <IconButton variant="outline" size="sm">
+                      <ChevronRightIcon />
+                    </IconButton>
+                  </Carousel.NextTrigger>
+                </styled.div>
+              )}
+            </Carousel.Context>
+          }
+        />
         <Carousel.ItemGroup className={group}>
           {slides.map((slide, index) => (
             <Carousel.Item key={`${index}-${slide.caption}`} index={index}>

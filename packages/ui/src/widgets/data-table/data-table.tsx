@@ -7,18 +7,11 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import {
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box, Grid, Stack, styled } from '../../../styled-system/jsx'
 import { Button, Card, Checkbox, Table, Text } from '../../components/ui'
 import { MEDIA_LG, useMediaQuery } from '../../layouts/app-shell'
+import { useHydrated } from '../../lib/use-hydrated'
 import { ActionMenu } from './action-menu'
 import {
   clearFilters,
@@ -48,17 +41,6 @@ const SortButton = styled('button', {
     _icon: { boxSize: '3.5', flexShrink: '0' },
   },
 })
-
-const subscribeToNothing = () => () => {}
-
-/** `false` on the server and while hydrating, `true` once the client has taken over. */
-function useHydrated(): boolean {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  )
-}
 
 function defaultRowLabel<T extends { id: string }>(row: T): string {
   return String((row as { name?: string }).name ?? row.id)

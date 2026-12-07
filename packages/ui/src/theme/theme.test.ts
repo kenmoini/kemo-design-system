@@ -55,11 +55,12 @@ describe('theme tokens', () => {
   it('includes the amber palette', () => {
     expect(token.var('colors.amber.9')).toBe('var(--colors-amber-9)')
   })
-  // Tripwire. `Hero` and `CtaBand` on night, and `SiteLayout`'s clear overlay bar, give outline
-  // buttons a light border by setting `--colors-color-palette-outline-border`. That holds only while
-  // the synced button recipe's outline variant reads `colorPalette.outline.border` and Panda names
-  // that token's variable so; if either changes (a Park re-sync, a Panda upgrade), those buttons fall
-  // back to the dark grey border, nearly invisible on the gradient. Fix the three overrides to match.
+  // Tripwire. The night surface (`lib/night.ts`: `Hero` and `CtaBand` on night, and `SiteLayout`'s
+  // clear overlay bar) gives outline buttons a light border by setting
+  // `--colors-color-palette-outline-border` (`nightOutline`). That holds only while the synced button
+  // recipe's outline variant reads `colorPalette.outline.border` and Panda names that token's
+  // variable so; if either changes (a Park re-sync, a Panda upgrade), those buttons fall back to the
+  // dark grey border, nearly invisible on the gradient. Fix `nightOutline` to match.
   it('outline buttons read the palette variable the night surfaces override', () => {
     expect(button.variants?.variant?.outline?.borderColor).toBe('colorPalette.outline.border')
     expect(token.var('colors.colorPalette.outline.border')).toBe(

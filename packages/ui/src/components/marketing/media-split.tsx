@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { styled } from '../../../styled-system/jsx'
-import { Heading } from '../ui'
 import { Eyebrow } from './eyebrow'
 import { MarketingSection } from './marketing-section'
+import { SectionTitle } from './section-title'
 
 export interface MediaSplitProps {
   /** Goes on the section; a hash link to it moves focus there. */
@@ -37,16 +37,9 @@ export function MediaSplit({
       >
         <styled.div minW="0" order={reverse ? { base: 0, md: 2 } : 0}>
           {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-          <Heading
-            as="h2"
-            textStyle={{ base: '2xl', md: '3xl' }}
-            fontWeight="semibold"
-            letterSpacing="tight"
-            mt={eyebrow ? '1' : '0'}
-            mb="3"
-          >
+          <SectionTitle mt={eyebrow ? '1' : '0'} mb="3">
             {title}
-          </Heading>
+          </SectionTitle>
           <styled.div
             display="flex"
             flexDirection="column"

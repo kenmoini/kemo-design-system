@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { cva, cx } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
-import { Heading, Text } from '../ui'
+import { nightBlock } from '../../lib/night'
+import { Text } from '../ui'
 import { MarketingSection } from './marketing-section'
+import { SectionTitle } from './section-title'
 
 export interface CtaBandProps {
   title: ReactNode
@@ -20,11 +22,14 @@ export interface CtaBandProps {
 const band = cva({
   variants: {
     tone: {
-      // A translucent white border for outline buttons on the gradient (see `Hero`). Tripwire:
-      // theme.test.ts, "outline buttons read the palette variable the night surfaces override";
-      // if it fails, fix this.
-      night: { bgGradient: 'auth', '--colors-color-palette-outline-border': '{colors.white.a6}' },
-      plain: { bg: 'gray.surface.bg', borderWidth: '1px', borderColor: 'border' },
+      // The night block (`lib/night`): forced dark on the gradient.
+      night: {},
+      plain: {
+        bg: 'gray.surface.bg',
+        borderWidth: '1px',
+        borderColor: 'border',
+        color: 'fg.default',
+      },
     },
   },
 })
@@ -34,8 +39,7 @@ export function CtaBand({ title, description, actions, tone = 'night' }: CtaBand
   return (
     <MarketingSection>
       <styled.div
-        className={cx(band({ tone }), tone === 'night' && 'dark')}
-        color="fg.default"
+        className={cx(band({ tone }), tone === 'night' && nightBlock)}
         borderRadius="l3"
         p={{ base: '6', md: '10' }}
         display="flex"
@@ -45,14 +49,7 @@ export function CtaBand({ title, description, actions, tone = 'night' }: CtaBand
         gap={{ base: '5', md: '6' }}
       >
         <styled.div minW="0">
-          <Heading
-            as="h2"
-            textStyle={{ base: '2xl', md: '3xl' }}
-            fontWeight="semibold"
-            letterSpacing="tight"
-          >
-            {title}
-          </Heading>
+          <SectionTitle>{title}</SectionTitle>
           {description ? (
             <Text color="fg.muted" mt="1">
               {description}

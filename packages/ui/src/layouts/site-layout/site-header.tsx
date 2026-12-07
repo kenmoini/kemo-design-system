@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { cva, cx } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
+import { NIGHT_MODE, nightOutline, nightText } from '../../lib/night'
 import { SITE_MAX_W } from './site-max-w'
 
 type SiteHeaderMode = 'static' | 'sticky' | 'overlay'
@@ -34,19 +35,17 @@ const bar = cva({
         // `main` starts under the bar: the bar keeps its height but takes none from the flow.
         mb: '-14',
         // The clear look, written once and selected two ways: `data-clear` once script has measured,
-        // and before that (the server HTML) whenever `main` holds a hero end. The `dark` class that
-        // forces Park's dark mode is on the bar in both cases.
+        // and before that (the server HTML) whenever `main` holds a hero end. The class that forces
+        // Park's dark mode (`NIGHT_MODE`) is on the bar in both cases.
         '&:is([data-clear], :not([data-measured]):has(~ main [data-site-hero-end]))': {
           bg: 'transparent',
           borderColor: 'transparent',
           shadow: 'none',
-          // Over the hero an outline button takes a translucent white border, as in the hero.
-          // Tripwire: theme.test.ts, "outline buttons read the palette variable the night
-          // surfaces override"; if it fails, fix this.
-          '--colors-color-palette-outline-border': '{colors.white.a6}',
+          // Over the hero an outline button takes the night surface's light border.
+          ...nightOutline,
         },
         // Text the host's nodes do not colour (a `currentColor` logo, say) follows the bar's mode.
-        color: 'fg.default',
+        ...nightText,
       },
       false: {},
     },
@@ -145,7 +144,7 @@ export function SiteHeader({
     'data-scrolled': mode !== 'static' && scrolled ? '' : undefined,
     // Forced dark from the server HTML until script finds the hero end above the bar.
     className: cx(
-      overlay && clear !== false && 'dark',
+      overlay && clear !== false && NIGHT_MODE,
       bar({ pinned: mode !== 'static', overlay }),
     ),
   }
