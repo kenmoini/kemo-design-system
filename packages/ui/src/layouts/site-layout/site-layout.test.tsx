@@ -1,10 +1,11 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { renderToString } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LinkComponent } from '../../lib/link-component'
 import { matchMediaStub, setMediaMatches } from '../../test/media'
 import { MEDIA_MD } from '../app-shell/use-media-query'
-import { SiteLayout } from './site-layout'
+import { SiteHeroEnd, SiteLayout } from './site-layout'
 
 const base = { brand: 'Kemo', indexHref: '/home', navLabel: 'Site' }
 
@@ -259,5 +260,264 @@ describe('SiteLayout phone menu', () => {
     } finally {
       window.matchMedia = original
     }
+  })
+})
+
+/**
+ * An IntersectionObserver that, like the browser's, reports each target once when it is observed and
+ * again whenever the test moves the hero's end: `below` the bar's lower edge, or `above` it. The
+ * bar's lower edge is at 56 px.
+ */
+function fakeIntersectionObserver(initial: 'above' | 'below') {
+  let position = initial
+  const observers = new Set<FakeObserver>()
+  const entry = (target: Element) =>
+    ({
+      target,
+      isIntersecting: position === 'below',
+      boundingClientRect: { top: position === 'below' ? 300 : -40 },
+      rootBounds: { top: 56 },
+    }) as unknown as IntersectionObserverEntry
+  class FakeObserver {
+    readonly targets = new Set<Element>()
+    constructor(private readonly callback: IntersectionObserverCallback) {}
+    observe(target: Element) {
+      observers.add(this)
+      this.targets.add(target)
+      this.callback([entry(target)], this as unknown as IntersectionObserver)
+    }
+    unobserve(target: Element) {
+      this.targets.delete(target)
+    }
+    disconnect() {
+      this.targets.clear()
+      observers.delete(this)
+    }
+    takeRecords() {
+      return []
+    }
+    report() {
+      for (const target of this.targets)
+        this.callback([entry(target)], this as unknown as IntersectionObserver)
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', FakeObserver)
+  return {
+    /** Moves the hero's end and reports it to every live observer. */
+    move(next: 'above' | 'below') {
+      position = next
+      act(() => observers.forEach((observer) => observer.report()))
+    },
+  }
+}
+
+describe('SiteLayout header modes', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const hero = (
+    <section>
+      <h1>Hello</h1>
+      <SiteHeroEnd />
+    </section>
+  )
+
+  it('renders the static bar by default, with no clear or scrolled state', () => {
+    render(<SiteLayout {...base}>{hero}</SiteLayout>)
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveAttribute('data-header', 'static')
+    expect(banner).not.toHaveAttribute('data-clear')
+    expect(banner).not.toHaveAttribute('data-scrolled')
+    expect(banner).not.toHaveClass('dark')
+    expect(screen.getByRole('main')).not.toHaveClass('scr-mt_14')
+  })
+
+  it('sticky keeps the solid bar, even over a marked hero, and marks it once the page scrolls', () => {
+    fakeIntersectionObserver('below')
+    render(
+      <SiteLayout {...base} header="sticky">
+        {hero}
+      </SiteLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveAttribute('data-header', 'sticky')
+    expect(banner).not.toHaveAttribute('data-clear')
+    expect(banner).not.toHaveClass('dark')
+    expect(banner).not.toHaveAttribute('data-scrolled')
+    const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(120)
+    try {
+      act(() => {
+        window.dispatchEvent(new Event('scroll'))
+      })
+      expect(banner).toHaveAttribute('data-scrolled')
+    } finally {
+      scrollY.mockRestore()
+    }
+    act(() => {
+      window.dispatchEvent(new Event('scroll'))
+    })
+    expect(banner).not.toHaveAttribute('data-scrolled')
+  })
+
+  it('overlay with a SiteHeroEnd child is clear and forced dark initially', () => {
+    fakeIntersectionObserver('below')
+    render(
+      <SiteLayout {...base} header="overlay">
+        {hero}
+      </SiteLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveAttribute('data-header', 'overlay')
+    expect(banner).toHaveAttribute('data-clear')
+    expect(banner).toHaveClass('dark')
+  })
+
+  it('overlay starts solid when the hero has already scrolled above the bar (a page opened at a hash)', () => {
+    fakeIntersectionObserver('above')
+    render(
+      <SiteLayout {...base} header="overlay">
+        {hero}
+      </SiteLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    expect(banner).not.toHaveAttribute('data-clear')
+    expect(banner).not.toHaveClass('dark')
+  })
+
+  it('overlay without a SiteHeroEnd is solid', () => {
+    fakeIntersectionObserver('below')
+    render(
+      <SiteLayout {...base} header="overlay">
+        <h1>No hero</h1>
+      </SiteLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    expect(banner).not.toHaveAttribute('data-clear')
+    expect(banner).not.toHaveClass('dark')
+  })
+
+  it('follows the hero end across the bar: above makes it solid, below clear again', () => {
+    const observer = fakeIntersectionObserver('below')
+    render(
+      <SiteLayout {...base} header="overlay">
+        {hero}
+      </SiteLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveAttribute('data-clear')
+    observer.move('above')
+    expect(banner).not.toHaveAttribute('data-clear')
+    expect(banner).not.toHaveClass('dark')
+    observer.move('below')
+    expect(banner).toHaveAttribute('data-clear')
+    expect(banner).toHaveClass('dark')
+  })
+
+  it('re-evaluates when the children change: no hero is solid, a hero again is clear', async () => {
+    fakeIntersectionObserver('below')
+    const { rerender } = render(
+      <SiteLayout {...base} header="overlay">
+        {hero}
+      </SiteLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveAttribute('data-clear')
+    await act(async () => {
+      rerender(
+        <SiteLayout {...base} header="overlay">
+          <h1>No hero</h1>
+        </SiteLayout>,
+      )
+    })
+    expect(banner).not.toHaveAttribute('data-clear')
+    expect(banner).not.toHaveClass('dark')
+    await act(async () => {
+      rerender(
+        <SiteLayout {...base} header="overlay">
+          {hero}
+        </SiteLayout>,
+      )
+    })
+    expect(banner).toHaveAttribute('data-clear')
+    expect(banner).toHaveClass('dark')
+  })
+
+  it('keeps hash targets in main clear of a sticky or overlay bar', () => {
+    const { rerender } = render(
+      <SiteLayout {...base} header="sticky">
+        x
+      </SiteLayout>,
+    )
+    expect(screen.getByRole('main')).toHaveClass('scr-mt_14', '[&_:target]:scr-mt_14')
+    rerender(
+      <SiteLayout {...base} header="overlay">
+        x
+      </SiteLayout>,
+    )
+    expect(screen.getByRole('main')).toHaveClass('scr-mt_14', '[&_:target]:scr-mt_14')
+  })
+
+  it('content="fill" ignores header', () => {
+    fakeIntersectionObserver('below')
+    render(
+      <SiteLayout {...base} header="overlay" content="fill">
+        {hero}
+      </SiteLayout>,
+    )
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveAttribute('data-header', 'static')
+    expect(banner).not.toHaveAttribute('data-clear')
+    expect(banner).not.toHaveClass('dark')
+  })
+
+  it('before any script, an overlay bar is forced dark and unmeasured, so CSS picks its look', () => {
+    const overlay = renderToString(
+      <SiteLayout {...base} header="overlay">
+        {hero}
+      </SiteLayout>,
+    )
+    const host = document.createElement('div')
+    host.innerHTML = overlay
+    const header = host.querySelector('header')!
+    expect(header).toHaveAttribute('data-header', 'overlay')
+    expect(header).toHaveClass('dark')
+    expect(header).not.toHaveAttribute('data-clear')
+    expect(header).not.toHaveAttribute('data-measured')
+    host.innerHTML = renderToString(
+      <SiteLayout {...base} header="sticky">
+        {hero}
+      </SiteLayout>,
+    )
+    expect(host.querySelector('header')).not.toHaveClass('dark')
+  })
+
+  it('renders SiteHeroEnd as a zero-height marker hidden from assistive technology', () => {
+    render(<SiteHeroEnd />)
+    const marker = document.querySelector('[data-site-hero-end]')
+    expect(marker).toHaveAttribute('aria-hidden', 'true')
+    expect(marker).toHaveClass('h_0')
+    expect(marker).toBeEmptyDOMElement()
+  })
+
+  it('contained marks both inner rows', () => {
+    const { rerender } = render(<SiteLayout {...base}>x</SiteLayout>)
+    // Not contained: the header and the footer are the rows themselves, as before.
+    expect(screen.getByRole('banner')).toHaveClass('d_flex', 'gap_6', 'px_4', 'md:px_7')
+    expect(screen.getByRole('banner').firstElementChild).toHaveTextContent('Skip to content')
+    expect(screen.getByRole('contentinfo')).toHaveClass('d_flex', 'px_4', 'md:px_7')
+    expect(document.querySelector('.max-w_72rem')).toBeNull()
+    rerender(
+      <SiteLayout {...base} contained>
+        x
+      </SiteLayout>,
+    )
+    for (const landmark of [screen.getByRole('banner'), screen.getByRole('contentinfo')]) {
+      expect(landmark).not.toHaveClass('d_flex')
+      expect(landmark).not.toHaveClass('px_4')
+      const row = landmark.firstElementChild
+      expect(row).toHaveClass('max-w_72rem', 'mx_auto', 'd_flex', 'px_4', 'md:px_7')
+    }
+    expect(within(screen.getByRole('banner')).getByText('Skip to content')).toBeInTheDocument()
   })
 })

@@ -164,6 +164,7 @@ const PUBLIC = [
   'ShortcutsDialog',
   'SideNav',
   'SignInPage',
+  'SiteHeroEnd',
   'SiteLayout',
   'Skeleton',
   'SkeletonCircle',
