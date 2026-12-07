@@ -3,6 +3,7 @@ import * as ui from './index'
 
 /** Every value name the package has published. Later changes may add names; none may vanish. */
 const PUBLIC = [
+  'AboutPage',
   'AbsoluteCenter',
   'AccessAudit',
   'AccessGroupsTab',
@@ -215,6 +216,7 @@ const PUBLIC = [
   'YamlEditor',
   'abbreviate',
   'absoluteTime',
+  'aboutLabels',
   'acceptedPost',
   'accessSettingsOptions',
   'accessSettingsSchema',

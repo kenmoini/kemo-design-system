@@ -6,8 +6,8 @@ import { styled } from '../../../styled-system/jsx'
 import { MEDIA_LG, MEDIA_MD, useMediaQuery } from '../../layouts/app-shell/use-media-query'
 import { ariaDisabledOutline } from '../../lib/aria-disabled'
 import type { BlogCoverSpec } from '../../lib/blog-types'
-import { BlogCover } from '../blog-cover/blog-cover'
 import { Carousel, Heading, IconButton } from '../ui'
+import { CoverFigure } from './cover-figure'
 import { Eyebrow } from './eyebrow'
 import { MarketingSection } from './marketing-section'
 
@@ -184,29 +184,7 @@ export function MediaCarousel({ id, label, eyebrow, title, slides }: MediaCarous
         <Carousel.ItemGroup className={group}>
           {slides.map((slide, index) => (
             <Carousel.Item key={`${index}-${slide.caption}`} index={index}>
-              <styled.figure position="relative" m="0" h="48" borderRadius="l2" overflow="hidden">
-                <BlogCover cover={slide.cover} w="full" h="full" />
-                {'src' in slide.cover ? (
-                  // A photo can be light where the caption sits: a scrim keeps the white text legible.
-                  <styled.span
-                    aria-hidden="true"
-                    position="absolute"
-                    inset="0"
-                    bgGradient="to-t"
-                    gradientFrom="black.a8"
-                    gradientTo="transparent"
-                  />
-                ) : null}
-                <styled.figcaption
-                  position="absolute"
-                  insetX="4"
-                  bottom="3"
-                  color="white"
-                  textStyle="sm"
-                >
-                  {slide.caption}
-                </styled.figcaption>
-              </styled.figure>
+              <CoverFigure cover={slide.cover} caption={slide.caption} h="48" />
             </Carousel.Item>
           ))}
         </Carousel.ItemGroup>

@@ -2,6 +2,9 @@
 // disappears. Names may be added; none may vanish (value names are guarded by public-exports.test.ts).
 /* eslint-disable @typescript-eslint/no-unused-vars -- the imports exist only for the compiler to check */
 import type {
+  AboutContent,
+  AboutLabels,
+  AboutPageProps,
   AbsoluteCenterProps,
   AccessAuditProps,
   AccessGroup,
