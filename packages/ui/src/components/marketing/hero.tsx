@@ -69,9 +69,7 @@ export function Hero({
           alignItems={centered ? 'center' : 'flex-start'}
           textAlign={centered ? 'center' : 'start'}
         >
-          {eyebrow ? (
-            <Eyebrow color={tone === 'night' ? 'fg.muted' : 'fg.subtle'}>{eyebrow}</Eyebrow>
-          ) : null}
+          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
           <Heading
             as="h1"
             textStyle={{ base: '3xl', md: '5xl' }}

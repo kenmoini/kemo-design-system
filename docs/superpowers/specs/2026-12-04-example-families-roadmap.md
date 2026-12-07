@@ -359,7 +359,7 @@ closed.
 Phase 1 (About) landed on 2026-12-06 and 2026-12-07 (commits `83b175d..c427e64`, then this section; spec
 `docs/superpowers/specs/2026-12-06-about-page-design.md`, plan
 `docs/superpowers/plans/2026-12-06-about-page.md`). The page is at `/about`, its guide is
-`docs/about-page.md`, and the leftovers are known-issues rows M1 to M15 (M5 and M6 were fixed).
+`docs/about-page.md`, and the leftovers are known-issues rows M1 to M15 (M5, M6, M8 and M12 were fixed).
 
 - **About has one layout** (the owner's choice from four mockups), so its route is `/about`, not
   `/about/[variant]`. Contact, Careers and public Pricing still get their own mockup sessions and may keep
@@ -393,8 +393,9 @@ Phase 1 (About) landed on 2026-12-06 and 2026-12-07 (commits `83b175d..c427e64`,
 - **The preview panel's trigger hides while a modal is open** (K2 closed), and `BrandMark` has a `current`
   tone for the site chrome.
 - **The gallery takes phone and viewport-only shots** (`viewport`, `fullPage` on a shot).
-- **Two decisions are with the owner:** the eyebrow labels' colour (`fg.subtle`, about 3.7:1 on the light
-  canvas, M12) and the text wordmarks' (`gray.8`, about 1.9:1, M8). Both are the approved mockup's colours.
+- **Eyebrow labels and text wordmarks are `fg.muted`** (about 5.8:1 on the light canvas), darker than the
+  approved mockup's greys (about 3.7:1 and 1.9:1): the owner's decision on 2026-12-07. Small text in later
+  families' mockups follows the same floor, whatever a mockup's grey.
 - **Lessons for every later phase:**
   - A two-value string in a Panda spacing prop (`gap="4 3"`, `paddingBlock: '5 0'`) is emitted as unitless
     numbers. Use the longhand props.

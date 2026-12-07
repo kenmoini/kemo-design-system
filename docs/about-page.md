@@ -268,15 +268,11 @@ Each is a row under "About page and site chrome" in [Known issues](known-issues.
 - When the bar changes state its text colours switch at once while its background fades (M4).
 - A child that sets its own `colorPalette` inside a night block loses the outline buttons' light
   border (M7).
-- The text wordmarks of `LogoCloud` are low contrast, the approved look; whether to darken them
-  is pending with the owner. Pass real logos (`src`) where the names must be readable (M8).
 - The carousel keeps its page number, not the slides on screen, when the viewport crosses a
   breakpoint. Before its script runs a swipe on a phone moves three slides, the dots are the
   desktop page's and every slide is hidden from assistive technology; paging is a smooth scroll
   under reduced motion too (M9). Its arrows stay in the tab order at the ends (M10).
 - The story section takes focus from "Read our story" without a visible focus indicator (M11).
-- The eyebrows are `fg.subtle`, below 4.5:1 on the light canvas, the approved look; whether they
-  move to `fg.muted` is pending with the owner (M12).
 - A `SiteLayout` rendered from a server component needs a `linkComponent` that can cross into a
   client component, such as Next's `Link` (M13).
 

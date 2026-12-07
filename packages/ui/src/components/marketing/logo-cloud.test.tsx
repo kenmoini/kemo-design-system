@@ -20,6 +20,13 @@ describe('LogoCloud', () => {
     expect(within(list).queryByText('Halcyon')).not.toBeInTheDocument()
   })
 
+  it('draws a text wordmark in the readable muted colour', () => {
+    render(<LogoCloud label="Trusted by" logos={[{ name: 'Northwind' }]} />)
+    const wordmark = screen.getByText('Northwind')
+    expect(wordmark).toHaveClass('c_fg.muted')
+    expect(wordmark).not.toHaveClass('c_gray.8')
+  })
+
   it('renders nothing for an empty list', () => {
     const { container } = render(<LogoCloud label="Trusted by" logos={[]} />)
     expect(container).toBeEmptyDOMElement()
