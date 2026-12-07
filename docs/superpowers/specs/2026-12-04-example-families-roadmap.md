@@ -76,7 +76,7 @@ who builds each one, the scope of each family, and the rules every family follow
 | --- | --------------------------------- | -------------------------------------- | -------------------------------------------------- |
 | 0.1 | Shared lifts and preview plumbing | none (refactor)                        | No visible change to existing pages                |
 | 0.2 | Remaining Park components         | reference pages + console demo         | Family 15 from the list; prerequisite for the rest |
-| 1   | About                             | Separate, 2–3 layouts                  | Completes `SiteLayout`; first marketing sections   |
+| 1   | About                             | Separate, one layout at `/about`       | Completes `SiteLayout`; first marketing sections   |
 | 2   | Contact                           | Separate, 2–3 layouts                  |                                                    |
 | 3   | Careers                           | Separate, 2–3 layouts                  | Job list, job page, apply form                     |
 | 4   | Pricing                           | public (2–3 layouts) + console billing |                                                    |

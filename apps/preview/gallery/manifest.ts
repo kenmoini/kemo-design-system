@@ -31,6 +31,16 @@ export interface GalleryShot {
   setup?: (page: Page) => Promise<void>
   /** Shown under the thumbnail. */
   note?: string
+  /**
+   * The viewport the page is loaded and captured at. Default: the config's 1440 by 900. The index
+   * marks a shot narrower than `md` (768) as a phone shot.
+   */
+  viewport?: { width: number; height: number }
+  /**
+   * `false` captures the viewport only (the first screen, or where `setup` scrolled to) instead of
+   * the whole page. Default: `true`. The index marks such a shot.
+   */
+  fullPage?: boolean
 }
 
 export interface GalleryFamily {
@@ -57,6 +67,9 @@ const DEPLOYMENT = '/deployments/prod-us-east/checkout/checkout-api'
 const POST = 'cold-start-62'
 const THREAD = 'schema-browser-crd'
 const THREAD_TITLE = 'Schema browser shows no CRD fields after 4.2'
+
+/** The phone the About shots are taken on. */
+const PHONE = { width: 375, height: 812 }
 
 /** What a component page's shot needs beyond its registry entry, by group id. */
 const componentShotExtras: Record<string, Pick<GalleryShot, 'note' | 'setup'>> = {
@@ -176,6 +189,47 @@ export const families: GalleryFamily[] = [
       { id: 'security', title: 'Security', route: '/settings/security' },
       { id: 'notifications', title: 'Notifications', route: '/settings/notifications' },
       { id: 'data', title: 'Data', route: '/settings/data' },
+    ],
+  },
+  {
+    id: 'about',
+    title: 'About page',
+    description:
+      'The company About page in the site chrome: the clear top bar over the Nightfall hero, the marketing sections, the closing band and the dark columned footer; then the solid bar after scrolling, the page on a phone and the phone menu.',
+    guide: '../about-page.md',
+    shots: [
+      { id: 'about', title: 'About', route: '/about' },
+      {
+        id: 'about-scrolled',
+        title: 'About: scrolled',
+        route: '/about',
+        fullPage: false,
+        note: 'Scrolled to "What we hold to": the bar is solid, in the host theme.',
+        setup: async (page) => {
+          const heading = page.getByRole('heading', { level: 2, name: 'What we hold to' })
+          // Just below the bar, so the heading shows. The bar is solid once the hero's end (below
+          // its buttons) is above the bar's lower edge, long before this.
+          await heading.evaluate((el) => {
+            const bar = document.querySelector('header[data-header]')!.getBoundingClientRect()
+            window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - bar.bottom - 32)
+          })
+          await page.locator('header[data-header][data-measured]:not([data-clear])').waitFor()
+        },
+      },
+      { id: 'about-phone', title: 'About: phone', route: '/about', viewport: PHONE },
+      {
+        id: 'about-phone-menu',
+        title: 'About: phone menu',
+        route: '/about',
+        viewport: PHONE,
+        fullPage: false,
+        themes: ['light'],
+        note: 'With the menu open.',
+        setup: async (page) => {
+          await page.getByRole('button', { name: 'Open menu' }).click()
+          await page.getByRole('dialog', { name: 'Menu' }).waitFor()
+        },
+      },
     ],
   },
   {

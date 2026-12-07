@@ -81,7 +81,26 @@ Settings demo: the five tabs as links, a draft and the Export card's options acr
 refusals a visitor can reach (a name or website with "fail", an empty name, a picture too large or
 two at once, a code ending in 0) but not the website's host-name error, a typed "Pause until" day
 before the demo's today, the toasts, the sessions' hover card by pointer and by touch, focus after
-Sign out and Delete workspace, and no horizontal scroll at 375px. The specs share
+Sign out and Delete workspace, and no horizontal scroll at 375px. `apps/preview/e2e/about.spec.ts`
+checks the About page: it answers 200 with one `h1`, does not scroll sideways at 375 or 768px, and
+its overlay bar is clear at the top (`data-clear` and a transparent computed background), solid
+after scrolling to "What we hold to" and clear again back at the top, in both themes, with a solid
+bar that differs between them; the bar is still clear while the bottom of the hero's lower button
+is 12px below the bar's lower edge and solid once it is 4px above it; opened at `/about#story` the
+page ends with a solid bar and the story heading below it. It also checks that the footer's background is the same in
+both themes while a values card's is not, the footer's "Footer" navigation with its three groups
+and its "Legal" list, the `/careers` and `/contact` hrefs of the hero's and the closing band's
+buttons, that "Read our story" brings the story heading into view below the bar, and 8, 6 and 4
+team tiles at 1440, 800 and 375px. At 375px the phone menu opens with the site links (About
+current) and both buttons, hides the preview panel's trigger and leaves "Sign in" uncovered; Escape
+closes it, returns focus to "Open menu" and the page scrolls again; a link navigates and no menu is
+open on the next page; widening to 1024px closes it. At 1440px the carousel starts with Previous off
+and two dots, Next shows the second page and turns itself off, the first dot and Previous each
+return to the first page, and the right arrow key moves the focused slides. The blog, forum and
+starter specs each check that at 375px "Open menu" opens a dialog named "Menu" holding the page's
+navigation, and that Escape closes it and returns focus to the button (the blog's also that the
+drawer's header row is as tall as the bar); the smoke spec checks that the preview panel's trigger
+hides while a modal drawer is open and stays on the auth pages' non-modal drawer. The specs share
 `apps/preview/e2e/helpers.ts` (`hydrated`, `open`, `watchErrors` and, for new specs, `guardErrors`),
 and `apps/preview/e2e/starters.spec.ts` covers the three starter routes: the console starter in fill
 mode (`/blank/fill`) and the standalone starters (`/blank/site`, `/blank/site-fill`). The screenshot
@@ -94,12 +113,19 @@ family (one per guide), with a generated README that links each family to its gu
 a Playwright run driven by the manifest in `apps/preview/gallery/manifest.ts`
 (`apps/preview/playwright.gallery.config.ts`): one test per page and theme loads the route on a
 built preview, waits for hydration, the h1, fonts and network idle, hides the preview panel's
-trigger, runs the entry's optional `setup` step (open a dialog, press a toggle), and saves
+trigger, runs the entry's optional `setup` step (open a dialog, press a toggle, scroll), and saves
 `docs/gallery/<family>/<id>.png` and `<id>.dark.png` at a 1440×900 viewport, one per host theme
 (dark mode comes from `prefers-color-scheme`, which next-themes follows). Pages that force dark
-mode (auth, status) set `themes: ['light']` and are captured once. After the run,
-`gallery/write-index.ts` rewrites `docs/gallery/README.md` from the manifest, so the README is
-generated (Prettier ignores it) and the manifest is the only place to edit.
+mode (auth, status) set `themes: ['light']` and are captured once. Two optional fields change the
+capture: `viewport` (`{ width, height }`) loads and captures the page at that size instead (set
+before the page loads, so it renders at that width from the start), and `fullPage: false` saves
+only the viewport, the first screen or wherever `setup` scrolled to, instead of the whole page.
+The About family uses both: its phone shots are at 375×812, and the scrolled bar and the open
+phone menu are viewport-only. After the run, `gallery/write-index.ts` rewrites
+`docs/gallery/README.md` from the manifest, so the README is generated (Prettier ignores it) and
+the manifest is the only place to edit. Under such a shot the README says "phone, 375×812" (a
+viewport narrower than `md`, 768px; a wider one gives only its size) or "viewport only", and a
+phone shot's thumbnail is shown at its own width rather than scaled up.
 
 `make gallery` builds first, then captures; `pnpm gallery` captures against the existing build.
 The run serves the build on port 3100 so a `next dev` on 3000 is left alone. `GALLERY_ONLY` limits a
@@ -107,7 +133,9 @@ run to family ids, shot ids or both (`GALLERY_ONLY=blog,deployments/yaml pnpm ga
 gallery ONLY=blog`) and `GALLERY_THEMES=dark` to one theme; the index is still rewritten in full,
 with a "not captured yet" cell for any shot whose PNG is missing. A family id that equals another
 family's shot id selects both (`GALLERY_ONLY=settings` captures the Settings family and the Access
-family's `settings` shot); a `family/shot` entry selects a single shot. Live widgets (event streams,
+family's `settings` shot); a `family/shot` entry selects a single shot. The About family's first
+shot is also named `about`, so `GALLERY_ONLY=about` is the whole family and `about/about` that one
+shot; no other family has a shot of that name. Live widgets (event streams,
 the demo clock) make a re-capture differ pixel for pixel, so re-run only the family you changed and
 commit its PNGs with the index.
 
@@ -175,7 +203,10 @@ status 404. The smoke suite (`apps/preview/e2e-pages/pages.spec.ts`, configured 
 `apps/preview/playwright.pages.config.ts`) starts it on port 3101, so it can run next to the main
 suite on 3100, and it does not build: run it after `make pages-build`. It checks that the home page
 is styled with DM Sans, that the base path and a page without its trailing slash reach their pages,
-that a panel link navigates client-side, that the forum search reads `?q=`, that a created topic
+that a panel link navigates client-side, that `/about/` has one `h1`, marks About current in its
+"Site" navigation (the address ends with a slash, the link's href does not) and that "Read our
+story" moves to `#story` and brings the story heading into view below the bar, that the forum
+search reads `?q=`, that a created topic
 and a created Deployment open on their placeholder pages, that the error boundary and an unknown
 address (a 404 with the not-found page) render, and that no link in the pages or the preview panel
 leaves the base path. Each test also fails on a console error. The suite and its Playwright config

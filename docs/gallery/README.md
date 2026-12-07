@@ -4,7 +4,9 @@
 
 Screenshots of every page the preview renders, one family per guide: the full page at a 1440×900
 viewport in the light host theme and, beside it, the same page in the dark theme. The auth and
-status pages force dark mode, so they appear once. Click a thumbnail for the full-size PNG.
+status pages force dark mode, so they appear once. A shot taken at another size says so under it
+("phone, 375×812"), and so does one of the viewport only, not the whole page. Click a thumbnail
+for the full-size PNG.
 
 To add a page or component, add it to `apps/preview/gallery/manifest.ts` and run `pnpm gallery`
 (`GALLERY_ONLY=<family>` captures one family and still rewrites this index); see
@@ -17,6 +19,7 @@ To add a page or component, add it to `apps/preview/gallery/manifest.ts` and run
 | [Status pages and console pages](#status-pages-and-console-pages) | 16 | [Status pages and console pages](../status-pages.md) |
 | [Access page](#access-page) | 20 | [Access page](../access-page.md) |
 | [Settings demo](#settings-demo) | 10 | [Settings demo](../settings-demo.md) |
+| [About page](#about-page) | 7 | [About page](../about-page.md) |
 | [Deployments pages](#deployments-pages) | 10 | [Deployments pages](../deployments-pages.md) |
 | [Blog pages](#blog-pages) | 12 | [Blog pages](../blog-pages.md) |
 | [Forum pages](#forum-pages) | 24 | [Forum pages](../forum-pages.md) |
@@ -158,6 +161,28 @@ The preview-only Settings demo: five tabs built from the Park components, with a
 <tr>
 <td width="50%" valign="top"><a href="settings/data.png"><img src="settings/data.png" width="420" alt="Data"></a><br><strong>Data</strong> · <code>/settings/data</code></td>
 <td width="50%" valign="top"><a href="settings/data.dark.png"><img src="settings/data.dark.png" width="420" alt="Data (dark)"></a><br><strong>Data (dark)</strong> · <code>/settings/data</code></td>
+</tr>
+</table>
+
+## About page
+
+The company About page in the site chrome: the clear top bar over the Nightfall hero, the marketing sections, the closing band and the dark columned footer; then the solid bar after scrolling, the page on a phone and the phone menu. Guide: [About page](../about-page.md).
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="about/about.png"><img src="about/about.png" width="420" alt="About"></a><br><strong>About</strong> · <code>/about</code></td>
+<td width="50%" valign="top"><a href="about/about.dark.png"><img src="about/about.dark.png" width="420" alt="About (dark)"></a><br><strong>About (dark)</strong> · <code>/about</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="about/about-scrolled.png"><img src="about/about-scrolled.png" width="420" alt="About: scrolled"></a><br><strong>About: scrolled</strong> · <code>/about</code><br>viewport only<br><em>Scrolled to &quot;What we hold to&quot;: the bar is solid, in the host theme.</em></td>
+<td width="50%" valign="top"><a href="about/about-scrolled.dark.png"><img src="about/about-scrolled.dark.png" width="420" alt="About: scrolled (dark)"></a><br><strong>About: scrolled (dark)</strong> · <code>/about</code><br>viewport only<br><em>Scrolled to &quot;What we hold to&quot;: the bar is solid, in the host theme.</em></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="about/about-phone.png"><img src="about/about-phone.png" width="375" alt="About: phone"></a><br><strong>About: phone</strong> · <code>/about</code><br>phone, 375×812</td>
+<td width="50%" valign="top"><a href="about/about-phone.dark.png"><img src="about/about-phone.dark.png" width="375" alt="About: phone (dark)"></a><br><strong>About: phone (dark)</strong> · <code>/about</code><br>phone, 375×812</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="about/about-phone-menu.png"><img src="about/about-phone-menu.png" width="375" alt="About: phone menu"></a><br><strong>About: phone menu</strong> · <code>/about</code><br>phone, 375×812 · viewport only<br><em>With the menu open.</em></td>
 </tr>
 </table>
 

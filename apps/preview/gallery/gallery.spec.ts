@@ -5,7 +5,9 @@ import { selectFamilies, selectThemes, shotPath } from './paths'
 
 /**
  * Captures the screenshot gallery (docs/gallery). One test per page and theme so a failure names
- * the page; the index is rewritten afterwards by write-index.ts (the config's globalTeardown).
+ * the page; the index is rewritten afterwards by write-index.ts (the config's globalTeardown). A
+ * shot's `viewport` and `fullPage` override the config's 1440 by 900 viewport and the full-page
+ * capture.
  * `GALLERY_ONLY=blog,deployments/yaml` and `GALLERY_THEMES=dark` limit the capture; see paths.ts.
  */
 
@@ -22,6 +24,8 @@ for (const family of selectFamilies(process.env.GALLERY_ONLY)) {
         test(`${shot.id} (${theme})`, async ({ page }) => {
           // next-themes follows the system scheme (defaultTheme="system"), so this picks the theme.
           await page.emulateMedia({ colorScheme: theme })
+          // Before the page loads, so it renders at this width from the start.
+          if (shot.viewport) await page.setViewportSize(shot.viewport)
 
           const response = await page.goto(shot.route)
           expect(response?.status()).toBe(200)
@@ -37,7 +41,7 @@ for (const family of selectFamilies(process.env.GALLERY_ONLY)) {
           await mkdir(path.dirname(file), { recursive: true })
           await page.screenshot({
             path: file,
-            fullPage: true,
+            fullPage: shot.fullPage ?? true,
             animations: 'disabled',
             caret: 'hide',
           })

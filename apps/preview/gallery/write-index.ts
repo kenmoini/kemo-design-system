@@ -18,6 +18,20 @@ import { GALLERY_DIR, shotRelativePath } from './paths'
 
 const THUMB_WIDTH = 420
 
+/** Panda's `md` breakpoint (48em): a viewport narrower than this is a phone. */
+const PHONE_BELOW = 768
+
+/** How a shot departs from the full page at 1440×900, e.g. "phone, 375×812 · viewport only". */
+export function shotMarks(shot: GalleryShot): string[] {
+  const marks: string[] = []
+  if (shot.viewport) {
+    const size = `${shot.viewport.width}×${shot.viewport.height}`
+    marks.push(shot.viewport.width < PHONE_BELOW ? `phone, ${size}` : size)
+  }
+  if (shot.fullPage === false) marks.push('viewport only')
+  return marks
+}
+
 /** GitHub's heading anchor: lowercase, punctuation dropped, spaces to hyphens. */
 export function anchor(title: string) {
   return title
@@ -47,8 +61,10 @@ async function exists(file: string) {
 async function cell(family: GalleryFamily, shot: GalleryShot, theme: GalleryTheme) {
   const relative = shotRelativePath(family, shot, theme)
   const title = theme === 'dark' ? `${shot.title} (dark)` : shot.title
+  const marks = shotMarks(shot)
   const caption = [
     `<strong>${escapeHtml(title)}</strong> · <code>${escapeHtml(shot.route)}</code>`,
+    marks.length > 0 ? `<br>${escapeHtml(marks.join(' · '))}` : '',
     shot.note ? `<br><em>${escapeHtml(shot.note)}</em>` : '',
   ].join('')
   if (!(await exists(path.join(GALLERY_DIR, relative)))) {
@@ -57,8 +73,10 @@ async function cell(family: GalleryFamily, shot: GalleryShot, theme: GalleryThem
       `<code>GALLERY_ONLY=${family.id}/${shot.id} pnpm gallery</code><br>${caption}</td>`
     )
   }
+  // A phone shot is narrower than a thumbnail: shown at its own width, not scaled up.
+  const width = Math.min(THUMB_WIDTH, shot.viewport?.width ?? THUMB_WIDTH)
   return (
-    `<td width="50%" valign="top"><a href="${relative}"><img src="${relative}" width="${THUMB_WIDTH}" ` +
+    `<td width="50%" valign="top"><a href="${relative}"><img src="${relative}" width="${width}" ` +
     `alt="${escapeHtml(title)}"></a><br>${caption}</td>`
   )
 }
@@ -112,7 +130,9 @@ export async function writeIndex() {
     '',
     'Screenshots of every page the preview renders, one family per guide: the full page at a 1440×900',
     'viewport in the light host theme and, beside it, the same page in the dark theme. The auth and',
-    'status pages force dark mode, so they appear once. Click a thumbnail for the full-size PNG.',
+    'status pages force dark mode, so they appear once. A shot taken at another size says so under it',
+    '("phone, 375×812"), and so does one of the viewport only, not the whole page. Click a thumbnail',
+    'for the full-size PNG.',
     '',
     'To add a page or component, add it to `apps/preview/gallery/manifest.ts` and run `pnpm gallery`',
     '(`GALLERY_ONLY=<family>` captures one family and still rewrites this index); see',

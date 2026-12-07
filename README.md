@@ -9,8 +9,9 @@ whose scopes or mappers leave the profile incomplete). Other Kemo apps are meant
 
 This repository holds the tooling, theme, components, the page sets (auth, the application shell
 and dashboard widgets, status and console pages, the Access page and its `DataTable`, the
-Deployments pages with their YAML editor and schema browser, the blog pages, the forum pages), the
-preview and CI. Each part has a guide under `docs/`; see [Documentation](#documentation).
+Deployments pages with their YAML editor and schema browser, the blog pages, the forum pages, the
+About page with the marketing sections), the preview and CI. Each part has a guide under `docs/`;
+see [Documentation](#documentation).
 
 The preview is live at https://kenmoini.github.io/kemo-design-system/.
 
@@ -70,6 +71,7 @@ and the theme toggle. `make help` lists every target. Every target is a thin wra
 | [Blog pages](docs/blog-pages.md)                                             | Three blog variations with comments                                                      |
 | [Forum pages](docs/forum-pages.md)                                           | Three forum variations: Boards, Discussions feed and Q&A desk                            |
 | [Settings demo](docs/settings-demo.md)                                       | The preview-only five-tab Settings page built from the Park components                   |
+| [About page](docs/about-page.md)                                             | The company About page, the marketing sections and the site chrome it sits in            |
 | [Shared pieces](docs/shared-pieces.md)                                       | The components, layouts and helpers that more than one page family uses                  |
 | [Gallery](docs/gallery/README.md)                                            | A screenshot of every page, by family (`make gallery` regenerates it)                    |
 
@@ -109,7 +111,9 @@ Design specs and implementation plans for each phase live under `docs/superpower
    remaining Park UI components, About, Contact, Careers, Pricing, Docs, a Markdown and HTML editor,
    a storefront, a plugin marketplace, support tickets, project management, email, chat, LLM chat and
    a learning platform. Order, shared pieces and scope are in
-   `docs/superpowers/specs/2026-12-04-example-families-roadmap.md`. Done so far: the shared pieces,
-   and the remaining Park components with their nine reference pages and the Settings demo (see
-   [Settings demo](docs/settings-demo.md)).
+   `docs/superpowers/specs/2026-12-04-example-families-roadmap.md`. Done so far: the shared pieces;
+   the remaining Park components with their nine reference pages and the Settings demo (see
+   [Settings demo](docs/settings-demo.md)); and About, one layout at `/about`, with the marketing
+   sections, the sticky and overlay headers, the phone menu and the columned footer it brought to
+   `SiteLayout` (see [About page](docs/about-page.md)).
 10. Publishing `@kemo/ui`, once the package prefix is decided.
