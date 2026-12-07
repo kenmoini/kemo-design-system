@@ -1,0 +1,27 @@
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { LogoCloud } from './logo-cloud'
+
+describe('LogoCloud', () => {
+  it('is a list named by the visible label, with a wordmark or an image per logo', () => {
+    render(
+      <LogoCloud
+        label="Trusted by"
+        logos={[{ name: 'Northwind' }, { name: 'Halcyon', src: '/halcyon.svg' }]}
+      />,
+    )
+    const list = screen.getByRole('list', { name: 'Trusted by' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(list).getByText('Northwind')).toBeInTheDocument()
+    expect(within(list).getByRole('img', { name: 'Halcyon' })).toHaveAttribute(
+      'src',
+      '/halcyon.svg',
+    )
+    expect(within(list).queryByText('Halcyon')).not.toBeInTheDocument()
+  })
+
+  it('renders nothing for an empty list', () => {
+    const { container } = render(<LogoCloud label="Trusted by" logos={[]} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})

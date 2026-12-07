@@ -1,0 +1,6 @@
+export { CtaBand, type CtaBandProps } from './cta-band'
+export { Hero, type HeroProps } from './hero'
+export { LogoCloud, type LogoCloudItem, type LogoCloudProps } from './logo-cloud'
+export { MarketingSection, type MarketingSectionProps } from './marketing-section'
+export { SectionHeading, type SectionHeadingProps } from './section-heading'
+export { StatsBand, type StatsBandItem, type StatsBandProps } from './stats-band'
