@@ -30,7 +30,8 @@ const menuLink = css({
 
 const header = css({
   h: '14',
-  flexShrink: '0',
+  // The recipe's `flex: 0` is a zero basis in a column, which would make `h` inert.
+  flex: 'none',
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',

@@ -450,6 +450,10 @@ test.describe('blog routes', () => {
     await open.click()
     const dialog = page.getByRole('dialog', { name: 'Menu' })
     await expect(dialog).toBeVisible()
+    // jsdom cannot see layout: the drawer's header row is as tall as the top bar.
+    const bar = await page.getByRole('banner').boundingBox()
+    const head = await dialog.getByText('Menu', { exact: true }).locator('..').boundingBox()
+    expect(head!.height).toBe(bar!.height)
     await expect(
       dialog.getByRole('navigation', { name: 'Blog', exact: true }).getByRole('link').first(),
     ).toBeVisible()
