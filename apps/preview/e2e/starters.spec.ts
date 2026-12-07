@@ -93,4 +93,22 @@ test.describe('starter routes', () => {
       await expect(pages.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
     }
   })
+
+  test('/blank/site opens its links in a menu at 375px and Escape returns focus', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await open(page, '/blank/site')
+
+    const menu = page.getByRole('button', { name: 'Open menu' })
+    await menu.click()
+    const dialog = page.getByRole('dialog', { name: 'Menu' })
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link').first(),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(menu).toBeFocused()
+  })
 })

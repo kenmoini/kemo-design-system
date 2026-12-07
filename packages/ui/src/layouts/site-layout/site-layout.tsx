@@ -4,6 +4,7 @@ import { Box } from '../../../styled-system/jsx'
 import { HostLink } from '../../components/host-link/host-link'
 import type { LinkComponent } from '../../lib/link-component'
 import { SkipLink } from '../app-shell/skip-link'
+import { SiteMenu } from './site-menu'
 
 export type SiteNavItem = { label: string; href: string; current?: boolean }
 
@@ -20,6 +21,10 @@ export type SiteLayoutProps = {
   search?: ReactNode
   /** Rendered after the spacer, at the end of the top bar. */
   actions?: ReactNode
+  /** `base` shows `actions` at every width; `md` hides them below `md` (repeat them in `menuActions`). */
+  actionsFrom?: 'base' | 'md'
+  /** The foot of the phone menu, stacked full width; the menu button needs `nav` items or this. */
+  menuActions?: ReactNode
   footer?: ReactNode
   /** Pins the footer's year, so a page rendered in one year and hydrated in the next agrees. */
   year?: number
@@ -68,6 +73,8 @@ export function SiteLayout({
   navLabel,
   search,
   actions,
+  actionsFrom = 'base',
+  menuActions,
   footer,
   year,
   linkComponent,
@@ -76,6 +83,7 @@ export function SiteLayout({
   children,
 }: SiteLayoutProps) {
   const fill = content === 'fill'
+  const hasMenu = Boolean((nav && nav.length > 0) || menuActions)
   const sectionLabel = section ? (
     compact ? (
       <Box as="span" color="fg.subtle" display={{ base: 'none', sm: 'inline' }}>
@@ -115,7 +123,23 @@ export function SiteLayout({
       ) : null}
       {search ? <Box display={{ base: 'none', md: 'block' }}>{search}</Box> : null}
       <Box flex="1" />
-      {actions}
+      {actions ? (
+        actionsFrom === 'md' ? (
+          <Box data-actions-from="md" display={{ base: 'none', md: 'flex' }} alignItems="center">
+            {actions}
+          </Box>
+        ) : (
+          actions
+        )
+      ) : null}
+      {hasMenu ? (
+        <SiteMenu
+          nav={nav ?? []}
+          navLabel={navLabel}
+          menuActions={menuActions}
+          linkComponent={linkComponent}
+        />
+      ) : null}
     </>
   )
   return (

@@ -678,4 +678,23 @@ test.describe('forum routes', () => {
       expect(luminance, route).toBeLessThan(0.2)
     }
   })
+
+  test('/forum/boards opens its links in a menu at 375px and Escape returns focus', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto('/forum/boards')
+    await hydrated(page)
+
+    const open = page.getByRole('button', { name: 'Open menu' })
+    await open.click()
+    const dialog = page.getByRole('dialog', { name: 'Menu' })
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog.getByRole('navigation', { name: 'Forum', exact: true }).getByRole('link').first(),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(open).toBeFocused()
+  })
 })

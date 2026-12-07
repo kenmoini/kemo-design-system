@@ -1,6 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { LinkComponent } from '../../lib/link-component'
+import { matchMediaStub, setMediaMatches } from '../../test/media'
+import { MEDIA_MD } from '../app-shell/use-media-query'
 import { SiteLayout } from './site-layout'
 
 const base = { brand: 'Kemo', indexHref: '/home', navLabel: 'Site' }
@@ -139,5 +142,114 @@ describe('SiteLayout', () => {
       </SiteLayout>,
     )
     expect(seen).toEqual(expect.arrayContaining(['/home', '/blog']))
+  })
+})
+
+describe('SiteLayout phone menu', () => {
+  const nav = [
+    { label: 'Posts', href: '/blog', current: true },
+    { label: 'About', href: '/about' },
+  ]
+
+  it('has no menu button without nav items and menuActions', () => {
+    render(<SiteLayout {...base}>x</SiteLayout>)
+    expect(screen.queryByRole('button', { name: 'Open menu' })).not.toBeInTheDocument()
+  })
+
+  it('opens the links in a drawer, in order, with the current one marked and no search', async () => {
+    const user = userEvent.setup()
+    render(
+      <SiteLayout {...base} nav={nav} search={<input aria-label="Find" />}>
+        x
+      </SiteLayout>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Menu' })
+    expect(within(dialog).getByText('Menu')).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: 'Close menu' })).toBeInTheDocument()
+    const links = within(within(dialog).getByRole('navigation', { name: 'Site' })).getAllByRole(
+      'link',
+    )
+    expect(links.map((a) => a.textContent)).toEqual(['Posts', 'About'])
+    expect(links[0]).toHaveAttribute('aria-current', 'page')
+    expect(links[1]).not.toHaveAttribute('aria-current')
+    expect(within(dialog).queryByLabelText('Find')).not.toBeInTheDocument()
+  })
+
+  it('renders menuActions in the drawer, not in the bar', async () => {
+    const user = userEvent.setup()
+    render(
+      <SiteLayout {...base} menuActions={<button>Sign in</button>}>
+        x
+      </SiteLayout>,
+    )
+    expect(within(screen.getByRole('banner')).queryByText('Sign in')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
+  it('marks the actions box when actionsFrom is md', () => {
+    const { rerender } = render(
+      <SiteLayout {...base} actions={<button>Act</button>}>
+        x
+      </SiteLayout>,
+    )
+    expect(document.querySelector('[data-actions-from]')).toBeNull()
+    rerender(
+      <SiteLayout {...base} actions={<button>Act</button>} actionsFrom="md">
+        x
+      </SiteLayout>,
+    )
+    expect(
+      screen.getByRole('button', { name: 'Act' }).closest('[data-actions-from="md"]'),
+    ).not.toBeNull()
+  })
+
+  it('closes when a link is activated', async () => {
+    const user = userEvent.setup()
+    render(
+      <SiteLayout {...base} nav={nav}>
+        x
+      </SiteLayout>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    const dialog = await screen.findByRole('dialog')
+    // jsdom does not implement navigation; the menu's own handler has run by the time this does.
+    const stop = (event: Event) => event.preventDefault()
+    document.addEventListener('click', stop)
+    await user.click(within(dialog).getByRole('link', { name: 'About' }))
+    document.removeEventListener('click', stop)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('closes when the viewport reaches md', async () => {
+    const listeners = new Set<() => void>()
+    const original = window.matchMedia
+    window.matchMedia = (query: string) => {
+      const list = matchMediaStub(query)
+      list.addEventListener = (_type: string, listener: unknown) =>
+        listeners.add(listener as () => void)
+      list.removeEventListener = (_type: string, listener: unknown) =>
+        listeners.delete(listener as () => void)
+      return list
+    }
+    try {
+      setMediaMatches(MEDIA_MD, false)
+      const user = userEvent.setup()
+      render(
+        <SiteLayout {...base} nav={nav}>
+          x
+        </SiteLayout>,
+      )
+      await user.click(screen.getByRole('button', { name: 'Open menu' }))
+      expect(await screen.findByRole('dialog')).toBeInTheDocument()
+      setMediaMatches(MEDIA_MD, true)
+      act(() => listeners.forEach((listener) => listener()))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    } finally {
+      window.matchMedia = original
+    }
   })
 })

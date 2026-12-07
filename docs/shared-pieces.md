@@ -30,10 +30,10 @@ and Deployments pages are built from these pieces, and a page of your own can us
 
 ## `layouts/`
 
-| Export       | What it is for                                                                                                                                                                                                                                                                                                                                                                                      |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SiteLayout` | The chrome of a site outside the console shell: skip link, top bar, `main` and footer. Props: `logo`, `brand`, `section`, `indexHref`, `nav` (`{ label, href, current? }[]`), `navLabel` (required), `search`, `actions`, `footer`, `year`, `linkComponent`, `compact` (tighter top bar on small screens; provisional, the About page reworks the header), `content` (`page` or `fill`), `children` |
-| `AppShell`   | The console shell, see [Application shell and dashboard widgets](dashboard.md). It gained `content` (`page` or `fill`)                                                                                                                                                                                                                                                                              |
+| Export       | What it is for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SiteLayout` | The chrome of a site outside the console shell: skip link, top bar, `main` and footer. Props: `logo`, `brand`, `section`, `indexHref`, `nav` (`{ label, href, current? }[]`), `navLabel` (required), `search`, `actions`, `actionsFrom` (`base` or `md`; with `md` the actions box is hidden below `md`), `menuActions` (the foot of the phone menu: below `md` an "Open menu" button opens the nav links in a drawer), `footer`, `year`, `linkComponent`, `compact` (tighter top bar on small screens; provisional, the About page reworks the header), `content` (`page` or `fill`), `children` |
+| `AppShell`   | The console shell, see [Application shell and dashboard widgets](dashboard.md). It gained `content` (`page` or `fill`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## `lib/`
 
@@ -135,7 +135,7 @@ These stay where they are; the reason for each is in [Known issues](known-issues
 - `FaqIndex` stays in `pages/console`.
 - The tone-to-colour switches in the widgets differ in properties and defaults.
 - Five comment and reply renderers remain until a shared thread arrives with Marketplace.
-- `SiteLayout` has no mobile menu yet; the About page adds it.
+- `SiteLayout`'s `search` slot has no phone counterpart: the menu holds the links and `menuActions` only.
 
 ## In the preview
 

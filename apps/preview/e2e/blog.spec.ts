@@ -323,7 +323,9 @@ test.describe('blog routes', () => {
       await page.goto(route)
       await hydrated(page)
 
-      const stops = await tabStops(page)
+      // The menu button sits in the header row, level with the brand but taller, so its top is a
+      // few pixels above the brand's; it is not part of the downward flow this test checks.
+      const stops = (await tabStops(page)).filter((stop) => stop.name !== 'Open menu')
 
       expect(stops.map((stop) => stop.name)).toEqual(expect.arrayContaining([...landmarks]))
       // Each stop is level with the one before (a row of chips) or below it.
@@ -435,5 +437,24 @@ test.describe('blog routes', () => {
       })
       expect(luminance).toBeLessThan(0.2)
     }
+  })
+
+  test('/blog/editorial-list opens its links in a menu at 375px and Escape returns focus', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto('/blog/editorial-list')
+    await hydrated(page)
+
+    const open = page.getByRole('button', { name: 'Open menu' })
+    await open.click()
+    const dialog = page.getByRole('dialog', { name: 'Menu' })
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog.getByRole('navigation', { name: 'Blog', exact: true }).getByRole('link').first(),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(open).toBeFocused()
   })
 })
