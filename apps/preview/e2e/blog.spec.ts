@@ -446,13 +446,14 @@ test.describe('blog routes', () => {
     await page.goto('/blog/editorial-list')
     await hydrated(page)
 
+    // jsdom cannot see layout: the drawer's header row is as tall as the top bar. Measure the bar
+    // first; an open modal drawer takes the rest of the page out of the accessibility tree.
+    const bar = await page.locator('header').first().boundingBox()
     const open = page.getByRole('button', { name: 'Open menu' })
     await open.click()
     const dialog = page.getByRole('dialog', { name: 'Menu' })
     await expect(dialog).toBeVisible()
-    // jsdom cannot see layout: the drawer's header row is as tall as the top bar.
-    const bar = await page.getByRole('banner').boundingBox()
-    const head = await dialog.getByText('Menu', { exact: true }).locator('..').boundingBox()
+    const head = await dialog.locator('[data-slot="header"]').boundingBox()
     expect(head!.height).toBe(bar!.height)
     await expect(
       dialog.getByRole('navigation', { name: 'Blog', exact: true }).getByRole('link').first(),
