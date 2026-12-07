@@ -92,7 +92,11 @@ describe('AboutPage', () => {
       team: { title: 'The people', people: [] },
       timeline: { title: 'Where we have been', items: [] },
       life: { title: 'Remote, with team weeks', label: 'x', slides: [] },
+      stats: { label: 'Kemo in numbers', items: [] },
+      logos: { label: 'Trusted by', items: [] },
     })
+    expect(document.querySelector('dl')).toBeNull()
+    expect(screen.queryByText('Trusted by')).not.toBeInTheDocument()
     expect(h2s()).toEqual(['How it started', 'Join us'])
   })
 
@@ -133,5 +137,105 @@ describe('AboutPage', () => {
     renderPage()
     const story = screen.getByRole('heading', { name: 'How it started' }).closest('section')!
     expect(within(story).getByText('The first office')).toBeInTheDocument()
+  })
+
+  it('omits a story without paragraphs: section, id and hero button', () => {
+    const full = renderPage()
+    const fullH2s = h2s()
+    const fullLinks = screen.getAllByRole('link').length
+    full.unmount()
+    renderPage({ ...testContent, story: { ...testContent.story!, paragraphs: [] } })
+    expect(h2s()).toEqual(fullH2s.filter((t) => t !== 'How it started'))
+    expect(document.getElementById('story')).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Read our story' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link')).toHaveLength(fullLinks - 1)
+  })
+
+  const heroOf = () => screen.getByRole('heading', { level: 1 }).closest('[class*="pb_"]')!
+
+  it('the hero has deep padding exactly when the stats band renders', () => {
+    const full = renderPage()
+    expect(document.querySelector('dl')).not.toBeNull()
+    expect(heroOf().className).toContain('pb_24')
+    expect(heroOf().className).toContain('md:pb_32')
+    full.unmount()
+    const withoutStats: AboutContent = { ...testContent }
+    delete withoutStats.stats
+    for (const content of [
+      { ...testContent, stats: { label: 'Kemo in numbers', items: [] } },
+      withoutStats,
+    ]) {
+      const view = renderPage(content)
+      expect(document.querySelector('dl')).toBeNull()
+      expect(heroOf().className).not.toContain('pb_24')
+      expect(heroOf().className).toContain('pb_12')
+      expect(heroOf().className).toContain('md:pb_16')
+      view.unmount()
+    }
+  })
+
+  it('the overlay header wins over a chrome that sets its own', () => {
+    const chrome = { ...testChrome, header: 'static' } as typeof testChrome
+    render(<AboutPage chrome={chrome} content={testContent} {...hrefs} />)
+    expect(screen.getByRole('banner')).toHaveAttribute('data-header', 'overlay')
+  })
+
+  it('with only contactHref the hero has no roles button and the band only Contact us', () => {
+    renderPage(testContent, { contactHref: '/contact' })
+    const band = screen.getByRole('heading', { name: 'Join us' }).closest('section')!
+    expect(
+      within(band)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Contact us'])
+    expect(screen.queryByRole('link', { name: 'See open roles' })).not.toBeInTheDocument()
+  })
+
+  it('orders the buttons: hero roles then story; band contact then roles', () => {
+    renderPage()
+    const hero = screen.getByRole('heading', { level: 1 }).closest('[class*="pb_"]') as HTMLElement
+    expect(
+      within(hero)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['See open roles', 'Read our story'])
+    const band = screen.getByRole('heading', { name: 'Join us' }).closest('section')!
+    expect(
+      within(band)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Contact us', 'See open roles'])
+  })
+
+  it('the hero buttons are large and the closing band ones the default size', () => {
+    renderPage()
+    const hero = heroOf() as HTMLElement
+    within(hero)
+      .getAllByRole('link')
+      .forEach((l) => expect(l).toHaveClass('button--size_lg'))
+    const band = screen.getByRole('heading', { name: 'Join us' }).closest('section')!
+    within(band)
+      .getAllByRole('link')
+      .forEach((l) => {
+        expect(l).toHaveClass('button--size_md')
+        expect(l).not.toHaveClass('button--size_lg')
+      })
+  })
+
+  it('the story figure is named by its caption; a photo cover uses its alt', () => {
+    const view = renderPage()
+    expect(screen.getByRole('figure', { name: 'The first office' })).toBeInTheDocument()
+    view.unmount()
+    renderPage({
+      ...testContent,
+      story: {
+        ...testContent.story!,
+        cover: { src: '/office.jpg', alt: 'The office kitchen' },
+      },
+    })
+    expect(screen.getByRole('img', { name: 'The office kitchen' })).toHaveAttribute(
+      'src',
+      '/office.jpg',
+    )
   })
 })

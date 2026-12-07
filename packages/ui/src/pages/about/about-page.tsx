@@ -36,6 +36,7 @@ export function AboutPage({
   const { hero, stats, logos, story, values, life, team, testimonial, timeline, cta } = content
   const link = chrome.linkComponent
   const hasStats = (stats?.items.length ?? 0) > 0
+  const hasStory = story !== undefined && story.paragraphs.length > 0
   return (
     <SiteLayout {...chrome} header="overlay">
       <Hero
@@ -44,14 +45,14 @@ export function AboutPage({
         lede={hero.lede}
         overlap={hasStats}
         actions={
-          careersHref || story ? (
+          careersHref || hasStory ? (
             <>
               {careersHref ? (
                 <LinkButton href={careersHref} linkComponent={link} variant="solid" size="lg">
                   {text.openRoles}
                 </LinkButton>
               ) : null}
-              {story ? (
+              {hasStory ? (
                 <LinkButton href={`#${storyId}`} variant="outline" size="lg">
                   {text.story}
                 </LinkButton>
@@ -64,7 +65,7 @@ export function AboutPage({
       {logos && logos.items.length > 0 ? (
         <LogoCloud label={logos.label} logos={logos.items} />
       ) : null}
-      {story ? (
+      {story && hasStory ? (
         <MediaSplit
           id={storyId}
           eyebrow={story.eyebrow}
@@ -127,12 +128,12 @@ export function AboutPage({
           actions={
             <>
               {contactHref ? (
-                <LinkButton href={contactHref} linkComponent={link} variant="outline" size="lg">
+                <LinkButton href={contactHref} linkComponent={link} variant="outline" size="md">
                   {text.contact}
                 </LinkButton>
               ) : null}
               {careersHref ? (
-                <LinkButton href={careersHref} linkComponent={link} variant="solid" size="lg">
+                <LinkButton href={careersHref} linkComponent={link} variant="solid" size="md">
                   {text.openRoles}
                 </LinkButton>
               ) : null}
