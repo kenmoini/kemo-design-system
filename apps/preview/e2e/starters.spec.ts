@@ -104,9 +104,10 @@ test.describe('starter routes', () => {
     await menu.click()
     const dialog = page.getByRole('dialog', { name: 'Menu' })
     await expect(dialog).toBeVisible()
-    await expect(
-      dialog.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link').first(),
-    ).toBeVisible()
+    // Every link of the starter's nav, in order.
+    const links = dialog.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link')
+    await expect(links).toHaveText(['Starter', 'Full height', 'Home'])
+    for (const link of await links.all()) await expect(link).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(menu).toBeFocused()

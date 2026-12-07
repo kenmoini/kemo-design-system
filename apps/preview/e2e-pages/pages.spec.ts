@@ -83,6 +83,7 @@ test('the About page loads, marks About current and "Read our story" lands on th
   await page.getByRole('link', { name: 'Read our story' }).click()
   await expect(page).toHaveURL(/#story$/)
   await expect(heading).toBeInViewport()
+  await expect(page.locator('#story')).toBeFocused()
   await expect
     .poll(async () => {
       const barBottom = await page

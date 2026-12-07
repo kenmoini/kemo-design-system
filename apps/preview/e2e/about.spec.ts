@@ -13,8 +13,21 @@ const bar = (page: Page) => page.locator('header[data-header]')
 const barBackground = (page: Page) =>
   bar(page).evaluate((el) => getComputedStyle(el).backgroundColor)
 
-/** True when a colour is fully transparent. */
-const isTransparent = (color: string) => color === 'transparent' || /,\s*0\)$/.test(color)
+/** True when a colour is fully transparent (a zero alpha; `rgb(0, 0, 0)` is black, not clear). */
+const isTransparent = (color: string) => color === 'transparent' || /^rgba\(.*,\s*0\)$/.test(color)
+
+/** A computed `rgb()` colour's luminance, from 0 (black) to 1 (white). */
+const luminance = (color: string) => {
+  const [r, g, b] = color.match(/[\d.]+/g)!.map(Number)
+  return (0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255
+}
+
+/** The bar's lower edge and the element's top edge, in viewport pixels. */
+const barBottomAndTop = (page: Page, target: Locator) =>
+  Promise.all([
+    bar(page).evaluate((el) => el.getBoundingClientRect().bottom),
+    target.evaluate((el) => el.getBoundingClientRect().top),
+  ])
 
 /** Waits for the bar's 200 ms colour transition to settle and returns its final background. */
 async function settledBackground(page: Page): Promise<string> {
@@ -40,17 +53,36 @@ const scrollToTop = (page: Page, target: Locator, offset = 0) =>
     offset,
   )
 
-/** Waits until the heading's top is at or below the bar's lower edge. */
-const expectBelowBar = (page: Page, heading: Locator) =>
+/** Waits until the element's top is at or below the bar's lower edge. */
+const expectBelowBar = (page: Page, target: Locator) =>
   expect
     .poll(async () => {
-      const [barBottom, headingTop] = await Promise.all([
-        bar(page).evaluate((el) => el.getBoundingClientRect().bottom),
-        heading.evaluate((el) => el.getBoundingClientRect().top),
-      ])
-      return headingTop >= barBottom
+      const [barBottom, top] = await barBottomAndTop(page, target)
+      return top >= barBottom
     })
     .toBe(true)
+
+/** Moves keyboard focus from `from` to the next control with Tab and returns its computed outline. */
+async function ringAfterTab(page: Page, from: Locator, to: Locator) {
+  await from.focus()
+  await page.keyboard.press('Tab')
+  await expect(to).toBeFocused()
+  return to.evaluate((el) => {
+    const style = getComputedStyle(el)
+    return {
+      style: style.outlineStyle,
+      width: parseFloat(style.outlineWidth),
+      color: style.outlineColor,
+    }
+  })
+}
+
+/** A focus ring that shows: drawn, wider than nothing, in a colour that is not transparent. */
+function expectRing(ring: { style: string; width: number; color: string }) {
+  expect(ring.style).not.toBe('none')
+  expect(ring.width).toBeGreaterThan(0)
+  expect(isTransparent(ring.color)).toBe(false)
+}
 
 /** The values card's own background (the list item that holds "Calm over clever"). */
 const cardBackground = (page: Page) =>
@@ -159,15 +191,80 @@ test.describe('About page', () => {
     expect(solid.dark).not.toBe(solid.light)
   })
 
-  test('opening /about#story ends with a solid bar and the story heading below it', async ({
+  test('opening /about#story ends with a solid pinned bar, the story focused and below it', async ({
     page,
   }) => {
     await open(page, '/about#story')
     await expect(bar(page)).not.toHaveAttribute('data-clear')
     await expect.poll(() => barBackground(page).then(isTransparent)).toBe(false)
+    // Pinned once measured: at the top of the viewport, the page scrolled down to the story.
+    await expect.poll(() => bar(page).evaluate((el) => el.getBoundingClientRect().top)).toBe(0)
     const heading = page.getByRole('heading', { level: 2, name: STORY_TITLE })
     await expect(heading).toBeInViewport()
     await expectBelowBar(page, heading)
+    await expect(page.locator('#story')).toBeFocused()
+  })
+
+  test.describe('without script', () => {
+    test.use({ javaScriptEnabled: false })
+
+    test('the clear bar is over the hero; at /about#story it is off screen, not over the story', async ({
+      page,
+    }) => {
+      await page.goto('/about')
+      // Nothing measures without script: the clear look is CSS's, from the hero end in `main`.
+      await expect(bar(page)).not.toHaveAttribute('data-measured')
+      expect(isTransparent(await barBackground(page))).toBe(true)
+      expect(
+        luminance(await bar(page).evaluate((el) => getComputedStyle(el).color)),
+      ).toBeGreaterThan(0.5)
+      const [barBox, heroBox] = await Promise.all([
+        bar(page).boundingBox(),
+        page.locator('main .dark').first().boundingBox(),
+      ])
+      expect(heroBox!.y).toBeLessThanOrEqual(barBox!.y)
+      expect(heroBox!.y + heroBox!.height).toBeGreaterThanOrEqual(barBox!.y + barBox!.height)
+
+      await page.goto('/about#story')
+      const heading = page.getByRole('heading', { level: 2, name: STORY_TITLE })
+      await expect(heading).toBeInViewport()
+      // An unmeasured bar is not pinned: it scrolled away with the hero, so no part of it is in the
+      // viewport (the story heading alone would sit below a pinned bar too).
+      const [barBottom, headingTop] = await barBottomAndTop(page, heading)
+      expect(barBottom).toBeLessThanOrEqual(0)
+      expect(barBottom).toBeLessThanOrEqual(headingTop)
+    })
+  })
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`a nav link shows its focus ring on the clear and the solid bar (${scheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme })
+      await open(page, '/about')
+      const about = bar(page).getByRole('link', { name: 'About', exact: true })
+      const blog = bar(page).getByRole('link', { name: 'Blog', exact: true })
+      await expect(bar(page)).toHaveAttribute('data-clear', '')
+      expectRing(await ringAfterTab(page, about, blog))
+
+      await scrollToTop(page, page.getByRole('heading', { level: 2, name: VALUES_TITLE }))
+      await expect(bar(page)).not.toHaveAttribute('data-clear')
+      const scrollY = await page.evaluate(() => window.scrollY)
+      expectRing(await ringAfterTab(page, about, blog))
+      // Focus inside the pinned bar leaves the page where it was.
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
+    })
+  }
+
+  test('focus moving back up the page lands below the bar', async ({ page }) => {
+    await open(page, '/about')
+    const button = page.getByRole('main').getByRole('link', { name: 'Read our story' })
+    // Scrolled down until the hero's last button sits under the bar, 20 px from the top: where
+    // Shift+Tab finds it. (A control wholly above the viewport is centred by Chrome either way.)
+    await scrollToTop(page, button, 20)
+    await button.evaluate((el) => (el as HTMLElement).focus())
+    await expect(button).toBeFocused()
+    await expectBelowBar(page, button)
   })
 
   test('the footer is the same in both themes and a values card is not', async ({ page }) => {
@@ -218,6 +315,7 @@ test.describe('About page', () => {
     await expect(page).toHaveURL(/#story$/)
     await expect(heading).toBeInViewport()
     await expectBelowBar(page, heading)
+    await expect(page.locator('#story')).toBeFocused()
   })
 
   test('the team shows 8 people at 1440, 6 at 800 and 4 at 375', async ({ page }) => {
@@ -289,8 +387,11 @@ test.describe('About page', () => {
       await page.setViewportSize({ width: 1024, height: 800 })
       await expect(dialog(page)).toHaveCount(0)
       await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden()
-      // The page is not left locked.
-      await page.evaluate(() => window.scrollTo(0, 300))
+      // The page is not left inert or locked: a hero link takes focus and the wheel scrolls.
+      const story = page.getByRole('link', { name: 'Read our story' })
+      await story.focus()
+      await expect(story).toBeFocused()
+      await page.mouse.wheel(0, 400)
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
     })
   })

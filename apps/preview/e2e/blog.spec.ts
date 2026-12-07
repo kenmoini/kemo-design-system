@@ -446,8 +446,8 @@ test.describe('blog routes', () => {
     await page.goto('/blog/editorial-list')
     await hydrated(page)
 
-    // jsdom cannot see layout: the drawer's header row is as tall as the top bar. Measure the bar
-    // first; an open modal drawer takes the rest of the page out of the accessibility tree.
+    // The drawer's header row is as tall as the top bar. Measure the bar first; an open modal
+    // drawer takes the rest of the page out of the accessibility tree.
     const bar = await page.locator('header').first().boundingBox()
     const open = page.getByRole('button', { name: 'Open menu' })
     await open.click()
@@ -455,9 +455,10 @@ test.describe('blog routes', () => {
     await expect(dialog).toBeVisible()
     const head = await dialog.locator('[data-slot="header"]').boundingBox()
     expect(head!.height).toBe(bar!.height)
-    await expect(
-      dialog.getByRole('navigation', { name: 'Blog', exact: true }).getByRole('link').first(),
-    ).toBeVisible()
+    // Every link of the blog's nav, in order.
+    const links = dialog.getByRole('navigation', { name: 'Blog', exact: true }).getByRole('link')
+    await expect(links).toHaveText(['Posts'])
+    for (const link of await links.all()) await expect(link).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(open).toBeFocused()

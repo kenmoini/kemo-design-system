@@ -690,9 +690,10 @@ test.describe('forum routes', () => {
     await open.click()
     const dialog = page.getByRole('dialog', { name: 'Menu' })
     await expect(dialog).toBeVisible()
-    await expect(
-      dialog.getByRole('navigation', { name: 'Forum', exact: true }).getByRole('link').first(),
-    ).toBeVisible()
+    // Every link of the Boards front page's nav, in order.
+    const links = dialog.getByRole('navigation', { name: 'Forum', exact: true }).getByRole('link')
+    await expect(links).toHaveText(['Boards'])
+    for (const link of await links.all()) await expect(link).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(open).toBeFocused()
