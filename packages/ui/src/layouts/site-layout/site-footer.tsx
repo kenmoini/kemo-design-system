@@ -95,15 +95,15 @@ export function SiteFooter({
       bg={dark ? 'nightfall' : undefined}
       borderTopWidth={dark ? undefined : '1px'}
       borderColor="border"
-      textStyle="xs"
+      textStyle="sm"
       color="fg.subtle"
     >
       <Box
         maxW={contained ? SITE_MAX_W : undefined}
         mx={contained ? 'auto' : undefined}
         px={{ base: '4', md: '7' }}
-        pt={{ base: '5', md: '7' }}
-        pb={{ base: '3', md: '4' }}
+        pt={{ base: '8', md: '10' }}
+        pb={{ base: '5', md: '6' }}
         display="flex"
         flexDirection="column"
         gap={{ base: '5', md: '6' }}
@@ -151,7 +151,7 @@ export function SiteFooter({
         <Box
           borderTopWidth="1px"
           borderColor="border"
-          pt="3"
+          pt="4"
           display="flex"
           flexDirection={{ base: 'column', sm: 'row' }}
           justifyContent="space-between"

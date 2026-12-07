@@ -27,6 +27,14 @@ describe('AboutPage', () => {
     ])
   })
 
+  it('leaves the section spacing between the last section and the footer', () => {
+    renderPage()
+    const body = screen.getByRole('main').firstElementChild!
+    expect(body.className).toContain('pb_12')
+    expect(body.className).toContain('md:pb_16')
+    expect(within(body as HTMLElement).getByRole('heading', { name: 'Join us' })).toBeVisible()
+  })
+
   it('names the numbers list and overlays the header', () => {
     renderPage()
     expect(document.querySelector('dl')).toHaveAccessibleName('Kemo in numbers')

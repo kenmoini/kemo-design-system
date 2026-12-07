@@ -48,7 +48,7 @@ export function FeatureGrid({ items, columns = 4 }: FeatureGridProps) {
           bg="gray.surface.bg"
           borderWidth="1px"
           borderColor="border"
-          borderRadius="l2"
+          borderRadius="l3"
           p={{ base: '3', md: '5' }}
         >
           {item.icon ? (
@@ -60,13 +60,14 @@ export function FeatureGrid({ items, columns = 4 }: FeatureGridProps) {
               h="9"
               borderRadius="l1"
               bg="gray.subtle.bg"
+              _icon={{ boxSize: '4.5' }}
               gridRow={{ base: 'span 2', md: 'auto' }}
               mb={{ base: '0', md: '3' }}
             >
               {item.icon}
             </styled.span>
           ) : null}
-          <styled.b textStyle="sm" fontWeight="semibold">
+          <styled.b textStyle="md" fontWeight="semibold">
             {item.title}
           </styled.b>
           <styled.span textStyle="sm" color="fg.muted">

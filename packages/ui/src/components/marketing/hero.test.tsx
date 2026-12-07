@@ -28,6 +28,14 @@ describe('Hero', () => {
     expect(container.firstElementChild).not.toHaveClass('dark')
   })
 
+  it('gives outline buttons a light border on night only', () => {
+    const outline = '--colors-color-palette-outline-border'
+    const { container, rerender } = render(<Hero title="T" />)
+    expect(container.firstElementChild!.className).toContain(outline)
+    rerender(<Hero title="T" tone="plain" />)
+    expect(container.firstElementChild!.className).not.toContain(outline)
+  })
+
   it('renders without eyebrow, lede or actions', () => {
     render(<Hero title="Only" />)
     expect(screen.getByRole('heading', { level: 1, name: 'Only' })).toBeInTheDocument()

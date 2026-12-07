@@ -36,7 +36,9 @@ const hero = cva({
       false: { pb: { base: '12', md: '16' } },
     },
     tone: {
-      night: { bgGradient: 'auth' },
+      // On the gradient an outline button takes a translucent white border: the dark theme's grey
+      // one is darker than the gradient and all but disappears.
+      night: { bgGradient: 'auth', '--colors-color-palette-outline-border': '{colors.white.a6}' },
       plain: { bg: 'canvas' },
     },
   },
@@ -79,7 +81,7 @@ export function Hero({
             {title}
           </Heading>
           {lede ? (
-            <Text color="fg.muted" maxW="33em">
+            <Text color="fg.muted" textStyle={{ base: 'md', md: 'lg' }} maxW="33em">
               {lede}
             </Text>
           ) : null}

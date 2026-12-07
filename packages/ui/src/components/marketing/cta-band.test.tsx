@@ -19,6 +19,14 @@ describe('CtaBand', () => {
     expect(container.querySelector('.dark')).toBeNull()
   })
 
+  it('gives outline buttons a light border on night only', () => {
+    const outline = '[class*="--colors-color-palette-outline-border"]'
+    const { container, rerender } = render(<CtaBand title="T" />)
+    expect(container.querySelector(`.dark${outline}`)).not.toBeNull()
+    rerender(<CtaBand title="T" tone="plain" />)
+    expect(container.querySelector(outline)).toBeNull()
+  })
+
   it('keeps actions in the order passed and stacks them reversed below md', () => {
     render(
       <CtaBand

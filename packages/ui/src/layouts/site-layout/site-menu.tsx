@@ -13,9 +13,9 @@ import { MEDIA_MD, useMediaQuery } from '../app-shell/use-media-query'
 const menuLink = css({
   display: 'flex',
   alignItems: 'center',
-  minH: '11',
+  minH: '12',
   px: '3',
-  textStyle: 'sm',
+  textStyle: 'md',
   color: 'fg.muted',
   textDecoration: 'none',
   rounded: 'l1',
@@ -74,7 +74,7 @@ export function SiteMenu({
   return (
     <>
       <IconButton
-        variant="plain"
+        variant="outline"
         size="sm"
         hideFrom="md"
         aria-label="Open menu"
@@ -97,7 +97,7 @@ export function SiteMenu({
               <Drawer.Header className={header}>
                 <Drawer.Title className={title}>Menu</Drawer.Title>
                 <Drawer.CloseTrigger asChild>
-                  <CloseButton size="sm" aria-label="Close menu" pos="static" />
+                  <CloseButton variant="outline" size="sm" aria-label="Close menu" pos="static" />
                 </Drawer.CloseTrigger>
               </Drawer.Header>
               <Drawer.Body className={body}>

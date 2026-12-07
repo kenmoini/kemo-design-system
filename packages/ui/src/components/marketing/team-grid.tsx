@@ -69,17 +69,17 @@ export function TeamGrid({ people }: TeamGridProps) {
                 display="grid"
                 placeItems="center"
                 color="white"
-                textStyle={{ base: 'xl', md: '2xl' }}
+                textStyle={{ base: '2xl', md: '3xl' }}
                 fontWeight="semibold"
               >
                 {person.initials ?? initialsOf(person.name)}
               </styled.span>
             )}
           </styled.div>
-          <styled.b display="block" textStyle="sm" fontWeight="medium" mt="2">
+          <styled.b display="block" textStyle="md" fontWeight="medium" mt="2">
             {person.name}
           </styled.b>
-          <styled.span display="block" textStyle="xs" color="fg.subtle">
+          <styled.span display="block" textStyle="sm" color="fg.subtle">
             {person.location ? `${person.role} · ${person.location}` : person.role}
           </styled.span>
         </styled.li>

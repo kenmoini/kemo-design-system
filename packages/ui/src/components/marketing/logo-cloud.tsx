@@ -52,7 +52,7 @@ export function LogoCloud({ label, logos }: LogoCloudProps) {
                 textStyle={{ base: 'md', md: 'lg' }}
                 fontWeight="bold"
                 letterSpacing="tight"
-                color="fg.subtle"
+                color="gray.8"
               >
                 {logo.name}
               </styled.span>

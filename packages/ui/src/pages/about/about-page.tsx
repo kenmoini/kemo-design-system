@@ -39,108 +39,111 @@ export function AboutPage({
   const hasStory = story !== undefined && story.paragraphs.length > 0
   return (
     <SiteLayout {...chrome} header="overlay">
-      <Hero
-        eyebrow={hero.eyebrow}
-        title={hero.title}
-        lede={hero.lede}
-        overlap={hasStats}
-        actions={
-          careersHref || hasStory ? (
-            <>
-              {careersHref ? (
-                <LinkButton href={careersHref} linkComponent={link} variant="solid" size="lg">
-                  {text.openRoles}
-                </LinkButton>
-              ) : null}
-              {hasStory ? (
-                <LinkButton href={`#${storyId}`} variant="outline" size="lg">
-                  {text.story}
-                </LinkButton>
-              ) : null}
-            </>
-          ) : undefined
-        }
-      />
-      {stats && hasStats ? <StatsBand label={stats.label} items={stats.items} overlap /> : null}
-      {logos && logos.items.length > 0 ? (
-        <LogoCloud label={logos.label} logos={logos.items} />
-      ) : null}
-      {story && hasStory ? (
-        <MediaSplit
-          id={storyId}
-          eyebrow={story.eyebrow}
-          title={story.title}
-          media={
-            <CoverFigure
-              cover={story.cover}
-              caption={story.caption}
-              aspectRatio="16 / 9"
-              w="full"
-            />
-          }
-        >
-          {story.paragraphs.map((paragraph, index) => (
-            <styled.p key={index} m="0">
-              {paragraph}
-            </styled.p>
-          ))}
-        </MediaSplit>
-      ) : null}
-      {values && values.items.length > 0 ? (
-        <MarketingSection>
-          <SectionHeading eyebrow={values.eyebrow} title={values.title} />
-          <FeatureGrid items={values.items} />
-        </MarketingSection>
-      ) : null}
-      {life && life.slides.length > 0 ? (
-        <MediaCarousel
-          label={life.label}
-          eyebrow={life.eyebrow}
-          title={life.title}
-          slides={life.slides}
-        />
-      ) : null}
-      {team && team.people.length > 0 ? (
-        <MarketingSection>
-          <SectionHeading
-            eyebrow={team.eyebrow}
-            title={team.title}
-            description={team.description}
-          />
-          <TeamGrid people={team.people} />
-        </MarketingSection>
-      ) : null}
-      {testimonial ? (
-        <MarketingSection>
-          <Testimonial {...testimonial} />
-        </MarketingSection>
-      ) : null}
-      {timeline && timeline.items.length > 0 ? (
-        <MarketingSection>
-          <SectionHeading eyebrow={timeline.eyebrow} title={timeline.title} />
-          <Timeline items={timeline.items} />
-        </MarketingSection>
-      ) : null}
-      {cta && (careersHref || contactHref) ? (
-        <CtaBand
-          title={cta.title}
-          description={cta.description}
+      {/* The bottom padding is the section spacing again, between the last section and the footer. */}
+      <styled.div pb={{ base: '12', md: '16' }}>
+        <Hero
+          eyebrow={hero.eyebrow}
+          title={hero.title}
+          lede={hero.lede}
+          overlap={hasStats}
           actions={
-            <>
-              {contactHref ? (
-                <LinkButton href={contactHref} linkComponent={link} variant="outline" size="md">
-                  {text.contact}
-                </LinkButton>
-              ) : null}
-              {careersHref ? (
-                <LinkButton href={careersHref} linkComponent={link} variant="solid" size="md">
-                  {text.openRoles}
-                </LinkButton>
-              ) : null}
-            </>
+            careersHref || hasStory ? (
+              <>
+                {careersHref ? (
+                  <LinkButton href={careersHref} linkComponent={link} variant="solid" size="lg">
+                    {text.openRoles}
+                  </LinkButton>
+                ) : null}
+                {hasStory ? (
+                  <LinkButton href={`#${storyId}`} variant="outline" size="lg">
+                    {text.story}
+                  </LinkButton>
+                ) : null}
+              </>
+            ) : undefined
           }
         />
-      ) : null}
+        {stats && hasStats ? <StatsBand label={stats.label} items={stats.items} overlap /> : null}
+        {logos && logos.items.length > 0 ? (
+          <LogoCloud label={logos.label} logos={logos.items} />
+        ) : null}
+        {story && hasStory ? (
+          <MediaSplit
+            id={storyId}
+            eyebrow={story.eyebrow}
+            title={story.title}
+            media={
+              <CoverFigure
+                cover={story.cover}
+                caption={story.caption}
+                aspectRatio="16 / 9"
+                w="full"
+              />
+            }
+          >
+            {story.paragraphs.map((paragraph, index) => (
+              <styled.p key={index} m="0">
+                {paragraph}
+              </styled.p>
+            ))}
+          </MediaSplit>
+        ) : null}
+        {values && values.items.length > 0 ? (
+          <MarketingSection>
+            <SectionHeading eyebrow={values.eyebrow} title={values.title} />
+            <FeatureGrid items={values.items} />
+          </MarketingSection>
+        ) : null}
+        {life && life.slides.length > 0 ? (
+          <MediaCarousel
+            label={life.label}
+            eyebrow={life.eyebrow}
+            title={life.title}
+            slides={life.slides}
+          />
+        ) : null}
+        {team && team.people.length > 0 ? (
+          <MarketingSection>
+            <SectionHeading
+              eyebrow={team.eyebrow}
+              title={team.title}
+              description={team.description}
+            />
+            <TeamGrid people={team.people} />
+          </MarketingSection>
+        ) : null}
+        {testimonial ? (
+          <MarketingSection>
+            <Testimonial {...testimonial} />
+          </MarketingSection>
+        ) : null}
+        {timeline && timeline.items.length > 0 ? (
+          <MarketingSection>
+            <SectionHeading eyebrow={timeline.eyebrow} title={timeline.title} />
+            <Timeline items={timeline.items} />
+          </MarketingSection>
+        ) : null}
+        {cta && (careersHref || contactHref) ? (
+          <CtaBand
+            title={cta.title}
+            description={cta.description}
+            actions={
+              <>
+                {contactHref ? (
+                  <LinkButton href={contactHref} linkComponent={link} variant="outline" size="md">
+                    {text.contact}
+                  </LinkButton>
+                ) : null}
+                {careersHref ? (
+                  <LinkButton href={careersHref} linkComponent={link} variant="solid" size="md">
+                    {text.openRoles}
+                  </LinkButton>
+                ) : null}
+              </>
+            }
+          />
+        ) : null}
+      </styled.div>
     </SiteLayout>
   )
 }

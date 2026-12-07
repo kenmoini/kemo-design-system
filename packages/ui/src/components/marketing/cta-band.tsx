@@ -20,7 +20,8 @@ export interface CtaBandProps {
 const band = cva({
   variants: {
     tone: {
-      night: { bgGradient: 'auth' },
+      // A translucent white border for outline buttons on the gradient (see `Hero`).
+      night: { bgGradient: 'auth', '--colors-color-palette-outline-border': '{colors.white.a6}' },
       plain: { bg: 'gray.surface.bg', borderWidth: '1px', borderColor: 'border' },
     },
   },

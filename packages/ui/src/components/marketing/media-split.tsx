@@ -39,7 +39,7 @@ export function MediaSplit({
           {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
           <Heading
             as="h2"
-            textStyle={{ base: 'xl', md: '3xl' }}
+            textStyle={{ base: '2xl', md: '3xl' }}
             fontWeight="semibold"
             letterSpacing="tight"
             mt={eyebrow ? '1' : '0'}
@@ -47,7 +47,13 @@ export function MediaSplit({
           >
             {title}
           </Heading>
-          <styled.div display="flex" flexDirection="column" gap="2" textStyle="md" color="fg.muted">
+          <styled.div
+            display="flex"
+            flexDirection="column"
+            gap="2"
+            textStyle="md"
+            color="fg.default"
+          >
             {children}
           </styled.div>
         </styled.div>

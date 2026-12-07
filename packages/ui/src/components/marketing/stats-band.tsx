@@ -40,7 +40,7 @@ export function StatsBand({ label, items, overlap = false }: StatsBandProps) {
             bg="gray.surface.bg"
             borderWidth="1px"
             borderColor="border"
-            borderRadius="l2"
+            borderRadius="l3"
             boxShadow="lg"
             p={{ base: '4', md: '5' }}
           >

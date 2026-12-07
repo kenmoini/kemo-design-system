@@ -21,8 +21,8 @@ export function Testimonial({ quote, name, role, avatar }: TestimonialProps) {
       bg="gray.surface.bg"
       borderWidth="1px"
       borderColor="border"
-      borderRadius="l2"
-      p={{ base: '4', md: '6' }}
+      borderRadius="l3"
+      p={{ base: '5', md: '8' }}
     >
       <styled.blockquote
         m="0"
@@ -35,11 +35,11 @@ export function Testimonial({ quote, name, role, avatar }: TestimonialProps) {
       <styled.figcaption display="flex" alignItems="center" gap="3">
         {avatar}
         <styled.span display="block">
-          <styled.b display="block" textStyle="sm" fontWeight="medium">
+          <styled.b display="block" textStyle="md" fontWeight="semibold">
             {name}
           </styled.b>
           {role ? (
-            <styled.span display="block" textStyle="xs" color="fg.subtle">
+            <styled.span display="block" textStyle="sm" color="fg.subtle">
               {role}
             </styled.span>
           ) : null}

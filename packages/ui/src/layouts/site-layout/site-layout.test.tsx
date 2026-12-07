@@ -500,6 +500,27 @@ describe('SiteLayout header modes', () => {
     expect(banner).toHaveClass('dark')
   })
 
+  it('overlay gives outline buttons a light border in the clear look only', () => {
+    const clearOutline = (header: HTMLElement) =>
+      header.className
+        .split(/\s+/)
+        .filter((name) => name.includes('data-clear') && name.includes('outline-border'))
+    fakeIntersectionObserver('below')
+    const { unmount } = render(
+      <SiteLayout {...base} header="overlay">
+        {hero}
+      </SiteLayout>,
+    )
+    expect(clearOutline(screen.getByRole('banner'))).toHaveLength(1)
+    unmount()
+    render(
+      <SiteLayout {...base} header="sticky">
+        {hero}
+      </SiteLayout>,
+    )
+    expect(screen.getByRole('banner').className).not.toContain('outline-border')
+  })
+
   it('overlay starts solid when the hero has already scrolled above the bar (a page opened at a hash)', () => {
     fakeIntersectionObserver('above')
     render(

@@ -40,6 +40,8 @@ const bar = cva({
           bg: 'transparent',
           borderColor: 'transparent',
           shadow: 'none',
+          // Over the hero an outline button takes a translucent white border, as in the hero.
+          '--colors-color-palette-outline-border': '{colors.white.a6}',
         },
         // Text the host's nodes do not colour (a `currentColor` logo, say) follows the bar's mode.
         color: 'fg.default',
