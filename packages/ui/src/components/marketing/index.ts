@@ -5,6 +5,7 @@ export { MarketingSection, type MarketingSectionProps } from './marketing-sectio
 export { SectionHeading, type SectionHeadingProps } from './section-heading'
 export { StatsBand, type StatsBandItem, type StatsBandProps } from './stats-band'
 export { FeatureGrid, type FeatureGridItem, type FeatureGridProps } from './feature-grid'
+export { MediaCarousel, type MediaCarouselProps, type MediaCarouselSlide } from './media-carousel'
 export { MediaSplit, type MediaSplitProps } from './media-split'
 export { TeamGrid, type TeamGridProps, type TeamPerson } from './team-grid'
 export { Testimonial, type TestimonialProps } from './testimonial'

@@ -163,6 +163,8 @@ import type {
   LogoCloudProps,
   MaintenancePageProps,
   MarketingSectionProps,
+  MediaCarouselProps,
+  MediaCarouselSlide,
   MediaSplitProps,
   MultiSelectFieldProps,
   NavGroup,

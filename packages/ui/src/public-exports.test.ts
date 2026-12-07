@@ -116,6 +116,7 @@ const PUBLIC = [
   'MEDIA_MD',
   'MaintenancePage',
   'MarketingSection',
+  'MediaCarousel',
   'MediaSplit',
   'Menu',
   'MultiSelectField',
