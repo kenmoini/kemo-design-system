@@ -1084,3 +1084,20 @@ test.describe('deployments', () => {
     expect(await scrollWidth()).toBe(375)
   })
 })
+
+test("the preview panel's trigger steps aside for a modal", async ({ page }) => {
+  const trigger = page.getByTestId('preview-panel-trigger')
+
+  await open(page, '/components/overlays')
+  await expect(trigger).toBeVisible()
+  await page.getByRole('button', { name: 'Open drawer (sm)', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Drawer (sm)' })).toBeVisible()
+  await expect(trigger).toBeHidden()
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByRole('dialog', { name: 'Drawer (sm)' })).toBeHidden()
+  await expect(trigger).toBeVisible()
+
+  // The auth pages' always-open drawer is not modal: the trigger stays.
+  await open(page, '/login')
+  await expect(trigger).toBeVisible()
+})

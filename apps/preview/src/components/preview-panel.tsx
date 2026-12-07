@@ -2,13 +2,36 @@
 import { CloseButton, Drawer, Heading, IconButton, Link } from '@kemo/ui'
 import { PanelRightOpenIcon } from 'lucide-react'
 import NextLink from 'next/link'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Stack } from '../../styled-system/jsx'
 import { useCurrentPath } from '@/lib/current-path'
 import { type PanelRoute, panelSections } from '@/lib/panel-sections'
 import { ThemeToggle } from './theme-toggle'
 
+// A modal dialog or drawer other than the panel itself. Ark sets aria-modal="true" on a modal's
+// content; the auth pages' always-open drawer is not modal, so it does not match.
+const OTHER_MODAL = '[aria-modal="true"]:not([data-preview-panel])'
+
+/** True while a modal other than the panel is open anywhere in the document. */
+function useOtherModalOpen(): boolean {
+  const [modalOpen, setModalOpen] = useState(false)
+  useEffect(() => {
+    const update = () => setModalOpen(document.querySelector(OTHER_MODAL) !== null)
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['aria-modal'],
+    })
+    return () => observer.disconnect()
+  }, [])
+  return modalOpen
+}
+
 export function PreviewPanel() {
+  const modalOpen = useOtherModalOpen()
   const pathname = useCurrentPath()
   const [open, setOpen] = useState(false)
 
@@ -39,6 +62,8 @@ export function PreviewPanel() {
           insetInlineEnd="4"
           // Above the auth pages' drawer (zIndex modal), which covers narrow viewports.
           zIndex="toast"
+          // The trigger would cover the last button of a modal's footer, so it steps aside.
+          display={modalOpen ? 'none' : undefined}
           boxShadow="lg"
           aria-label="Open preview panel"
           data-testid="preview-panel-trigger"
@@ -48,7 +73,7 @@ export function PreviewPanel() {
       </Drawer.Trigger>
       <Drawer.Backdrop />
       <Drawer.Positioner>
-        <Drawer.Content>
+        <Drawer.Content data-preview-panel>
           <Drawer.Header>
             <Drawer.Title>Preview</Drawer.Title>
             <Drawer.CloseTrigger asChild>
