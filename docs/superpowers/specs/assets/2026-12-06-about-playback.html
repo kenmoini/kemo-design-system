@@ -1,0 +1,298 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .pb { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-bottom: 34px; }
+  .pb * { box-sizing: border-box; }
+  .lab { font-size: 12px; font-weight: 600; color: #4b4855; margin: 0 0 8px; }
+  .lab small { font-weight: 400; color: #8a8794; }
+  .pg { --canvas:#fcfcfc; --card:#fff; --ink:#202020; --body:#3a3a3a; --muted:#646464; --subtle:#8d8d8d; --line:#e8e8e8; --sub:#f0f0f0; --logo:#b3b3b3; --solid:#000; --solidfg:#fff; --btnline:#d9d9d9; --shadow: rgba(20,11,42,.08);
+        background: var(--canvas); color: var(--ink); font-size: 9.5px; line-height: 1.5; text-align: left; position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.16); }
+  .pg.dk { --canvas:#111; --card:#191919; --ink:#eee; --body:#c9c9c9; --muted:#b4b4b4; --subtle:#7b7b7b; --line:#2a2a2a; --sub:#222; --logo:#555; --solid:#fff; --solidfg:#000; --btnline:#3a3a3a; --shadow: rgba(0,0,0,.4); }
+  .pg p, .pg h4, .pg h5, .pg h6 { margin: 0; }
+  .desk { width: 720px; }
+  .phone { width: 236px; border: 6px solid #1d1d1f; border-radius: 22px; }
+  .night { background: linear-gradient(115deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 28%), linear-gradient(135deg, #4a0f26 0%, #5d1f7e 48%, #140b2a 100%); color: #f3eef6; }
+  .c1 { background: linear-gradient(135deg,#4a0f26,#5d1f7e); } .c2 { background: linear-gradient(135deg,#5d1f7e,#140b2a); }
+  .c3 { background: linear-gradient(135deg,#140b2a,#2a3a8a); } .c4 { background: linear-gradient(135deg,#7a1f3d,#c2542d); }
+  .c5 { background: linear-gradient(135deg,#1c1c1c,#4a0f26); } .c6 { background: linear-gradient(135deg,#2a3a8a,#5d1f7e); }
+  .cover { position: relative; overflow: hidden; border-radius: 4px; }
+  .cover::after { content:''; position:absolute; inset:0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 1px, transparent 1px 14px); }
+  .cover em { position: absolute; left: 9px; bottom: 7px; z-index: 1; color: rgba(255,255,255,.88); font-size: 8.5px; font-style: normal; }
+  .top { height: 38px; display: flex; align-items: center; gap: 18px; padding: 0 28px; position: absolute; left: 0; right: 0; top: 0; z-index: 2; color: #fff; }
+  .top.solid { position: relative; background: var(--card); color: var(--ink); border-bottom: 1px solid var(--line); box-shadow: 0 2px 10px var(--shadow); }
+  .brand { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11.5px; flex: none; }
+  .pg .brand { color: inherit; opacity: 1; }
+  .brand i { width: 16px; height: 16px; border-radius: 3px; background: #fff; color: #1b1023; display: grid; place-items: center; font-size: 9px; font-style: normal; font-weight: 700; flex: none; }
+  .top.solid .brand i { background: var(--solid); color: var(--solidfg); }
+  .links { display: flex; gap: 14px; color: rgba(255,255,255,.75); font-size: 10px; }
+  .links b { color: #fff; font-weight: 500; }
+  .top.solid .links { color: var(--muted); } .top.solid .links b { color: var(--ink); }
+  .sp { flex: 1; }
+  .btn { height: 24px; padding: 0 10px; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; border: 1px solid var(--btnline); background: var(--card); color: var(--ink); white-space: nowrap; }
+  .btn.solid { background: var(--solid); color: var(--solidfg); border-color: var(--solid); }
+  .btn.lg { height: 28px; padding: 0 13px; font-size: 10.5px; }
+  .night .btn, .top:not(.solid) .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  .night .btn.solid { background: #fff; color: #1b1023; border-color: #fff; }
+  .burger { width: 24px; height: 24px; border: 1px solid rgba(255,255,255,.4); border-radius: 2px; display: grid; place-items: center; font-size: 12px; line-height: 1; color: #fff; }
+  .eyebrow { font-size: 8.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--subtle); }
+  .night .eyebrow { color: rgba(255,255,255,.7); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .hero { padding: 74px 28px 76px; text-align: center; }
+  .hero h4 { font-size: 31px; font-weight: 600; letter-spacing: -.025em; line-height: 1.08; max-width: 15.5em; margin: 9px auto 0; }
+  .hero p { font-size: 12.5px; color: rgba(255,255,255,.82); max-width: 33em; margin: 12px auto 16px; }
+  .wrap { padding: 0 44px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: -36px; position: relative; }
+  .stats div { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 13px 14px; box-shadow: 0 8px 22px var(--shadow); }
+  .stats b { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
+  .stats span { color: var(--subtle); font-size: 9px; }
+  .sec { margin-top: 38px; }
+  .logos { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--logo); font-weight: 700; font-size: 12.5px; letter-spacing: -.01em; margin-top: 10px; }
+  .hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+  .hd h5 { font-size: 17px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin-top: 3px; }
+  .hd p { color: var(--muted); font-size: 10px; margin-top: 3px; max-width: 44em; }
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+  .story h5 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.18; margin: 4px 0 9px; }
+  .story p { color: var(--body); font-size: 10.5px; margin-bottom: 7px; }
+  .vals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .vals div { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 13px; }
+  .vals i { width: 22px; height: 22px; border-radius: 3px; background: var(--sub); display: grid; place-items: center; font-style: normal; font-size: 11px; margin-bottom: 9px; }
+  .vals b { display: block; font-size: 11px; }
+  .vals span { color: var(--muted); font-size: 9.5px; }
+  .arrows { display: flex; gap: 4px; }
+  .arrows span { width: 22px; height: 22px; border: 1px solid var(--btnline); border-radius: 2px; display: grid; place-items: center; background: var(--card); font-size: 11px; color: var(--muted); }
+  .car { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .car .cover { height: 118px; }
+  .dots { display: flex; gap: 4px; justify-content: center; margin-top: 9px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+  .dots i.on { background: var(--solid); }
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; }
+  .team .cover { height: 84px; display: grid; place-items: center; color: rgba(255,255,255,.92); font-size: 19px; font-weight: 600; }
+  .team b { display: block; font-size: 10.5px; font-weight: 500; margin-top: 6px; }
+  .team span { color: var(--subtle); font-size: 9px; }
+  .quote { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 20px 22px; display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center; }
+  .quote p { font-size: 15px; font-weight: 500; letter-spacing: -.012em; line-height: 1.35; }
+  .quote .who { display: flex; gap: 8px; align-items: center; }
+  .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 9px; flex: none; }
+  .tl { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+  .tl::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: var(--btnline); }
+  .tl div { position: relative; padding: 16px 10px 0 0; }
+  .tl div::before { content: ''; position: absolute; top: 0; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--solid); border: 2px solid var(--canvas); }
+  .tl b { display: block; font-size: 11.5px; }
+  .tl span { color: var(--muted); font-size: 9.5px; line-height: 1.4; display: block; }
+  .cta { margin-top: 40px; border-radius: 6px; padding: 26px 26px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+  .cta h5 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+  .cta p { color: rgba(255,255,255,.78); font-size: 10px; margin-top: 3px; }
+  .foot { margin-top: 40px; padding: 26px 44px 14px; background: #130c1f; color: rgba(255,255,255,.6); font-size: 9.5px; }
+  .foot .cols { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 18px; }
+  .foot h6 { font-size: 9.5px; font-weight: 600; color: #fff; margin-bottom: 5px; }
+  .pg .foot .brand { color: #fff; margin-bottom: 6px; }
+  .foot .cols div > span { display: block; line-height: 1.85; }
+  .foot .base { margin-top: 18px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; }
+
+  /* phone */
+  .phone .top { padding: 0 12px; height: 36px; }
+  .phone .hero { padding: 58px 14px 52px; }
+  .phone .hero h4 { font-size: 20px; }
+  .phone .hero p { font-size: 10.5px; margin: 9px auto 12px; }
+  .phone .hero .row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .phone .wrap { padding: 0 12px; }
+  .phone .stats { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: -30px; }
+  .phone .stats div { padding: 10px 11px; } .phone .stats b { font-size: 17px; }
+  .phone .sec { margin-top: 28px; }
+  .phone .logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; text-align: center; font-size: 10.5px; }
+  .phone .story { grid-template-columns: 1fr; gap: 12px; }
+  .phone .story h5 { font-size: 16px; }
+  .phone .hd h5 { font-size: 15px; }
+  .phone .vals { grid-template-columns: 1fr; gap: 6px; }
+  .phone .vals div { display: grid; grid-template-columns: 22px 1fr; gap: 0 10px; padding: 10px; }
+  .phone .vals i { grid-row: span 2; margin: 0; }
+  .phone .car { grid-template-columns: 1fr; }
+  .phone .team { grid-template-columns: 1fr 1fr; gap: 10px 6px; }
+  .phone .team .cover { height: 70px; }
+  .phone .quote { grid-template-columns: 1fr; gap: 12px; padding: 14px; }
+  .phone .quote p { font-size: 12.5px; }
+  .phone .tl { grid-template-columns: 1fr; padding-left: 16px; }
+  .phone .tl::before { left: 4px; right: auto; top: 4px; bottom: 6px; width: 1px; height: auto; }
+  .phone .tl div { padding: 0 0 10px; }
+  .phone .tl div::before { left: -16px; top: 2px; }
+  .phone .cta { margin-top: 28px; flex-direction: column; align-items: stretch; padding: 18px 16px; }
+  .phone .cta h5 { font-size: 15px; }
+  .phone .cta .row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .phone .foot { margin-top: 28px; padding: 20px 14px 12px; }
+  .phone .foot .cols { grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+  .phone .foot .cols > div:first-child { grid-column: 1 / -1; }
+  .phone .foot .base { flex-direction: column; gap: 2px; }
+  .clip { height: 430px; }
+  .scrim { position: absolute; inset: 0; background: rgba(15,10,25,.5); z-index: 3; }
+  .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 178px; background: var(--card); color: var(--ink); z-index: 4; display: flex; flex-direction: column; box-shadow: -6px 0 22px rgba(0,0,0,.2); }
+  .drawer .dh { height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 14px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 11px; }
+  .drawer .dh .burger { border-color: var(--btnline); color: var(--ink); }
+  .mnav { display: flex; flex-direction: column; padding: 8px; gap: 1px; font-size: 12px; }
+  .mnav span { padding: 8px 9px; border-radius: 3px; color: var(--body); }
+  .mnav span.on { background: var(--sub); color: var(--ink); font-weight: 500; }
+  .mact { margin-top: auto; padding: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .mact .btn { height: 28px; }
+  .strip { width: 480px; }
+  .strip .wrap { padding: 16px 28px 18px; }
+  .notes { font-size: 13.5px; color: #55525e; line-height: 1.55; max-width: 84ch; }
+  .notes li { margin-bottom: 5px; }
+  .notes b { color: #2b2932; }
+</style>
+
+<h2>About: the page, played back</h2>
+<p class="subtitle">The Nightfall showcase with your three picks: clear bar over the hero, a drawer menu on phones, dark footer. Scroll down for the dark theme and the scrolled bar.</p>
+
+<div class="pb">
+  <div>
+    <p class="lab">Desktop <small>light theme, at the top of the page</small></p>
+    <div class="pg desk" id="desk">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="sp"></div><span class="btn">Sign in</span></div>
+      <div class="hero night">
+        <div class="eyebrow">About Kemo</div>
+        <h4>We build the console we wanted to be on call with.</h4>
+        <p>A small, remote team making deployment and operations calm for people who run their own services.</p>
+        <div class="row" style="justify-content:center"><span class="btn solid lg">See open roles</span><span class="btn lg">Read our story</span></div>
+      </div>
+      <div class="wrap">
+        <div class="stats"><div><b>2019</b><span>Founded</span></div><div><b>38</b><span>People</span></div><div><b>11</b><span>Countries</span></div><div><b>4,200</b><span>Teams on Kemo</span></div></div>
+        <div class="sec"><div class="eyebrow" style="text-align:center">Trusted by platform teams at</div><div class="logos"><span>Northwind</span><span>Halcyon</span><span>LUMEN</span><span>Fjord&amp;Co</span><span>Quanta</span><span>Tessel</span></div></div>
+        <div class="sec story">
+          <div><div class="eyebrow">Our story</div><h5>Built by people who carry the pager</h5><p>We started Kemo after one too many nights spent reading a dashboard that told us everything except what had changed. Four of us had run platforms at larger companies, and each of us had built the same internal console twice.</p><p>So we built it a third time, in the open, for everyone else. Today Kemo runs deployments for more than four thousand teams, and we still take our own pager.</p></div>
+          <div class="cover c2" style="height:168px"><em>The first office, Lisbon, 2019</em></div>
+        </div>
+        <div class="sec">
+          <div class="hd"><div><div class="eyebrow">Values</div><h5>What we hold to</h5></div></div>
+          <div class="vals">
+            <div><i>◐</i><b>Calm over clever</b><span>Boring tools that behave the same way every time.</span></div>
+            <div><i>✎</i><b>Show the work</b><span>Every change says who made it and why.</span></div>
+            <div><i>◎</i><b>Default to open</b><span>Roadmap, incidents and pricing are public.</span></div>
+            <div><i>⚑</i><b>Own the outcome</b><span>Whoever ships it carries the pager.</span></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="hd"><div><div class="eyebrow">Life at Kemo</div><h5>Remote, with two team weeks a year</h5></div><div class="arrows"><span>‹</span><span>›</span></div></div>
+          <div class="car"><div class="cover c4"><em>Team week, Porto</em></div><div class="cover c3"><em>On-call handover</em></div><div class="cover c1"><em>Demo day</em></div></div>
+          <div class="dots"><i class="on"></i><i></i></div>
+        </div>
+        <div class="sec">
+          <div class="hd"><div><div class="eyebrow">The team</div><h5>38 people in 11 countries</h5><p>A few of the people you will meet.</p></div></div>
+          <div class="team">
+            <div><div class="cover c1">PR</div><b>Priya Raman</b><span>Co-founder, CEO · Lisbon</span></div>
+            <div><div class="cover c3">LF</div><b>Luis Ferreira</b><span>Co-founder, CTO · Porto</span></div>
+            <div><div class="cover c4">DO</div><b>Dan Okafor</b><span>Product engineer · Lagos</span></div>
+            <div><div class="cover c6">MT</div><b>Mei Tanaka</b><span>Site reliability engineer · Osaka</span></div>
+            <div><div class="cover c5">AS</div><b>Ana Souza</b><span>Product designer · São Paulo</span></div>
+            <div><div class="cover c2">NH</div><b>Noor Haddad</b><span>Support lead · Amman</span></div>
+            <div><div class="cover c6">IC</div><b>Ifeoma Chukwu</b><span>Developer advocate · Abuja</span></div>
+            <div><div class="cover c3">SO</div><b>Sven Olsen</b><span>Infrastructure engineer · Bergen</span></div>
+          </div>
+        </div>
+        <div class="sec"><div class="quote"><p>“We moved forty services to Kemo in a quarter. The part I remember is that nobody was paged.”</p><div class="who"><span class="av c4">AO</span><div><b style="font-size:10.5px">Amara Osei</b><br><span style="color:var(--subtle);font-size:9px">Head of Platform, Northwind</span></div></div></div></div>
+        <div class="sec">
+          <div class="hd"><div><div class="eyebrow">Timeline</div><h5>How we got here</h5></div></div>
+          <div class="tl">
+            <div><b>2019</b><span>Founded in Lisbon by four platform engineers.</span></div><div><b>2020</b><span>First public beta; 60 teams in a month.</span></div><div><b>2022</b><span>Console 1.0 and the first paying customer.</span></div><div><b>2024</b><span>Multi-cluster and the schema browser.</span></div><div><b>2026</b><span>4,200 teams, 38 people, still no office.</span></div>
+          </div>
+        </div>
+        <div class="cta night"><div><h5>Come build it with us</h5><p>Seven open roles, all remote.</p></div><div class="row"><span class="btn">Contact us</span><span class="btn solid">See open roles</span></div></div>
+      </div>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="lab">Phone <small>375 px</small></p>
+    <div class="pg phone">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger">≡</span></div>
+      <div class="hero night">
+        <div class="eyebrow">About Kemo</div>
+        <h4>We build the console we wanted to be on call with.</h4>
+        <p>A small, remote team making deployment and operations calm.</p>
+        <div class="row"><span class="btn solid lg">See open roles</span><span class="btn lg">Read our story</span></div>
+      </div>
+      <div class="wrap">
+        <div class="stats"><div><b>2019</b><span>Founded</span></div><div><b>38</b><span>People</span></div><div><b>11</b><span>Countries</span></div><div><b>4,200</b><span>Teams on Kemo</span></div></div>
+        <div class="sec"><div class="eyebrow" style="text-align:center">Trusted by platform teams at</div><div class="logos"><span>Northwind</span><span>Halcyon</span><span>LUMEN</span><span>Fjord&amp;Co</span><span>Quanta</span><span>Tessel</span></div></div>
+        <div class="sec story">
+          <div><div class="eyebrow">Our story</div><h5>Built by people who carry the pager</h5><p>We started Kemo after one too many nights spent reading a dashboard that told us everything except what had changed.</p><p>So we built it a third time, in the open, for everyone else. We still take our own pager.</p></div>
+          <div class="cover c2" style="height:112px"><em>The first office, Lisbon, 2019</em></div>
+        </div>
+        <div class="sec">
+          <div class="hd"><div><div class="eyebrow">Values</div><h5>What we hold to</h5></div></div>
+          <div class="vals">
+            <div><i>◐</i><b>Calm over clever</b><span>Boring tools that behave the same way every time.</span></div>
+            <div><i>✎</i><b>Show the work</b><span>Every change says who made it and why.</span></div>
+            <div><i>◎</i><b>Default to open</b><span>Roadmap, incidents and pricing are public.</span></div>
+            <div><i>⚑</i><b>Own the outcome</b><span>Whoever ships it carries the pager.</span></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="hd"><div><div class="eyebrow">Life at Kemo</div><h5>Remote, with two team weeks a year</h5></div><div class="arrows"><span>‹</span><span>›</span></div></div>
+          <div class="car"><div class="cover c4"><em>Team week, Porto</em></div></div>
+          <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="sec">
+          <div class="hd"><div><div class="eyebrow">The team</div><h5>38 people in 11 countries</h5></div></div>
+          <div class="team">
+            <div><div class="cover c1">PR</div><b>Priya Raman</b><span>Co-founder, CEO · Lisbon</span></div>
+            <div><div class="cover c3">LF</div><b>Luis Ferreira</b><span>Co-founder, CTO · Porto</span></div>
+            <div><div class="cover c4">DO</div><b>Dan Okafor</b><span>Product engineer · Lagos</span></div>
+            <div><div class="cover c6">MT</div><b>Mei Tanaka</b><span>SRE · Osaka</span></div>
+          </div>
+        </div>
+        <div class="sec"><div class="quote"><p>“We moved forty services to Kemo in a quarter. The part I remember is that nobody was paged.”</p><div class="who"><span class="av c4">AO</span><div><b style="font-size:10.5px">Amara Osei</b><br><span style="color:var(--subtle);font-size:9px">Head of Platform, Northwind</span></div></div></div></div>
+        <div class="sec">
+          <div class="hd"><div><div class="eyebrow">Timeline</div><h5>How we got here</h5></div></div>
+          <div class="tl">
+            <div><b>2019</b><span>Founded in Lisbon by four platform engineers.</span></div><div><b>2020</b><span>First public beta; 60 teams in a month.</span></div><div><b>2022</b><span>Console 1.0 and the first paying customer.</span></div><div><b>2024</b><span>Multi-cluster and the schema browser.</span></div><div><b>2026</b><span>4,200 teams, 38 people, still no office.</span></div>
+          </div>
+        </div>
+        <div class="cta night"><div><h5>Come build it with us</h5><p>Seven open roles, all remote.</p></div><div class="row"><span class="btn solid">See open roles</span><span class="btn">Contact us</span></div></div>
+      </div>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="lab">Phone <small>menu open</small></p>
+    <div class="pg phone clip">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger">≡</span></div>
+      <div class="hero night"><div class="eyebrow">About Kemo</div><h4>We build the console we wanted to be on call with.</h4><p>A small, remote team making deployment and operations calm.</p><div class="row"><span class="btn solid lg">See open roles</span><span class="btn lg">Read our story</span></div></div>
+      <div class="wrap"><div class="stats"><div><b>2019</b><span>Founded</span></div><div><b>38</b><span>People</span></div><div><b>11</b><span>Countries</span></div><div><b>4,200</b><span>Teams on Kemo</span></div></div></div>
+      <div class="scrim"></div>
+      <div class="drawer"><div class="dh"><span>Menu</span><span class="burger">×</span></div><div class="mnav"><span class="on">About</span><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="mact"><span class="btn solid">See open roles</span><span class="btn">Sign in</span></div></div>
+    </div>
+    <p class="lab" style="margin-top:22px">After scrolling <small>the bar turns solid</small></p>
+    <div class="pg phone" style="border-radius:10px">
+      <div class="top solid"><div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger" style="border-color:var(--btnline);color:var(--ink)">≡</span></div>
+      <div class="wrap" style="padding-top:14px;padding-bottom:14px"><div class="hd"><div><div class="eyebrow">Values</div><h5>What we hold to</h5></div></div><div class="vals"><div><i>◐</i><b>Calm over clever</b><span>Boring tools that behave the same way every time.</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="pb">
+  <div>
+    <p class="lab">Desktop <small>dark theme</small></p>
+    <div id="dk"></div>
+  </div>
+  <div>
+    <p class="lab">Desktop, after scrolling <small>light and dark</small></p>
+    <div class="pg strip"><div class="top solid"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="sp"></div><span class="btn">Sign in</span></div><div class="wrap"><div class="hd"><div><div class="eyebrow">Values</div><h5>What we hold to</h5></div></div><div class="vals" style="grid-template-columns:1fr 1fr 1fr"><div><i>◐</i><b>Calm over clever</b><span>Boring tools that behave the same way.</span></div><div><i>✎</i><b>Show the work</b><span>Every change says who and why.</span></div><div><i>◎</i><b>Default to open</b><span>Roadmap and pricing are public.</span></div></div></div></div>
+    <div class="pg strip dk" style="margin-top:14px"><div class="top solid"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="sp"></div><span class="btn">Sign in</span></div><div class="wrap"><div class="hd"><div><div class="eyebrow">Values</div><h5>What we hold to</h5></div></div><div class="vals" style="grid-template-columns:1fr 1fr 1fr"><div><i>◐</i><b>Calm over clever</b><span>Boring tools that behave the same way.</span></div><div><i>✎</i><b>Show the work</b><span>Every change says who and why.</span></div><div><i>◎</i><b>Default to open</b><span>Roadmap and pricing are public.</span></div></div></div></div>
+    <ul class="notes" style="margin-top:22px;max-width:480px;padding-left:18px">
+      <li><b>Order:</b> hero, numbers, customer logos, story, values, life at Kemo, team, customer quote, timeline, closing band.</li>
+      <li><b>"Read our story"</b> scrolls to the story; <b>"See open roles"</b> goes to Careers and <b>"Contact us"</b> to Contact (plain links until those pages exist).</li>
+      <li><b>Life at Kemo</b> is a carousel: three slides a page on desktop, two on tablets, one on phones, with arrows, dots and swipe.</li>
+      <li><b>The hero, closing band and footer</b> keep their dark Nightfall look in both themes; everything between follows the theme.</li>
+      <li><b>Phones:</b> numbers go two by two, values and the timeline stack, the team shows two across, footer links sit two columns under the brand.</li>
+      <li><b>Portraits and photos</b> are gradient tiles with initials or a caption. A host passes real images in the same slots.</li>
+    </ul>
+  </div>
+</div>
+<script>
+  (function () {
+    var src = document.getElementById('desk'), dst = document.getElementById('dk');
+    if (!src || !dst) return;
+    var c = src.cloneNode(true); c.removeAttribute('id'); c.classList.add('dk'); dst.appendChild(c);
+  })();
+</script>

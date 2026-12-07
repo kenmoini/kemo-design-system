@@ -1,0 +1,384 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .ab { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .ab * { box-sizing: border-box; }
+  .ab.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+  @media (max-width: 1100px) { .ab.cards { grid-template-columns: 1fr; } }
+  .ab .card-image { display: block; aspect-ratio: auto; padding: 0; }
+  .pg { --canvas:#fcfcfc; --card:#fff; --ink:#202020; --muted:#646464; --subtle:#8d8d8d; --line:#e8e8e8; --sub:#f0f0f0; --sub2:#f7f7f7;
+        background: var(--canvas); color: var(--ink); font-size: 10px; line-height: 1.5; text-align: left; }
+  .pg p, .pg h4, .pg h5, .pg h6, .pg ol, .pg blockquote { margin: 0; padding: 0; }
+  .night { background: linear-gradient(115deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 28%), linear-gradient(135deg, #4a0f26 0%, #5d1f7e 48%, #140b2a 100%); color: #f3eef6; }
+  .c1 { background: linear-gradient(135deg,#4a0f26,#5d1f7e); } .c2 { background: linear-gradient(135deg,#5d1f7e,#140b2a); }
+  .c3 { background: linear-gradient(135deg,#140b2a,#2a3a8a); } .c4 { background: linear-gradient(135deg,#7a1f3d,#c2542d); }
+  .c5 { background: linear-gradient(135deg,#1c1c1c,#4a0f26); } .c6 { background: linear-gradient(135deg,#2a3a8a,#5d1f7e); }
+  .cover { position: relative; overflow: hidden; border-radius: 3px; }
+  .cover::after { content:''; position:absolute; inset:0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 1px, transparent 1px 14px); }
+  .cover em { position: absolute; left: 8px; bottom: 6px; z-index: 1; color: rgba(255,255,255,.85); font-size: 8.5px; font-style: normal; }
+  .top { height: 36px; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .brand { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11px; }
+  .brand i { width: 15px; height: 15px; border-radius: 3px; background: #000; color: #fff; display: grid; place-items: center; font-size: 8.5px; font-style: normal; font-weight: 700; }
+  .links { display: flex; gap: 12px; color: var(--muted); font-size: 9.5px; }
+  .links b { color: var(--ink); font-weight: 500; }
+  .sp { flex: 1; }
+  .btn { height: 22px; padding: 0 9px; border-radius: 2px; display: inline-flex; align-items: center; font-size: 9.5px; font-weight: 500; border: 1px solid #d9d9d9; background: var(--card); color: var(--ink); white-space: nowrap; }
+  .btn.solid { background: #000; color: #fff; border-color: #000; }
+  .btn.lg { height: 26px; padding: 0 12px; font-size: 10px; }
+  .night .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  .night .btn.solid { background: #fff; color: #1b1023; border-color: #fff; }
+  .eyebrow { font-size: 8.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--subtle); }
+  .night .eyebrow { color: rgba(255,255,255,.7); }
+  .foot { border-top: 1px solid var(--line); padding: 16px 20px 12px; color: var(--subtle); font-size: 8.5px; background: var(--card); }
+  .foot .cols { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 14px; }
+  .foot h6 { font-size: 8.5px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .foot .cols div span { display: block; line-height: 1.75; }
+  .foot .base { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+  .av { border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; flex: none; }
+  .h { font-weight: 600; letter-spacing: -.02em; line-height: 1.12; }
+  .sec { font-size: 13px; font-weight: 600; letter-spacing: -.015em; }
+
+  /* A: editorial */
+  .a-w { max-width: 370px; margin: 0 auto; padding: 30px 20px 28px; display: flex; flex-direction: column; gap: 22px; }
+  .a-w .h { font-size: 25px; }
+  .a-w .lede { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .a-prose { display: flex; flex-direction: column; gap: 8px; font-size: 10.5px; color: #3a3a3a; }
+  .a-prose blockquote { border-left: 2px solid #000; padding-left: 12px; font-size: 13px; font-weight: 500; letter-spacing: -.01em; line-height: 1.35; color: var(--ink); margin: 6px 0; }
+  .a-vals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; list-style: none; margin-top: 10px; }
+  .a-vals b { display: block; font-size: 10.5px; }
+  .a-vals i { font-style: normal; color: var(--subtle); font-size: 8.5px; font-variant-numeric: tabular-nums; }
+  .a-vals span { color: var(--muted); font-size: 9.5px; }
+  .a-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .a-stats div { padding: 12px 0 10px 10px; border-left: 1px solid var(--line); }
+  .a-stats div:first-child { border-left: 0; padding-left: 0; }
+  .a-stats b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+  .a-stats span { color: var(--subtle); font-size: 8.5px; }
+  .a-tl { margin-top: 8px; }
+  .a-tl div { display: grid; grid-template-columns: 44px 1fr; padding: 7px 0; border-top: 1px solid var(--line); font-size: 10px; }
+  .a-tl b { font-variant-numeric: tabular-nums; }
+  .a-tl span { color: var(--muted); }
+  .a-team { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 14px; margin-top: 10px; }
+  .a-team div { display: flex; gap: 8px; align-items: center; }
+  .a-team .av { width: 24px; height: 24px; font-size: 8.5px; }
+  .a-team b { display: block; font-size: 10px; font-weight: 500; }
+  .a-team span { color: var(--subtle); font-size: 8.5px; }
+  .a-cta { border-top: 1px solid var(--line); padding-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+  /* B: showcase */
+  .b-hero { padding: 38px 24px 62px; text-align: center; }
+  .b-hero .h { font-size: 27px; max-width: 16em; margin: 8px auto 0; }
+  .b-hero p.l { font-size: 11.5px; color: rgba(255,255,255,.8); max-width: 34em; margin: 10px auto 14px; }
+  .row { display: flex; gap: 7px; align-items: center; }
+  .b-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: -34px 24px 0; position: relative; }
+  .b-stats div { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 11px 12px; box-shadow: 0 6px 18px rgba(20,11,42,.08); }
+  .b-stats b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+  .b-stats span { color: var(--subtle); font-size: 8.5px; }
+  .b-sec { padding: 24px 24px 0; }
+  .b-logos { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #b3b3b3; font-weight: 700; font-size: 11px; letter-spacing: -.01em; margin-top: 8px; }
+  .b-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+  .b-vals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .b-vals div { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 11px; }
+  .b-vals i { width: 20px; height: 20px; border-radius: 3px; background: var(--sub); display: grid; place-items: center; font-style: normal; font-size: 10px; margin-bottom: 8px; }
+  .b-vals b { display: block; font-size: 10.5px; }
+  .b-vals span { color: var(--muted); font-size: 9px; }
+  .b-car { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; }
+  .b-car .cover { height: 104px; }
+  .arrows { display: flex; gap: 4px; }
+  .arrows span { width: 20px; height: 20px; border: 1px solid #d9d9d9; border-radius: 2px; display: grid; place-items: center; background: var(--card); font-size: 10px; color: var(--muted); }
+  .dots { display: flex; gap: 4px; justify-content: center; margin-top: 8px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: #d4d4d4; }
+  .dots i.on { background: #000; }
+  .b-team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .b-team .cover { height: 74px; display: grid; place-items: center; color: rgba(255,255,255,.9); font-size: 17px; font-weight: 600; }
+  .b-team b { display: block; font-size: 10px; font-weight: 500; margin-top: 5px; }
+  .b-team span { color: var(--subtle); font-size: 8.5px; }
+  .b-quote { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+  .b-quote p { font-size: 13px; font-weight: 500; letter-spacing: -.01em; line-height: 1.35; }
+  .b-tl { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; margin-top: 4px; }
+  .b-tl::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: #d9d9d9; }
+  .b-tl div { position: relative; padding-top: 14px; padding-right: 8px; }
+  .b-tl div::before { content: ''; position: absolute; top: 0; left: 0; width: 9px; height: 9px; border-radius: 50%; background: #000; border: 2px solid var(--canvas); }
+  .b-tl b { display: block; font-size: 10.5px; }
+  .b-tl span { color: var(--muted); font-size: 8.5px; line-height: 1.35; display: block; }
+  .b-cta { margin: 24px; border-radius: 5px; padding: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .b-cta .h { font-size: 16px; }
+
+  /* C: chapters with a rail */
+  .c-head { padding: 28px 20px 20px; max-width: 420px; }
+  .c-head .h { font-size: 23px; margin-top: 6px; }
+  .c-head p { color: var(--muted); font-size: 11px; margin-top: 8px; }
+  .c-body { display: grid; grid-template-columns: 96px 1fr; gap: 18px; padding: 0 20px 26px; align-items: start; }
+  .c-rail { position: sticky; top: 0; font-size: 9.5px; }
+  .c-rail .eyebrow { margin-bottom: 6px; }
+  .c-rail span { display: block; padding: 3px 9px; border-left: 2px solid var(--line); color: var(--muted); }
+  .c-rail span.on { border-left-color: #000; color: var(--ink); font-weight: 500; }
+  .c-ch { border-top: 1px solid var(--line); padding: 14px 0 18px; display: grid; grid-template-columns: 78px 1fr; gap: 14px; }
+  .c-ch > b { font-size: 10.5px; }
+  .c-ch > b i { display: block; font-style: normal; font-weight: 400; color: var(--subtle); font-size: 8.5px; font-variant-numeric: tabular-nums; }
+  .c-ch p { font-size: 10px; color: #3a3a3a; margin-bottom: 6px; }
+  .c-vals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .c-vals b { display: block; font-size: 10px; }
+  .c-vals span { color: var(--muted); font-size: 9px; }
+  .c-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .c-nums div { background: var(--sub2); border-radius: 3px; padding: 9px 10px; }
+  .c-nums b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+  .c-nums span { color: var(--subtle); font-size: 8px; }
+  .c-team div { display: grid; grid-template-columns: 22px 1.1fr 1.2fr .8fr; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 9.5px; }
+  .c-team div:first-child { border-top: 0; padding-top: 0; }
+  .c-team .av { width: 20px; height: 20px; font-size: 7.5px; }
+  .c-team span { color: var(--muted); }
+  .c-team em { font-style: normal; color: var(--subtle); text-align: right; }
+  .c-tl div { display: grid; grid-template-columns: 34px 1fr; gap: 6px; padding: 4px 0; font-size: 9.5px; }
+  .c-tl span { color: var(--muted); }
+
+  /* D: bento */
+  .d-hero { padding: 28px 20px 16px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: end; }
+  .d-hero .h { font-size: 24px; margin-top: 6px; }
+  .d-hero p { color: var(--muted); font-size: 10.5px; margin-bottom: 10px; }
+  .d-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 78px; gap: 8px; padding: 0 20px; }
+  .t { border-radius: 5px; border: 1px solid var(--line); background: var(--card); padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; position: relative; }
+  .t.night { border: 0; background: linear-gradient(115deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 28%), linear-gradient(135deg, #4a0f26 0%, #5d1f7e 48%, #140b2a 100%); }
+  .t.cover { border: 0; }
+  .t.cover.c4 { background: linear-gradient(135deg,#7a1f3d,#c2542d); } .t.cover.c3 { background: linear-gradient(135deg,#140b2a,#2a3a8a); }
+  .pg span.av { color: #fff; }
+  .t .n { font-size: 21px; font-weight: 600; letter-spacing: -.025em; line-height: 1; }
+  .t .k { color: var(--subtle); font-size: 8.5px; }
+  .t.night .k { color: rgba(255,255,255,.7); }
+  .t .q { font-size: 14px; font-weight: 500; letter-spacing: -.012em; line-height: 1.3; }
+  .w2 { grid-column: span 2; } .h2 { grid-row: span 2; }
+  .stack { display: flex; }
+  .stack .av { width: 22px; height: 22px; font-size: 8px; margin-left: -6px; border: 2px solid var(--card); }
+  .stack .av:first-child { margin-left: 0; }
+  .d-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; font-size: 9.5px; }
+  .d-list b { font-weight: 500; }
+  .d-years { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+  .d-years b { color: var(--ink); display: block; font-size: 10px; }
+  .d-sec { padding: 22px 20px 0; }
+  .d-people { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .d-people div.p { border: 1px solid var(--line); background: var(--card); border-radius: 5px; padding: 10px; }
+  .d-people .av { width: 30px; height: 30px; font-size: 10px; margin-bottom: 8px; }
+  .d-people b { display: block; font-size: 9.5px; font-weight: 500; }
+  .d-people span { color: var(--subtle); font-size: 8px; }
+  .d-cta { margin: 22px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 5px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .note { font-size: 13px; color: #6b6b6b; margin: 6px 0 18px; line-height: 1.5; max-width: 78ch; }
+  .uses { margin-top: 6px; font-size: .78rem; opacity: .8; }
+</style>
+
+<h2>About page: which layouts should ship?</h2>
+<p class="subtitle">Pick two or three. Each becomes its own route, like the blog's three variations. Same company, same content, four ways to lay it out.</p>
+<p class="note">Every layout holds the same six parts: the story, values, numbers, the team, a timeline and a closing call to action. The top bar and the columned footer are shared and get their own round next (sticky header, phone menu). "Photos" are the gradient covers the blog already uses, so nothing loads from a network.</p>
+
+<div class="cards ab" data-multiselect>
+
+  <!-- A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pg">
+        <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="sp"></div><span class="btn">Sign in</span></div>
+        <div class="a-w">
+          <div>
+            <div class="eyebrow">About Kemo</div>
+            <h4 class="h" style="margin-top:6px">We build the console we wanted to be on call with.</h4>
+            <p class="lede">Kemo is a small, remote team making deployment and operations calm for people who run their own services.</p>
+          </div>
+          <div class="cover c2" style="height:128px"><em>The first office, Lisbon, 2019</em></div>
+          <div class="a-prose">
+            <p>We started Kemo after one too many nights spent reading a dashboard that told us everything except what had changed. Four of us had run platforms at larger companies, and each of us had built the same internal console twice.</p>
+            <blockquote>A good console is the one you stop noticing at three in the morning.</blockquote>
+            <p>So we built it a third time, in the open, for everyone else. Today Kemo runs deployments for more than four thousand teams, and we still take our own pager.</p>
+          </div>
+          <div>
+            <h5 class="sec">What we hold to</h5>
+            <ol class="a-vals">
+              <li><i>01</i><b>Calm over clever</b><span>Boring tools that behave the same way every time.</span></li>
+              <li><i>02</i><b>Show the work</b><span>Every change says who made it and why.</span></li>
+              <li><i>03</i><b>Default to open</b><span>Roadmap, incidents and pricing are public.</span></li>
+              <li><i>04</i><b>Own the outcome</b><span>The person who ships it carries the pager.</span></li>
+            </ol>
+          </div>
+          <div class="a-stats">
+            <div><b>2019</b><span>Founded</span></div><div><b>38</b><span>People</span></div><div><b>11</b><span>Countries</span></div><div><b>4,200</b><span>Teams on Kemo</span></div>
+          </div>
+          <div>
+            <h5 class="sec">How we got here</h5>
+            <div class="a-tl">
+              <div><b>2019</b><span>Founded in Lisbon by four platform engineers.</span></div>
+              <div><b>2020</b><span>First public beta; 60 teams in the first month.</span></div>
+              <div><b>2022</b><span>Kemo Console 1.0 and the first paying customer.</span></div>
+              <div><b>2024</b><span>Multi-cluster support and the schema browser.</span></div>
+              <div><b>2026</b><span>4,200 teams, 38 people, still no office.</span></div>
+            </div>
+          </div>
+          <div>
+            <h5 class="sec">The team</h5>
+            <div class="a-team">
+              <div><span class="av c1">PR</span><p><b>Priya Raman</b><span>Co-founder, CEO</span></p></div>
+              <div><span class="av c3">LF</span><p><b>Luis Ferreira</b><span>Co-founder, CTO</span></p></div>
+              <div><span class="av c4">DO</span><p><b>Dan Okafor</b><span>Product engineer</span></p></div>
+              <div><span class="av c6">MT</span><p><b>Mei Tanaka</b><span>Site reliability engineer</span></p></div>
+              <div><span class="av c5">AS</span><p><b>Ana Souza</b><span>Product designer</span></p></div>
+              <div><span class="av c2">NH</span><p><b>Noor Haddad</b><span>Support lead</span></p></div>
+            </div>
+          </div>
+          <div class="a-cta"><div><b style="font-size:12px">Come build it with us</b><p style="color:var(--muted);font-size:9.5px">Seven open roles, all remote.</p></div><div class="row"><span class="btn">Contact us</span><span class="btn solid">See open roles</span></div></div>
+        </div>
+        <div class="foot"><div class="cols"><div><div class="brand" style="color:var(--ink);margin-bottom:4px"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Editorial story</h3>
+      <p>One narrow reading column. The story is long-form prose with a pull quote; values are a numbered list, numbers a ruled row, the timeline and team plain lists. Quiet, typographic, light.</p>
+      <p class="uses">Builds on: Prose, UserAvatar, Image.</p>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pg">
+        <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="sp"></div><span class="btn">Sign in</span></div>
+        <div class="b-hero night">
+          <div class="eyebrow">About Kemo</div>
+          <h4 class="h">We build the console we wanted to be on call with.</h4>
+          <p class="l">A small, remote team making deployment and operations calm for people who run their own services.</p>
+          <div class="row" style="justify-content:center"><span class="btn solid lg">See open roles</span><span class="btn lg">Read our story</span></div>
+        </div>
+        <div class="b-stats"><div><b>2019</b><span>Founded</span></div><div><b>38</b><span>People</span></div><div><b>11</b><span>Countries</span></div><div><b>4,200</b><span>Teams on Kemo</span></div></div>
+        <div class="b-sec"><div class="eyebrow" style="text-align:center">Trusted by platform teams at</div><div class="b-logos"><span>Northwind</span><span>Halcyon</span><span>LUMEN</span><span>Fjord&amp;Co</span><span>Quanta</span><span>Tessel</span></div></div>
+        <div class="b-sec">
+          <div class="b-head"><h5 class="sec">What we hold to</h5></div>
+          <div class="b-vals">
+            <div><i>◐</i><b>Calm over clever</b><span>Boring tools that behave the same way every time.</span></div>
+            <div><i>✎</i><b>Show the work</b><span>Every change says who made it and why.</span></div>
+            <div><i>◎</i><b>Default to open</b><span>Roadmap, incidents and pricing are public.</span></div>
+            <div><i>⚑</i><b>Own the outcome</b><span>Whoever ships it carries the pager.</span></div>
+          </div>
+        </div>
+        <div class="b-sec">
+          <div class="b-head"><h5 class="sec">Life at Kemo</h5><div class="arrows"><span>‹</span><span>›</span></div></div>
+          <div class="b-car"><div class="cover c4"><em>Team week, Porto</em></div><div class="cover c3"><em>On-call handover</em></div><div class="cover c1"><em>Demo day</em></div></div>
+          <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="b-sec">
+          <div class="b-head"><h5 class="sec">The team</h5><span style="color:var(--muted);font-size:9.5px">All 38 of us →</span></div>
+          <div class="b-team">
+            <div><div class="cover c1">PR</div><b>Priya Raman</b><span>Co-founder, CEO</span></div>
+            <div><div class="cover c3">LF</div><b>Luis Ferreira</b><span>Co-founder, CTO</span></div>
+            <div><div class="cover c4">DO</div><b>Dan Okafor</b><span>Product engineer</span></div>
+            <div><div class="cover c6">MT</div><b>Mei Tanaka</b><span>Site reliability engineer</span></div>
+          </div>
+        </div>
+        <div class="b-sec"><div class="b-quote"><p>“We moved forty services to Kemo in a quarter. The part I remember is that nobody was paged.”</p><div style="text-align:right"><b style="font-size:10px">Amara Osei</b><br><span style="color:var(--subtle);font-size:8.5px">Head of Platform, Northwind</span></div></div></div>
+        <div class="b-sec">
+          <div class="b-head"><h5 class="sec">How we got here</h5></div>
+          <div class="b-tl">
+            <div><b>2019</b><span>Founded in Lisbon</span></div><div><b>2020</b><span>First public beta</span></div><div><b>2022</b><span>Console 1.0</span></div><div><b>2024</b><span>Multi-cluster</span></div><div><b>2026</b><span>4,200 teams</span></div>
+          </div>
+        </div>
+        <div class="b-cta night"><div><h5 class="h">Come build it with us</h5><p style="color:rgba(255,255,255,.75);font-size:9.5px;margin-top:3px">Seven open roles, all remote.</p></div><div class="row"><span class="btn">Contact us</span><span class="btn solid">See open roles</span></div></div>
+        <div class="foot"><div class="cols"><div><div class="brand" style="color:var(--ink);margin-bottom:4px"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Nightfall showcase</h3>
+      <p>A marketing page. Full-width gradient hero with a stats band overlapping it, a logo row, value cards, a photo carousel, portrait tiles, a customer quote, a horizontal timeline and a gradient closing band.</p>
+      <p class="uses">Builds: Hero, StatsBand, LogoCloud, FeatureGrid, Testimonial, TeamGrid, CtaBand; uses Carousel. Pricing, Careers and Contact reuse these.</p>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pg">
+        <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="sp"></div><span class="btn">Sign in</span></div>
+        <div class="c-head">
+          <div class="eyebrow">About Kemo</div>
+          <h4 class="h">We build the console we wanted to be on call with.</h4>
+          <p>A small, remote team making deployment and operations calm for people who run their own services.</p>
+        </div>
+        <div class="c-body">
+          <div class="c-rail"><div class="eyebrow">On this page</div><span class="on">Story</span><span>Values</span><span>Numbers</span><span>Team</span><span>Timeline</span><span>Join us</span></div>
+          <div>
+            <div class="c-ch"><b><i>01</i>Story</b><div><p>We started Kemo after one too many nights spent reading a dashboard that told us everything except what had changed. Four of us had run platforms at larger companies, and each of us had built the same internal console twice.</p><p>So we built it a third time, in the open, for everyone else. We still take our own pager.</p><div class="cover c2" style="height:84px;margin-top:8px"><em>The first office, Lisbon, 2019</em></div></div></div>
+            <div class="c-ch"><b><i>02</i>Values</b><div class="c-vals">
+              <div><b>Calm over clever</b><span>Boring tools that behave the same way every time.</span></div>
+              <div><b>Show the work</b><span>Every change says who made it and why.</span></div>
+              <div><b>Default to open</b><span>Roadmap, incidents and pricing are public.</span></div>
+              <div><b>Own the outcome</b><span>Whoever ships it carries the pager.</span></div>
+            </div></div>
+            <div class="c-ch"><b><i>03</i>Numbers</b><div class="c-nums"><div><b>2019</b><span>Founded</span></div><div><b>38</b><span>People</span></div><div><b>11</b><span>Countries</span></div><div><b>4,200</b><span>Teams</span></div></div></div>
+            <div class="c-ch"><b><i>04</i>Team</b><div class="c-team">
+              <div><span class="av c1">PR</span><b>Priya Raman</b><span>Co-founder, CEO</span><em>Lisbon</em></div>
+              <div><span class="av c3">LF</span><b>Luis Ferreira</b><span>Co-founder, CTO</span><em>Porto</em></div>
+              <div><span class="av c4">DO</span><b>Dan Okafor</b><span>Product engineer</span><em>Lagos</em></div>
+              <div><span class="av c6">MT</span><b>Mei Tanaka</b><span>Site reliability engineer</span><em>Osaka</em></div>
+              <div><span class="av c5">AS</span><b>Ana Souza</b><span>Product designer</span><em>São Paulo</em></div>
+              <div><span class="av c2">NH</span><b>Noor Haddad</b><span>Support lead</span><em>Amman</em></div>
+            </div></div>
+            <div class="c-ch"><b><i>05</i>Timeline</b><div class="c-tl">
+              <div><b>2019</b><span>Founded in Lisbon by four platform engineers.</span></div>
+              <div><b>2020</b><span>First public beta; 60 teams in the first month.</span></div>
+              <div><b>2022</b><span>Kemo Console 1.0 and the first paying customer.</span></div>
+              <div><b>2024</b><span>Multi-cluster support and the schema browser.</span></div>
+              <div><b>2026</b><span>4,200 teams, 38 people, still no office.</span></div>
+            </div></div>
+            <div class="c-ch"><b><i>06</i>Join us</b><div><p>Seven open roles, all remote.</p><div class="row"><span class="btn solid">See open roles</span><span class="btn">Contact us</span></div></div></div>
+          </div>
+        </div>
+        <div class="foot"><div class="cols"><div><div class="brand" style="color:var(--ink);margin-bottom:4px"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Chapters with a rail</h3>
+      <p>A sticky "On this page" rail beside six numbered chapters, each a labelled row. The rail follows the scroll and becomes a chip strip on phones. Reads like a handbook; easy to scan and to link into.</p>
+      <p class="uses">Builds on: OnThisPage, useCurrentSection, UserAvatar. Little new code.</p>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="card" data-choice="d" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pg">
+        <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="sp"></div><span class="btn">Sign in</span></div>
+        <div class="d-hero">
+          <div><div class="eyebrow">About Kemo</div><h4 class="h">We build the console we wanted to be on call with.</h4></div>
+          <div><p>A small, remote team making deployment and operations calm for people who run their own services.</p><div class="row"><span class="btn solid">See open roles</span><span class="btn">Contact us</span></div></div>
+        </div>
+        <div class="d-grid">
+          <div class="t night w2 h2"><span class="k">Why we exist</span><span class="q">“A good console is the one you stop noticing at three in the morning.”</span><span class="k">Priya Raman, co-founder</span></div>
+          <div class="t"><span class="n">38</span><span class="k">People in 11 countries</span></div>
+          <div class="t"><span class="n">4,200</span><span class="k">Teams on Kemo</span></div>
+          <div class="t cover c4 w2"><em>Team week, Porto, 2025</em></div>
+          <div class="t w2"><span class="k">What we hold to</span><div class="d-list"><b>Calm over clever</b><b>Show the work</b><b>Default to open</b><b>Own the outcome</b></div></div>
+          <div class="t"><span class="n">99.99%</span><span class="k">Uptime, last 12 months</span></div>
+          <div class="t"><div class="stack"><span class="av c1">PR</span><span class="av c3">LF</span><span class="av c4">DO</span><span class="av c6">MT</span><span class="av c5">+34</span></div><span class="k">Meet the team →</span></div>
+          <div class="t cover c3"><em>Lisbon, 2019</em></div>
+          <div class="t w2"><span class="k">How we got here</span><div class="d-years"><span><b>2019</b>Founded</span><span><b>2020</b>Beta</span><span><b>2022</b>1.0</span><span><b>2024</b>Multi-cluster</span><span><b>2026</b>4,200 teams</span></div></div>
+          <div class="t"><span class="n">7</span><span class="k">Open roles, all remote</span></div>
+        </div>
+        <div class="d-sec">
+          <div class="b-head"><h5 class="sec">The team</h5><div class="arrows"><span>‹</span><span>›</span></div></div>
+          <div class="d-people">
+            <div class="p"><span class="av c1">PR</span><b>Priya Raman</b><span>Co-founder, CEO</span></div>
+            <div class="p"><span class="av c3">LF</span><b>Luis Ferreira</b><span>Co-founder, CTO</span></div>
+            <div class="p"><span class="av c4">DO</span><b>Dan Okafor</b><span>Product engineer</span></div>
+            <div class="p"><span class="av c6">MT</span><b>Mei Tanaka</b><span>SRE</span></div>
+            <div class="p"><span class="av c5">AS</span><b>Ana Souza</b><span>Product designer</span></div>
+          </div>
+        </div>
+        <div class="d-sec">
+          <h5 class="sec" style="margin-bottom:8px">Our story</h5>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:10px;color:#3a3a3a"><p>We started Kemo after one too many nights spent reading a dashboard that told us everything except what had changed. Four of us had run platforms at larger companies.</p><p>Each of us had built the same internal console twice. So we built it a third time, in the open, for everyone else. We still take our own pager.</p></div>
+        </div>
+        <div class="d-cta"><div><b style="font-size:12px">Come build it with us</b><p style="color:var(--muted);font-size:9.5px">Seven open roles, all remote.</p></div><div class="row"><span class="btn">Contact us</span><span class="btn solid">See open roles</span></div></div>
+        <div class="foot"><div class="cols"><div><div class="brand" style="color:var(--ink);margin-bottom:4px"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>D. Bento mosaic</h3>
+      <p>A split hero over a mosaic of tiles: the mission quote, single numbers, photos, the values, a mini timeline and the open-roles count, so the whole company fits one screen. The team scrolls sideways below; the story comes last.</p>
+      <p class="uses">Builds: a BentoGrid of tiles, TeamGrid as a carousel; uses Carousel. The tile grid is new and no later family is planned to need it.</p>
+    </div>
+  </div>
+
+</div>

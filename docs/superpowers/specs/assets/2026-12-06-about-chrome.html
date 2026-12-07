@@ -1,0 +1,172 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .ab { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .ab * { box-sizing: border-box; }
+  .ab.cards { display: grid; gap: 20px; align-items: start; margin-bottom: 36px; }
+  .ab.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ab.one { grid-template-columns: 1fr; max-width: 860px; }
+  @media (max-width: 1000px) { .ab.two, .ab.three { grid-template-columns: 1fr; } }
+  .ab .card-image { display: block; aspect-ratio: auto; padding: 14px; background: #ecebef; }
+  .pg { --canvas:#fcfcfc; --card:#fff; --ink:#202020; --muted:#646464; --subtle:#8d8d8d; --line:#e8e8e8; --sub:#f0f0f0;
+        background: var(--canvas); color: var(--ink); font-size: 10px; line-height: 1.5; text-align: left; position: relative; overflow: hidden; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .pg p, .pg h4, .pg h5, .pg h6 { margin: 0; }
+  .nightbg { background: linear-gradient(115deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 28%), linear-gradient(135deg, #4a0f26 0%, #5d1f7e 48%, #140b2a 100%); color: #f3eef6; }
+  .top { height: 36px; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--card); position: relative; z-index: 2; }
+  .top.clear { background: transparent; border-bottom-color: transparent; color: #fff; position: absolute; left: 0; right: 0; top: 0; }
+  .top.clear .links { color: rgba(255,255,255,.75); } .top.clear .links b { color: #fff; }
+  .top.clear .brand i { background: #fff; color: #1b1023; }
+  .top.clear .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  .top.shadow { box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .brand { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11px; flex: none; }
+  .brand i { flex: none; }
+  .links { min-width: 0; overflow: hidden; }
+  .brand i { width: 15px; height: 15px; border-radius: 3px; background: #000; color: #fff; display: grid; place-items: center; font-size: 8.5px; font-style: normal; font-weight: 700; }
+  .links { display: flex; gap: 12px; color: var(--muted); font-size: 9.5px; }
+  .links b { color: var(--ink); font-weight: 500; }
+  .sp { flex: 1; }
+  .btn { height: 22px; padding: 0 9px; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 500; border: 1px solid #d9d9d9; background: var(--card); color: var(--ink); white-space: nowrap; }
+  .btn.solid { background: #000; color: #fff; border-color: #000; }
+  .nightbg .btn.solid, .hero .btn.solid { background: #fff; color: #1b1023; border-color: #fff; }
+  .hero .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  .eyebrow { font-size: 8px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--subtle); }
+  .hero { text-align: center; padding: 22px 18px 26px; }
+  .hero.under { padding-top: 54px; }
+  .hero .eyebrow { color: rgba(255,255,255,.7); }
+  .hero h4 { font-size: 17px; font-weight: 600; letter-spacing: -.02em; line-height: 1.12; max-width: 15em; margin: 5px auto 0; }
+  .hero p { font-size: 9.5px; color: rgba(255,255,255,.8); margin: 6px auto 0; max-width: 30em; }
+  .body { padding: 14px 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .body div { height: 44px; border: 1px solid var(--line); background: var(--card); border-radius: 3px; }
+  .pair { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+  .cap { font-size: 11px; color: #5d5a66; margin: 0 0 6px; font-weight: 500; }
+
+  /* phones */
+  .phones { display: flex; justify-content: center; }
+  .ph { width: 190px; height: 340px; border-radius: 14px; border: 5px solid #1d1d1f; }
+  .ph .top { height: 34px; padding: 0 10px; gap: 8px; }
+  .burger { width: 22px; height: 22px; border: 1px solid #d9d9d9; border-radius: 2px; display: grid; place-items: center; font-size: 11px; line-height: 1; background: var(--card); color: var(--ink); }
+  .ph .hero { padding: 16px 12px 18px; }
+  .ph .hero h4 { font-size: 14px; }
+  .ph .body { grid-template-columns: 1fr 1fr; padding: 10px; }
+  .scrim { position: absolute; inset: 0; background: rgba(15,10,25,.45); z-index: 3; }
+  .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 146px; background: var(--card); z-index: 4; display: flex; flex-direction: column; box-shadow: -6px 0 22px rgba(0,0,0,.18); }
+  .drawer .dh { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 10.5px; }
+  .mnav { display: flex; flex-direction: column; padding: 6px; gap: 1px; font-size: 11px; }
+  .mnav span { padding: 7px 8px; border-radius: 3px; color: #3a3a3a; }
+  .mnav span.on { background: var(--sub); color: var(--ink); font-weight: 500; }
+  .mact { margin-top: auto; padding: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .mact .btn { height: 26px; font-size: 10px; }
+  .sheet { position: absolute; top: 34px; left: 0; right: 0; background: var(--card); z-index: 4; border-bottom: 1px solid var(--line); box-shadow: 0 10px 22px rgba(0,0,0,.14); }
+  .sheet .mact { flex-direction: row; } .sheet .mact .btn { flex: 1; }
+  .full { position: absolute; inset: 0; background: var(--card); z-index: 4; display: flex; flex-direction: column; }
+  .full .mnav { padding: 14px 12px; gap: 2px; }
+  .full .mnav span { font-size: 17px; font-weight: 600; letter-spacing: -.02em; padding: 6px 4px; color: var(--muted); }
+  .full .mnav span.on { background: none; color: var(--ink); }
+
+  /* footers */
+  .foot { border-top: 1px solid var(--line); padding: 18px 20px 12px; color: var(--subtle); font-size: 9px; background: var(--card); }
+  .foot .cols { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 16px; }
+  .foot h6 { font-size: 9px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+  .foot .cols div > span { display: block; line-height: 1.8; }
+  .foot .base { margin-top: 14px; padding-top: 9px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .foot.dark { background: #130c1f; color: rgba(255,255,255,.6); border-top: 0; }
+  .foot.dark h6, .foot.dark .brand { color: #fff; }
+  .foot.dark .brand i { background: #fff; color: #130c1f; }
+  .foot.dark .base { border-top-color: rgba(255,255,255,.12); }
+  .sub { display: flex; gap: 5px; margin-top: 8px; max-width: 210px; }
+  .sub .in { flex: 1; height: 22px; border: 1px solid #d9d9d9; border-radius: 2px; background: var(--card); display: flex; align-items: center; padding: 0 7px; color: #a0a0a0; font-size: 9px; }
+  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #2fa66a; margin-right: 4px; }
+  .note { font-size: 13px; color: #6b6b6b; margin: 6px 0 22px; line-height: 1.5; max-width: 80ch; }
+  .q { font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
+  .qs { font-size: .9rem; color: #6b6b6b; margin: 0 0 14px; max-width: 80ch; line-height: 1.5; }
+  .rec { display: inline-block; font-size: .7rem; font-weight: 600; background: #202020; color: #fff; border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+</style>
+
+<h2>About, round 2: the shared site chrome</h2>
+<p class="subtitle">Three choices, one per row. The same top bar and footer will carry Careers, Contact, Pricing and the public faces of later families.</p>
+<p class="note">The top bar stays in view while the page scrolls in every option. These are additions to the existing site layout; the blog and forum keep their current look unless we choose to move them over.</p>
+
+<p class="q">1. The top bar on a gradient hero</p>
+<p class="qs">Each card shows the page at the top (left) and after scrolling (right).</p>
+<div class="cards ab two">
+  <div class="card" data-choice="bar-solid" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pair">
+        <div><p class="cap">At the top</p><div class="pg"><div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span></div><div class="sp"></div><span class="btn">Sign in</span></div><div class="hero nightbg"><div class="eyebrow">About Kemo</div><h4>We build the console we wanted to be on call with.</h4><p>A small, remote team making deployment calm.</p></div><div class="body"><div></div><div></div><div></div><div></div></div></div></div>
+        <div><p class="cap">After scrolling</p><div class="pg"><div class="top shadow"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span></div><div class="sp"></div><span class="btn">Sign in</span></div><div class="body" style="padding-top:18px"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div style="height:27px"></div></div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Solid bar</h3>
+      <p>The white bar everywhere, as the blog and forum have it. It gains a soft shadow once the page has scrolled. Nothing for a page to configure.</p>
+    </div>
+  </div>
+  <div class="card" data-choice="bar-clear" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pair">
+        <div><p class="cap">At the top</p><div class="pg"><div class="top clear"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span></div><div class="sp"></div><span class="btn">Sign in</span></div><div class="hero under nightbg"><div class="eyebrow">About Kemo</div><h4>We build the console we wanted to be on call with.</h4><p>A small, remote team making deployment calm.</p></div><div class="body"><div></div><div></div><div></div><div></div></div></div></div>
+        <div><p class="cap">After scrolling</p><div class="pg"><div class="top shadow"><div class="brand"><i>K</i>Kemo</div><div class="links"><b>About</b><span>Careers</span><span>Pricing</span><span>Blog</span></div><div class="sp"></div><span class="btn">Sign in</span></div><div class="body" style="padding-top:18px"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div style="height:27px"></div></div></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Clear over the hero <span class="rec">my pick</span></h3>
+      <p>On a page that opens with a gradient hero, the bar is transparent with white text and the gradient runs to the top edge. Once the hero scrolls away it becomes the solid bar. A page opts in; pages without a dark hero keep the solid bar.</p>
+    </div>
+  </div>
+</div>
+
+<p class="q">2. The menu on a phone</p>
+<p class="qs">Below tablet width the links collapse behind a menu button. All three close on Escape and return focus to the button.</p>
+<div class="cards ab three">
+  <div class="card" data-choice="menu-drawer" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phones"><div class="pg ph">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger">≡</span></div>
+      <div class="hero nightbg"><div class="eyebrow">About Kemo</div><h4>We build the console we wanted to be on call with.</h4></div><div class="body"><div></div><div></div><div></div><div></div></div>
+      <div class="scrim"></div>
+      <div class="drawer"><div class="dh"><span>Menu</span><span class="burger">×</span></div><div class="mnav"><span class="on">About</span><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="mact"><span class="btn solid">See open roles</span><span class="btn">Sign in</span></div></div>
+    </div></div></div>
+    <div class="card-body">
+      <h3>Drawer from the side <span class="rec">my pick</span></h3>
+      <p>A panel slides in from the edge over a dimmed page, with the links stacked and the actions pinned at the bottom. The console already opens its navigation this way on phones.</p>
+    </div>
+  </div>
+  <div class="card" data-choice="menu-sheet" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phones"><div class="pg ph">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger">×</span></div>
+      <div class="hero nightbg"><div class="eyebrow">About Kemo</div><h4>We build the console we wanted to be on call with.</h4></div><div class="body"><div></div><div></div><div></div><div></div></div>
+      <div class="scrim" style="top:34px"></div>
+      <div class="sheet"><div class="mnav"><span class="on">About</span><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="mact"><span class="btn">Sign in</span><span class="btn solid">See open roles</span></div></div>
+    </div></div></div>
+    <div class="card-body">
+      <h3>Sheet under the bar</h3>
+      <p>The links drop down from the bar, full width, and the bar stays put with its button turned into a close mark. Lighter than a drawer; feels like part of the bar.</p>
+    </div>
+  </div>
+  <div class="card" data-choice="menu-full" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="phones"><div class="pg ph">
+      <div class="full"><div class="top"><div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger">×</span></div><div class="mnav"><span class="on">About</span><span>Careers</span><span>Pricing</span><span>Blog</span><span>Contact</span></div><div class="mact"><span class="btn solid">See open roles</span><span class="btn">Sign in</span></div></div>
+    </div></div></div>
+    <div class="card-body">
+      <h3>Full screen</h3>
+      <p>The menu takes the whole screen with large links. The most room for a long list; the heaviest change of context for five links.</p>
+    </div>
+  </div>
+</div>
+
+<p class="q">3. The footer</p>
+<p class="qs">All three stack to one column on phones.</p>
+<div class="cards ab one">
+  <div class="card" data-choice="foot-columns" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pg"><div class="foot"><div class="cols"><div><div class="brand" style="color:var(--ink);margin-bottom:5px"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div></div></div>
+    <div class="card-body"><h3>Columns <span class="rec">my pick</span></h3><p>The brand and a line about it, three link columns, and a base row with the copyright and legal links.</p></div>
+  </div>
+  <div class="card" data-choice="foot-subscribe" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pg"><div class="foot"><div class="cols"><div><div class="brand" style="color:var(--ink);margin-bottom:5px"><i>K</i>Kemo</div><span>One email a month: releases and incident write-ups.</span><div class="sub"><span class="in">you@example.com</span><span class="btn solid">Subscribe</span></div></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span><span class="dot"></span>All systems normal · Privacy · Terms</span></div></div></div></div>
+    <div class="card-body"><h3>Columns with a subscribe form</h3><p>The same columns, with the blog's newsletter form in the brand column and the service status in the base row. More to do on every page.</p></div>
+  </div>
+  <div class="card" data-choice="foot-dark" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pg"><div class="foot dark"><div class="cols"><div><div class="brand" style="margin-bottom:5px"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Pricing</span><span>Docs</span></div><div><h6>Company</h6><span>About</span><span>Careers</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>Status</span><span>Forum</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div></div></div>
+    <div class="card-body"><h3>Dark columns</h3><p>The same columns on a near-black Nightfall tone in both themes, closing the page the way the hero opens it. Sits directly under the gradient closing band, so the two dark blocks meet.</p></div>
+  </div>
+</div>
