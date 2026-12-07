@@ -145,6 +145,18 @@ describe('SiteLayout', () => {
   })
 })
 
+// jsdom does not implement navigation: a link that cancels its own click keeps the output clean.
+const NoNavLink: LinkComponent = ({ href, onClick, ...props }) => (
+  <a
+    href={href}
+    {...props}
+    onClick={(event) => {
+      event.preventDefault()
+      onClick?.(event)
+    }}
+  />
+)
+
 describe('SiteLayout phone menu', () => {
   const nav = [
     { label: 'Posts', href: '/blog', current: true },
@@ -210,17 +222,13 @@ describe('SiteLayout phone menu', () => {
   it('closes when a link is activated', async () => {
     const user = userEvent.setup()
     render(
-      <SiteLayout {...base} nav={nav}>
+      <SiteLayout {...base} nav={nav} linkComponent={NoNavLink}>
         x
       </SiteLayout>,
     )
     await user.click(screen.getByRole('button', { name: 'Open menu' }))
     const dialog = await screen.findByRole('dialog')
-    // jsdom does not implement navigation; the menu's own handler has run by the time this does.
-    const stop = (event: Event) => event.preventDefault()
-    document.addEventListener('click', stop)
     await user.click(within(dialog).getByRole('link', { name: 'About' }))
-    document.removeEventListener('click', stop)
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 

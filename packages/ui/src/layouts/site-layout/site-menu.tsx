@@ -7,23 +7,49 @@ import { css } from '../../../styled-system/css'
 import { HostLink } from '../../components/host-link/host-link'
 import { CloseButton, Drawer, IconButton } from '../../components/ui'
 import type { LinkComponent } from '../../lib/link-component'
+import type { SiteNavItem } from './site-layout'
 import { MEDIA_MD, useMediaQuery } from '../app-shell/use-media-query'
 
-export type SiteMenuItem = { label: string; href: string; current?: boolean }
-
 const menuLink = css({
-  textStyle: 'md',
+  display: 'flex',
+  alignItems: 'center',
+  minH: '11',
+  px: '3',
+  textStyle: 'sm',
   color: 'fg.muted',
   textDecoration: 'none',
-  py: '2',
   rounded: 'l1',
-  _hover: { color: 'fg.default' },
+  _hover: { bg: 'gray.surface.bg.hover', color: 'fg.default' },
   _focusVisible: {
     outline: '2px solid',
     outlineColor: 'colorPalette.default',
-    outlineOffset: '2px',
+    outlineOffset: '-2px',
   },
-  '&[aria-current=page]': { color: 'fg.default', fontWeight: 'medium' },
+  '&[aria-current=page]': { bg: 'gray.subtle.bg', color: 'fg.default', fontWeight: 'medium' },
+})
+
+const header = css({
+  h: '14',
+  flexShrink: '0',
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  py: '0',
+  pl: '4',
+  pr: '3',
+  borderBottomWidth: '1px',
+  borderColor: 'border',
+})
+const title = css({ textStyle: 'sm', fontWeight: 'semibold' })
+const body = css({ flex: '1', minH: '0', overflowY: 'auto', alignItems: 'stretch', p: '2' })
+const footer = css({
+  flexShrink: '0',
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  gap: '2',
+  p: '3',
+  borderTopWidth: '1px',
+  borderColor: 'border',
 })
 
 /** The phone menu of `SiteLayout`: a button at the end of the bar and the drawer it opens. */
@@ -33,7 +59,7 @@ export function SiteMenu({
   menuActions,
   linkComponent,
 }: {
-  nav: SiteMenuItem[]
+  nav: SiteNavItem[]
   navLabel: string
   menuActions?: ReactNode
   linkComponent?: LinkComponent
@@ -67,15 +93,15 @@ export function SiteMenu({
           <Drawer.Backdrop />
           <Drawer.Positioner>
             <Drawer.Content>
-              <Drawer.Header>
-                <Drawer.Title>Menu</Drawer.Title>
+              <Drawer.Header className={header}>
+                <Drawer.Title className={title}>Menu</Drawer.Title>
                 <Drawer.CloseTrigger asChild>
-                  <CloseButton size="sm" aria-label="Close menu" />
+                  <CloseButton size="sm" aria-label="Close menu" pos="static" />
                 </Drawer.CloseTrigger>
               </Drawer.Header>
-              <Drawer.Body>
+              <Drawer.Body className={body}>
                 {nav.length > 0 ? (
-                  <Stack as="nav" aria-label={navLabel} gap="1">
+                  <Stack as="nav" aria-label={navLabel} gap="px" align="stretch" w="full">
                     {nav.map((item, i) => (
                       <HostLink
                         key={`${i}:${item.href}`}
@@ -92,8 +118,8 @@ export function SiteMenu({
                 ) : null}
               </Drawer.Body>
               {menuActions ? (
-                <Drawer.Footer>
-                  <Stack gap="2" w="full" css={{ '& > *': { width: 'full' } }}>
+                <Drawer.Footer className={footer}>
+                  <Stack gap="2" w="full" align="stretch" css={{ '& > *': { width: 'full' } }}>
                     {menuActions}
                   </Stack>
                 </Drawer.Footer>
