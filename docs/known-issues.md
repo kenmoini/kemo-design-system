@@ -5,6 +5,12 @@ for triage: **Fix** (worth a cleanup task), **Document** (a known limitation or 
 here), **Drop** (by design, or not worth carrying). Once triaged, fixed rows are removed and the rest
 stay as the record. Dates are the phase that left the item.
 
+## About page and site chrome (2026-12-06)
+
+| id  | item                                                                                                                              | Document | why                                                                                                                                                                                                                                                                                                                          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | On the preview's About page, "See open roles" (the hero, the closing band, the phone menu) and "Contact us" lead to the 404 page. | Document | `/careers` and `/contact` arrive with the Careers and Contact families. Until then the preview's site chrome (`apps/preview/src/lib/site-chrome.tsx`) does not prefetch them, since a prefetch answered 404 logs a console error; take each off its `unbuilt` list when the route lands, and delete this row with the second |
+
 ## The preview on GitHub Pages (2026-12-05)
 
 | id  | item                                                                                                                                                                                                                                                                                                        | Document | why                                                                                                                                                                                                                               |
