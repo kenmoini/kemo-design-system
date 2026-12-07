@@ -10,18 +10,18 @@ can arrange the same way.
 
 Screenshots: [gallery](gallery/README.md#about-page).
 
-| #   | Section      | `content` key | Built from                            | Rendered when                                           |
-| --- | ------------ | ------------- | ------------------------------------- | ------------------------------------------------------- |
-| 1   | Hero         | `hero`        | `Hero` (night)                        | Always                                                  |
-| 2   | Numbers      | `stats`       | `StatsBand` with `overlap`            | `stats.items` has an item                               |
-| 3   | Logos        | `logos`       | `LogoCloud`                           | `logos.items` has an item                               |
-| 4   | Story        | `story`       | `MediaSplit` with the cover beside it | `story.paragraphs` has an item                          |
-| 5   | Values       | `values`      | `SectionHeading` and `FeatureGrid`    | `values.items` has an item                              |
-| 6   | Life         | `life`        | `MediaCarousel`                       | `life.slides` has an item                               |
-| 7   | Team         | `team`        | `SectionHeading` and `TeamGrid`       | `team.people` has an item                               |
-| 8   | Quote        | `testimonial` | `Testimonial`                         | `testimonial` is given                                  |
-| 9   | Timeline     | `timeline`    | `SectionHeading` and `Timeline`       | `timeline.items` has an item                            |
-| 10  | Closing band | `cta`         | `CtaBand` (night)                     | `cta` is given and so is `careersHref` or `contactHref` |
+| #   | Section      | `content` key | Built from                                  | Rendered when                                           |
+| --- | ------------ | ------------- | ------------------------------------------- | ------------------------------------------------------- |
+| 1   | Hero         | `hero`        | `Hero` (night)                              | Always                                                  |
+| 2   | Numbers      | `stats`       | `StatsBand` with `overlap`                  | `stats.items` has an item                               |
+| 3   | Logos        | `logos`       | `LogoCloud`                                 | `logos.items` has an item                               |
+| 4   | Story        | `story`       | `MediaSplit` with the cover beside it       | `story.paragraphs` has an item                          |
+| 5   | Values       | `values`      | `SectionHeading` and `FeatureGrid`          | `values.items` has an item                              |
+| 6   | Life         | `life`        | `MediaCarousel`                             | `life.slides` has an item                               |
+| 7   | Team         | `team`        | `SectionHeading` and `TeamGrid` with `trim` | `team.people` has an item                               |
+| 8   | Quote        | `testimonial` | `Testimonial`                               | `testimonial` is given                                  |
+| 9   | Timeline     | `timeline`    | `SectionHeading` and `Timeline`             | `timeline.items` has an item                            |
+| 10  | Closing band | `cta`         | `CtaBand` (night)                           | `cta` is given and so is `careersHref` or `contactHref` |
 
 Exports from `@kemo/ui`: `AboutPage`, `aboutLabels` (the three button labels) and the types
 `AboutPageProps`, `AboutContent` and `AboutLabels`; the twelve marketing sections in the table
@@ -180,28 +180,35 @@ const chrome: SiteChrome = {
 
 What each part does on this page:
 
-- **The overlay header.** The bar is pinned to the top and `main` starts under it (the bar is
-  3.5rem tall and takes no height from the flow). It is clear (no background, border or shadow,
-  and forced dark, so its text is light) while the first `SiteHeroEnd` in `main` is below the
-  bar's lower edge, and solid once it has passed above it: the host theme's surface with a bottom
-  border, and a shadow once the page has scrolled. `Hero` renders that marker after its content,
-  below its buttons and above its bottom padding, so the bar turns solid before the numbers cards
-  that overlap the hero's lower edge reach it. The header carries `data-header="overlay"`, and
-  `data-clear` while it is clear.
-- **A page needs a `Hero`,** which carries the marker. `AboutPage` always renders one. Without a
-  marker the bar is solid once script runs, and a dark solid bar until then (see the limits below).
-- **Keep the hero `night`** (the default). The clear bar is forced dark, so its text is light; a
-  `plain` hero follows the host theme, and in the light theme the bar's text would sit light on a
-  light background. `AboutPage` uses the night hero.
+- **The overlay header.** The bar is pinned to the top, once its script has measured it, and `main`
+  starts under it (the bar is 3.5rem tall and takes no height from the flow). It is clear (no
+  background, border or shadow, and forced dark, so its text is light) while the first `SiteHeroEnd`
+  in `main` is below the bar's lower edge, and solid once it has passed above it: the host theme's
+  surface with a bottom border, and a shadow once the page has scrolled. `Hero` renders that marker
+  after its content, below its buttons and above its bottom padding, so the bar turns solid before
+  the numbers cards that overlap the hero's lower edge reach it. The header carries
+  `data-header="overlay"`, `data-measured` once script has measured it, and `data-clear` while it
+  is clear.
+- **A page needs a night `Hero`,** which carries the marker. `AboutPage` always renders one.
+  Without a marker the bar is solid once script runs, and a dark solid bar until then (see the
+  limits below).
+- **A `plain` hero leaves the bar solid.** Only a night hero (the default) renders the marker: the
+  clear bar is forced dark, so its text is light, and a `plain` hero follows the host theme, where
+  that text would sit light on a light background. `AboutPage` uses the night hero.
 - **Before script runs** the bar is clear whenever `main` holds a hero end (CSS `:has()`, in the
-  server HTML); once script has measured, the marker's position decides, so a page opened at
-  `#story` ends with the solid bar.
+  server HTML), and it is not pinned: it takes its place at the top of the page and scrolls away
+  with the hero, so it is never clear over the content below. Once script has measured, the bar
+  is pinned and the marker's position decides: a page opened at `#story` shows no bar until then
+  and ends with the solid bar. Without script the clear bar stays over the hero, at the top.
 - **The change** fades the background, border and shadow over 200 ms (none under
   `prefers-reduced-motion`).
 - **The hero's top padding** adds `--site-header-offset`, which the layout sets on its root to the
   bar's height under `overlay` and to `0px` otherwise, so the hero's content starts below the bar.
-- **Hash links** to an element in `main`, followed by the browser, scroll it to just below the bar
-  (`scroll-margin-top` on `main` and on the `:target`).
+- **Hash links, scripted scrolls and focus** land just below a pinned bar: the theme's global
+  CSS pads the document by the bar's height (`scroll-padding-top`) whenever a `sticky` or
+  `overlay` bar is on the page, so a hash target, an element scrolled into view by script and a
+  control that takes focus under the bar all stop below it. The bar's own content is exempt, so
+  focus moving into the bar does not scroll the page.
 - **The logo must draw in the current text colour** (`currentColor`). The layout cannot recolour a
   host's `logo` node; the bar sets its text colour to `fg.default` in its own mode, so a
   `currentColor` logo is light on the clear bar and the theme's text colour on the solid one; the
@@ -210,7 +217,8 @@ What each part does on this page:
   its square with the current colour and cuts the letter out of it.
 - **The phone menu.** Below `md` an "Open menu" button at the end of the bar opens a drawer from
   the end edge titled "Menu": the `nav` links stacked (the current one marked), and `menuActions`
-  pinned at its foot, stacked full width. A link closes it, and so does the viewport reaching `md`.
+  pinned at its foot, stacked full width. A link closes it, in the list or in the foot, and so
+  does the viewport reaching `md`.
   With `actionsFrom="md"` the bar hides `actions` below `md`, so repeat in `menuActions` what a
   phone needs.
 - **The footer.** With `footerNav` the footer is columned: the brand and `tagline`, the groups as
@@ -232,14 +240,14 @@ the full width. A section given an empty list renders nothing.
 
 | Component          | What it renders                                                                                                                                                                                                                                                                                                                                                                                                                            | Props                                                                                                                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Hero`             | The page opener, full width: an eyebrow, the `h1`, a lede and the actions (a row from `md`, stacked full width below), then a `SiteHeroEnd`. `night` is the Nightfall gradient, forced dark; `plain` is the canvas in the host theme. Its top padding adds `--site-header-offset`                                                                                                                                                          | `eyebrow`, `title`, `lede`, `actions`, `tone` (`night`, the default, or `plain`), `align` (`center`, the default, or `start`), `overlap` (a deep bottom padding for a `StatsBand` pulled up over it) |
+| `Hero`             | The page opener, full width: an eyebrow, the `h1`, a lede and the actions (a row from `md`, stacked full width below), then, on night only, a `SiteHeroEnd`. `night` is the Nightfall gradient, forced dark; `plain` is the canvas in the host theme, and leaves an overlay bar solid. Its top padding adds `--site-header-offset`                                                                                                         | `eyebrow`, `title`, `lede`, `actions`, `tone` (`night`, the default, or `plain`), `align` (`center`, the default, or `start`), `overlap` (a deep bottom padding for a `StatsBand` pulled up over it) |
 | `StatsBand`        | Key numbers as cards in a description list named by `label` (visually hidden): four across from `md`, two below; each card shows its value above its label                                                                                                                                                                                                                                                                                 | `label`, `items` (`StatsBandItem[]`), `overlap` (pulls the band up over the section before it)                                                                                                       |
-| `LogoCloud`        | A centred eyebrow (`label`) naming a list of logos, spread across the row from `md` and three across below. A logo with `src` is an image whose alt text is its name; without, the name is a muted wordmark                                                                                                                                                                                                                                | `label`, `logos` (`LogoCloudItem[]`)                                                                                                                                                                 |
-| `SectionHeading`   | A section's eyebrow, `h2` and a line under it, with actions at the end of the row (centred below the text with `align="center"`)                                                                                                                                                                                                                                                                                                           | `eyebrow`, `title`, `description`, `actions`, `align` (`start`, the default, or `center`), `id` (on the `h2`)                                                                                        |
+| `LogoCloud`        | A centred eyebrow (`label`) naming a list of logos, spread across the row from `md` (wrapping to another row when they do not fit) and three across below. A logo with `src` is an image whose alt text is its name; without, the name is a muted wordmark                                                                                                                                                                                 | `label`, `logos` (`LogoCloudItem[]`)                                                                                                                                                                 |
+| `SectionHeading`   | A section's eyebrow, `h2` and a line under it, with actions at the end of the row (centred below the text with `align="center"`). The row wraps on a narrow screen; with `wrap={false}` the actions stay on the title's row and the text narrows                                                                                                                                                                                           | `eyebrow`, `title`, `description`, `actions`, `align` (`start`, the default, or `center`), `wrap` (default `true`), `id` (on the `h2`)                                                               |
 | `MediaSplit`       | A text column (eyebrow, `h2`, then `children`) beside a media column from `md`; stacked below `md`, text first. The section takes `id` and is focusable, so a hash link to it moves focus there                                                                                                                                                                                                                                            | `id`, `eyebrow`, `title`, `children`, `media` (any node), `reverse` (the media first from `md`)                                                                                                      |
 | `FeatureGrid`      | A list of cards, each an icon tile, a title and a line: one column below `md` with the icon beside the text, two from `md` with the icon above it, `columns` from `lg`                                                                                                                                                                                                                                                                     | `items` (`FeatureGridItem[]`), `columns` (`2`, `3` or `4`; default `4`)                                                                                                                              |
 | `MediaCarousel`    | A carousel named by `label` under an eyebrow and `h2`, with "Previous slides" and "Next slides" at the end of the heading row. Covers with captions, a page at a time: three from `lg`, two from `md`, one below. A dot per page ("Go to page N", the current one wider and `aria-current`) when there is more than one page. No loop, no autoplay; the arrows are off at the ends; while the slides have focus the arrow keys move a page | `id` (on the section), `label`, `eyebrow`, `title`, `slides` (`MediaCarouselSlide[]`)                                                                                                                |
-| `TeamGrid`         | A list of portrait tiles (a gradient with the initials, or the photo), each with the name and "role · location": four across from `lg` with everyone shown, three from `md` with the first six, two below `md` with the first four                                                                                                                                                                                                         | `people` (`TeamPerson[]`)                                                                                                                                                                            |
+| `TeamGrid`         | A list of portrait tiles (a gradient with the initials, or the photo), each with the name and "role · location": four across from `lg`, three from `md`, two below, everyone at every width. With `trim` (as on this page) it shows the first six from `md` and the first four below `md`                                                                                                                                                  | `people` (`TeamPerson[]`), `trim` (default `false`)                                                                                                                                                  |
 | `Testimonial`      | One card, a `figure`: the quote in large type (`blockquote`) with the person (`figcaption`: avatar, name, role) beside it from `md` and under it below `md`                                                                                                                                                                                                                                                                                | `quote`, `name`, `role`, `avatar` (any node)                                                                                                                                                         |
 | `Timeline`         | An ordered list of milestones, each a dot on a rule with its label and line: horizontal from `md`, a vertical rule on the start side below                                                                                                                                                                                                                                                                                                 | `items` (`TimelineItem[]`)                                                                                                                                                                           |
 | `CtaBand`          | The closing band, an inset rounded card: an `h2` and a line, actions at the end of the row. `night` is the Nightfall gradient, forced dark; `plain` is a bordered surface. Below `md` the actions stack full width in reverse order                                                                                                                                                                                                        | `title`, `description`, `actions` (secondary first, primary last), `tone` (`night`, the default, or `plain`)                                                                                         |
@@ -252,20 +260,25 @@ translucent white border, so it does not disappear on the gradient.
 
 Each is a row under "About page and site chrome" in [Known issues](known-issues.md):
 
-- `header="overlay"` on a page with no `Hero` paints a dark solid bar until its script runs (M2).
-- A hero page opened at a hash, or reloaded mid-page, paints the clear bar until its script has
-  measured the hero (M3).
+- `header="overlay"` on a page with no night `Hero` paints a dark solid bar until its script runs
+  (M2).
+- Until its script has measured, the overlay bar is not pinned: a page opened at a hash, or
+  reloaded mid-page, shows no bar until then, and a visitor without script sees the clear bar only
+  over the hero (M3).
 - When the bar changes state its text colours switch at once while its background fades (M4).
-- The bar's and the phone menu's link focus rings take the current text colour, by accident (M5).
-- In `sticky` and `overlay` only native hash navigation lands below the bar (M6).
 - A child that sets its own `colorPalette` inside a night block loses the outline buttons' light
   border (M7).
-- The text wordmarks of `LogoCloud` are low contrast by design; pass real logos (`src`) where the
-  names must be readable (M8).
+- The text wordmarks of `LogoCloud` are low contrast, the approved look; whether to darken them
+  is pending with the owner. Pass real logos (`src`) where the names must be readable (M8).
 - The carousel keeps its page number, not the slides on screen, when the viewport crosses a
-  breakpoint, and before its script runs a swipe on a phone moves three slides (M9). Its arrows
-  stay in the tab order at the ends (M10).
+  breakpoint. Before its script runs a swipe on a phone moves three slides, the dots are the
+  desktop page's and every slide is hidden from assistive technology; paging is a smooth scroll
+  under reduced motion too (M9). Its arrows stay in the tab order at the ends (M10).
 - The story section takes focus from "Read our story" without a visible focus indicator (M11).
+- The eyebrows are `fg.subtle`, below 4.5:1 on the light canvas, the approved look; whether they
+  move to `fg.muted` is pending with the owner (M12).
+- A `SiteLayout` rendered from a server component needs a `linkComponent` that can cross into a
+  client component, such as Next's `Link` (M13).
 
 Not included: a second layout, Markdown or a CMS for the copy, scroll-triggered animation, video,
 autoplay, and a careers list or a contact form (those pages are their own families).

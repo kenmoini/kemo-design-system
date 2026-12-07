@@ -87,18 +87,26 @@ its overlay bar is clear at the top (`data-clear` and a transparent computed bac
 after scrolling to "What we hold to" and clear again back at the top, in both themes, with a solid
 bar that differs between them; the bar is still clear while the bottom of the hero's lower button
 is 12px below the bar's lower edge and solid once it is 4px above it; opened at `/about#story` the
-page ends with a solid bar and the story heading below it. It also checks that the footer's background is the same in
-both themes while a values card's is not, the footer's "Footer" navigation with its three groups
-and its "Legal" list, the `/careers` and `/contact` hrefs of the hero's and the closing band's
-buttons, that "Read our story" brings the story heading into view below the bar, and 8, 6 and 4
-team tiles at 1440, 800 and 375px. At 375px the phone menu opens with the site links (About
+page ends with a solid bar pinned at the top, the story heading below it and the story section
+focused. With JavaScript disabled (a context option) the bar is clear over the hero (a transparent
+background, light text) and, at `/about#story`, wholly above the viewport, so no part of it is over
+the story. A nav link shows a focus ring (an outline style, a width and a colour that is not
+transparent) on the clear and on the solid bar in both themes, and focus moving into the pinned bar
+leaves the page where it was; the hero's last button, focused by script while it sits under the
+bar, lands below the bar. It also checks that the footer's background is the same in both themes
+while a values card's is not, the footer's "Footer" navigation with its three groups and its
+"Legal" list, the `/careers` and `/contact` hrefs of the hero's and the closing band's buttons, that
+"Read our story" brings the story heading into view below the bar and focuses the story section,
+and 8, 6 and 4 team tiles at 1440, 800 and 375px. At 375px the phone menu opens with the site links (About
 current) and both buttons, hides the preview panel's trigger and leaves "Sign in" uncovered; Escape
 closes it, returns focus to "Open menu" and the page scrolls again; a link navigates and no menu is
-open on the next page; widening to 1024px closes it. At 1440px the carousel starts with Previous off
+open on the next page; widening to 1024px closes it, after which a hero link takes focus and the
+wheel scrolls the page. At 1440px the carousel starts with Previous off
 and two dots, Next shows the second page and turns itself off, the first dot and Previous each
 return to the first page, and the right arrow key moves the focused slides. The blog, forum and
-starter specs each check that at 375px "Open menu" opens a dialog named "Menu" holding the page's
-navigation, and that Escape closes it and returns focus to the button (the blog's also that the
+starter specs each check that at 375px "Open menu" opens a dialog named "Menu" holding every link of
+the page's navigation, in order, and that Escape closes it and returns focus to the button (the
+blog's also that the
 drawer's header row is as tall as the bar); the smoke spec checks that the preview panel's trigger
 hides while a modal drawer is open and stays on the auth pages' non-modal drawer. The specs share
 `apps/preview/e2e/helpers.ts` (`hydrated`, `open`, `watchErrors` and, for new specs, `guardErrors`),
@@ -205,7 +213,8 @@ suite on 3100, and it does not build: run it after `make pages-build`. It checks
 is styled with DM Sans, that the base path and a page without its trailing slash reach their pages,
 that a panel link navigates client-side, that `/about/` has one `h1`, marks About current in its
 "Site" navigation (the address ends with a slash, the link's href does not) and that "Read our
-story" moves to `#story` and brings the story heading into view below the bar, that the forum
+story" moves to `#story`, brings the story heading into view below the bar and focuses the story
+section, that the forum
 search reads `?q=`, that a created topic
 and a created Deployment open on their placeholder pages, that the error boundary and an unknown
 address (a 404 with the not-found page) render, and that no link in the pages or the preview panel
