@@ -121,6 +121,133 @@ describe('SiteLayout', () => {
     expect(footer).toHaveTextContent('Fine print')
   })
 
+  it('keeps the one-row footer exactly as it was without footerNav', () => {
+    const html = (props: object) => {
+      const { unmount } = render(
+        <SiteLayout {...base} year={2026} footer={<span>Fine print</span>} {...props}>
+          x
+        </SiteLayout>,
+      )
+      const out = screen.getByRole('contentinfo').outerHTML
+      unmount()
+      return out
+    }
+    const plain = html({})
+    expect(plain).toMatchInlineSnapshot(
+      `"<footer class="bd-t-w_1px bd-c_border px_4 md:px_7 py_4 d_flex jc_space-between gap_4 textStyle_xs c_fg.subtle"><div class=""><span>Fine print</span></div><div class="">© 2026 Kemo</div></footer>"`,
+    )
+    expect(html({ footerNav: [] })).toBe(plain)
+    expect(html({ footerNav: [{ title: 'Empty', links: [] }], tagline: 'T' })).toBe(plain)
+  })
+
+  describe('columned footer', () => {
+    const footerNav = [
+      {
+        title: 'Product',
+        links: [
+          { label: 'Console', href: '/console' },
+          { label: 'Docs', href: '/docs' },
+        ],
+      },
+      { title: 'Empty', links: [] },
+      { title: 'Company', links: [{ label: 'About', href: '/about', current: true }] },
+    ]
+    const columned = (props: object = {}) =>
+      render(
+        <SiteLayout
+          {...base}
+          year={2026}
+          logo={<i data-testid="logo" />}
+          footerNav={footerNav}
+          tagline="Calm deployments."
+          legal={[
+            { label: 'Privacy', href: '/privacy' },
+            { label: 'Terms', href: '/terms' },
+          ]}
+          footer={<span>Fine print</span>}
+          {...props}
+        >
+          x
+        </SiteLayout>,
+      )
+
+    it('names the landmark, titles the lists and skips the empty group', () => {
+      columned()
+      const nav = screen.getByRole('navigation', { name: 'Footer' })
+      const lists = within(nav).getAllByRole('list')
+      expect(lists.map((l) => l.getAttribute('aria-labelledby'))).toHaveLength(2)
+      expect(screen.getByRole('list', { name: 'Product' })).toBeInTheDocument()
+      expect(screen.getByRole('list', { name: 'Company' })).toBeInTheDocument()
+      expect(screen.queryByText('Empty')).not.toBeInTheDocument()
+      expect(
+        within(screen.getByRole('list', { name: 'Product' }))
+          .getAllByRole('link')
+          .map((a) => a.textContent),
+      ).toEqual(['Console', 'Docs'])
+      expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page')
+      // The titles are not headings: the outline is the page's.
+      expect(within(screen.getByRole('contentinfo')).queryAllByRole('heading')).toHaveLength(0)
+    })
+
+    it('puts the brand over the tagline, and the base row after the groups', () => {
+      columned()
+      const footer = screen.getByRole('contentinfo')
+      const brand = within(footer).getByRole('link', { name: 'Kemo' })
+      expect(brand).toHaveAttribute('href', '/home')
+      expect(within(brand).getByTestId('logo')).toBeInTheDocument()
+      expect(footer).toHaveTextContent('Calm deployments.')
+      expect(footer).toHaveTextContent('© 2026 Kemo')
+      expect(footer).toHaveTextContent('Fine print')
+      const legal = within(footer).getByRole('list', { name: 'Legal' })
+      expect(
+        within(legal)
+          .getAllByRole('link')
+          .map((a) => a.textContent),
+      ).toEqual(['Privacy', 'Terms'])
+      const nav = screen.getByRole('navigation', { name: 'Footer' })
+      expect(nav.compareDocumentPosition(legal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(nav.contains(legal)).toBe(false)
+    })
+
+    it('is dark only with footerTone dark, over the nightfall background', () => {
+      const { rerender } = columned()
+      expect(screen.getByRole('contentinfo')).not.toHaveClass('dark')
+      rerender(
+        <SiteLayout {...base} footerNav={footerNav} footerTone="dark">
+          x
+        </SiteLayout>,
+      )
+      expect(screen.getByRole('contentinfo')).toHaveClass('dark', 'bg_nightfall')
+    })
+
+    it('centres its content with the header gutters when contained', () => {
+      columned({ contained: true })
+      const row = screen.getByRole('contentinfo').firstElementChild
+      expect(row).toHaveClass('max-w_72rem', 'mx_auto', 'px_4', 'md:px_7')
+    })
+
+    it('gives the one-row footer when every group is empty, and ignores footerTone there', () => {
+      columned({ footerNav: [{ title: 'Empty', links: [] }], footerTone: 'dark' })
+      expect(screen.queryByRole('navigation', { name: 'Footer' })).not.toBeInTheDocument()
+      expect(screen.getByRole('contentinfo')).not.toHaveClass('dark')
+      expect(screen.getByRole('contentinfo')).toHaveClass('d_flex')
+    })
+
+    it('renders its links through linkComponent', () => {
+      const seen: string[] = []
+      const Custom: LinkComponent = ({ href, children, ...rest }) => {
+        seen.push(href)
+        return (
+          <a href={href} {...rest}>
+            {children}
+          </a>
+        )
+      }
+      columned({ linkComponent: Custom })
+      expect(seen).toEqual(expect.arrayContaining(['/home', '/console', '/privacy']))
+    })
+  })
+
   it('renders no footer when content is fill', () => {
     render(
       <SiteLayout {...base} content="fill">

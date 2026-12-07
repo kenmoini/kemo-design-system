@@ -36,6 +36,9 @@ describe('theme tokens', () => {
   it('defines the canvas semantic color', () => {
     expect(token('colors.canvas')).toBeDefined()
   })
+  it('defines the nightfall semantic color', () => {
+    expect(token('colors.nightfall')).toBeDefined()
+  })
   it('includes the blue palette fetched at init', () => {
     expect(token('colors.blue.9')).toBeDefined()
   })

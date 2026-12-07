@@ -4,11 +4,13 @@ import { Box } from '../../../styled-system/jsx'
 import { HostLink } from '../../components/host-link/host-link'
 import type { LinkComponent } from '../../lib/link-component'
 import { SkipLink } from '../app-shell/skip-link'
+import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import { SITE_MAX_W } from './site-max-w'
 import { SiteMenu } from './site-menu'
 
 export type SiteNavItem = { label: string; href: string; current?: boolean }
+export type SiteFooterGroup = { title: string; links: SiteNavItem[] }
 
 export type SiteLayoutProps = {
   logo?: ReactNode
@@ -28,6 +30,18 @@ export type SiteLayoutProps = {
   /** The foot of the phone menu, stacked full width; the menu button needs `nav` items or this. */
   menuActions?: ReactNode
   footer?: ReactNode
+  /**
+   * Link groups for a columned footer: the brand and `tagline`, the groups (titled lists in one
+   * "Footer" navigation), and a base row. Groups without links are skipped; with none left the
+   * footer is the one row.
+   */
+  footerNav?: SiteFooterGroup[]
+  /** The line under the brand in the columned footer. */
+  tagline?: string
+  /** The legal links, a list at the end of the columned footer's base row. */
+  legal?: SiteNavItem[]
+  /** `dark` forces the columned footer dark in both themes, over the `nightfall` colour. */
+  footerTone?: 'plain' | 'dark'
   /** Pins the footer's year, so a page rendered in one year and hydrated in the next agrees. */
   year?: number
   linkComponent?: LinkComponent
@@ -100,6 +114,10 @@ export function SiteLayout({
   actionsFrom = 'base',
   menuActions,
   footer,
+  footerNav,
+  tagline,
+  legal,
+  footerTone = 'plain',
   year,
   linkComponent,
   compact = false,
@@ -169,6 +187,7 @@ export function SiteLayout({
       ) : null}
     </>
   )
+  const groups = (footerNav ?? []).filter((group) => group.links.length > 0)
   const footerRow = (
     <>
       <Box>{footer ?? null}</Box>
@@ -216,7 +235,21 @@ export function SiteLayout({
           {children}
         </Box>
       )}
-      {fill ? null : contained ? (
+      {fill ? null : groups.length > 0 ? (
+        <SiteFooter
+          logo={logo}
+          brand={brand}
+          indexHref={indexHref}
+          groups={groups}
+          tagline={tagline}
+          legal={legal}
+          footer={footer}
+          year={year}
+          dark={footerTone === 'dark'}
+          contained={contained}
+          linkComponent={linkComponent}
+        />
+      ) : contained ? (
         <Box as="footer" borderTopWidth="1px" borderColor="border" textStyle="xs" color="fg.subtle">
           <Box
             maxW={SITE_MAX_W}
@@ -249,3 +282,23 @@ export function SiteLayout({
     </Box>
   )
 }
+
+/** What a page takes to render the site chrome the same way everywhere: everything but the page. */
+export type SiteChrome = Pick<
+  SiteLayoutProps,
+  | 'logo'
+  | 'brand'
+  | 'indexHref'
+  | 'nav'
+  | 'navLabel'
+  | 'actions'
+  | 'actionsFrom'
+  | 'menuActions'
+  | 'footerNav'
+  | 'tagline'
+  | 'legal'
+  | 'footerTone'
+  | 'contained'
+  | 'year'
+  | 'linkComponent'
+>

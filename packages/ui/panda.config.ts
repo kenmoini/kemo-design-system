@@ -109,6 +109,7 @@ export default defineConfig({
           },
           // Not in Park's __init; its global-css body background uses it.
           canvas: { value: { _light: '{colors.gray.1}', _dark: '{colors.gray.1}' } },
+          nightfall: { value: { _light: '#130c1f', _dark: '#130c1f' } },
           border: { value: { _light: '{colors.gray.4}', _dark: '{colors.gray.4}' } },
           error: { value: { _light: '{colors.red.9}', _dark: '{colors.red.9}' } },
         },

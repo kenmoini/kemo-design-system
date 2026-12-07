@@ -227,6 +227,8 @@ import type {
   SideNavProps,
   SignInPageProps,
   SignInValues,
+  SiteChrome,
+  SiteFooterGroup,
   SiteLayoutProps,
   SiteNavItem,
   SkeletonCircleProps,
