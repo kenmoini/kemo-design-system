@@ -22,19 +22,21 @@ describe('FeatureGrid', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('accepts every column count and survives duplicate titles', () => {
-    for (const columns of [2, 3, 4] as const) {
-      const { container, unmount } = render(
-        <FeatureGrid
-          columns={columns}
-          items={[
-            { title: 'Same', description: 'a' },
-            { title: 'Same', description: 'b' },
-          ]}
-        />,
-      )
+  it('maps columns to the generated class: two, three or four from lg (default four)', () => {
+    const two = [
+      { title: 'Same', description: 'a' },
+      { title: 'Same', description: 'b' },
+    ]
+    const cls = (columns?: 2 | 3 | 4) => {
+      const { container, unmount } = render(<FeatureGrid items={two} columns={columns} />)
+      const c = container.querySelector('ul')!.className
       expect(container.querySelectorAll('li')).toHaveLength(2)
       unmount()
+      return c
     }
+    expect(cls(2)).not.toContain('lg:grid-tc')
+    expect(cls(3)).toContain('lg:grid-tc_repeat(3,_1fr)')
+    expect(cls(4)).toContain('lg:grid-tc_repeat(4,_1fr)')
+    expect(cls()).toContain('lg:grid-tc_repeat(4,_1fr)')
   })
 })

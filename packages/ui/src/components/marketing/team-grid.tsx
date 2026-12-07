@@ -1,5 +1,6 @@
 import { css } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
+import { hashPreset } from '../../lib/cover-preset'
 import { BlogCover } from '../blog-cover/blog-cover'
 
 export interface TeamPerson {
@@ -20,9 +21,7 @@ export interface TeamGridProps {
 
 /** A stable gradient preset (1 to 6) for a name: the same name always gets the same one. */
 export function presetFor(name: string): 1 | 2 | 3 | 4 | 5 | 6 {
-  let hash = 0
-  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
-  return ((hash % 6) + 1) as 1 | 2 | 3 | 4 | 5 | 6
+  return hashPreset(name)
 }
 
 /** The first letters of the first and last word of a name (one letter for a single word). */
@@ -34,7 +33,8 @@ export function initialsOf(name: string): string {
   return (first + last).toUpperCase()
 }
 
-// Eight tiles at desktop; six from `md` to `lg`; the first four on phones. The extra tiles are
+// Eight tiles at desktop; six from `md` to `lg`; the first four on phones. Rules only hide (range
+// conditions), never re-show, so none can undo another. The extra tiles are
 // `display: none` (out of the accessibility tree), by position, so server and client markup match.
 const grid = css({
   display: 'grid',
@@ -44,8 +44,8 @@ const grid = css({
   gridTemplateColumns: { base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' },
   columnGap: { base: '3', md: '4' },
   rowGap: { base: '4', md: '6' },
-  '& > li:nth-child(n + 5)': { display: { base: 'none', md: 'block' } },
-  '& > li:nth-child(n + 7)': { display: { base: 'none', lg: 'block' } },
+  '& > li:nth-child(n + 5)': { display: { mdDown: 'none' } },
+  '& > li:nth-child(n + 7)': { display: { lgDown: 'none' } },
 })
 
 /** Portrait tiles (gradient with initials, or a photo), then the name and "role · place". */

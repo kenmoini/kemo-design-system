@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { TeamGrid, initialsOf, presetFor } from './team-grid'
 
+const PINNED: Record<string, number> = { 'Priya Raman': 5, 'Luis Ferreira': 4, 'Dan Okafor': 4 }
+
 describe('presetFor and initialsOf', () => {
   it('picks the same preset for the same name, always within 1 to 6', () => {
     for (const name of ['Priya Raman', 'Luis Ferreira', 'Dan Okafor', 'X', '']) {
@@ -9,6 +11,7 @@ describe('presetFor and initialsOf', () => {
       expect(presetFor(name)).toBeGreaterThanOrEqual(1)
       expect(presetFor(name)).toBeLessThanOrEqual(6)
     }
+    for (const [name, preset] of Object.entries(PINNED)) expect(presetFor(name)).toBe(preset)
   })
 
   it('derives the first letters of the first and last name', () => {
@@ -81,5 +84,17 @@ describe('TeamGrid', () => {
       />,
     )
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('only hides extra tiles (never re-shows): two range-condition rules, no display: block', () => {
+    const people = Array.from({ length: 8 }, (_, i) => ({ name: `Person ${i}`, role: 'r' }))
+    const { container } = render(<TeamGrid people={people} />)
+    const classes = container.querySelector('ul')!.className.split(/\s+/)
+    const nth = classes.filter((c) => c.includes('nth-child'))
+    expect(nth.sort()).toEqual([
+      '[&_>_li:nth-child(n_+_5)]:mdDown:d_none',
+      '[&_>_li:nth-child(n_+_7)]:lgDown:d_none',
+    ])
+    expect(nth.some((c) => c.includes('d_block'))).toBe(false)
   })
 })
