@@ -62,6 +62,24 @@ test('the site nav marks the page you are on', async ({ page }) => {
   await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
 })
 
+test('the About page loads, marks About current and "Read our story" lands on the story', async ({
+  page,
+}) => {
+  await open(page, `${BASE}/about/`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+  // The desktop bar shows the Site nav; the pathname ends in a slash, the link's href does not.
+  const nav = page.getByRole('navigation', { name: 'Site' })
+  await expect(nav.getByRole('link', { name: 'About', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await page.getByRole('link', { name: 'Read our story' }).click()
+  await expect(page).toHaveURL(/#story$/)
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Built by people who carry the pager' }),
+  ).toBeInViewport()
+})
+
 test('the forum search reads its text from the URL', async ({ page }) => {
   await open(page, `${BASE}/forum/boards/?q=crd`)
   await expect(page.getByRole('searchbox', { name: 'Search topics' })).toHaveValue('crd')
