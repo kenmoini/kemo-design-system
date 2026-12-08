@@ -94,6 +94,27 @@ test('the About page loads, marks About current and "Read our story" lands on th
     .toBe(true)
 })
 
+test('the Contact page redirects in the browser to the side-by-side layout', async ({ page }) => {
+  await page.goto(`${BASE}/contact/`)
+  await expect(page).toHaveURL(`${BASE}/contact/side-by-side/`)
+})
+
+test('the Contact page reads its topic from the URL and marks Contact current', async ({
+  page,
+}) => {
+  await open(page, `${BASE}/contact/self-service/?topic=security`)
+  const main = page.getByRole('main')
+  await expect(main.getByRole('combobox', { name: 'Topic' })).toHaveText('Security')
+  await expect(main.getByText('Security replies within four hours.', { exact: true })).toBeVisible()
+  // A page under the nav item's href: the path is `/contact/self-service/`, the href `/contact`.
+  const nav = page.getByRole('navigation', { name: 'Site' })
+  await expect(nav.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
+})
+
 test('the forum search reads its text from the URL', async ({ page }) => {
   await open(page, `${BASE}/forum/boards/?q=crd`)
   await expect(page.getByRole('searchbox', { name: 'Search topics' })).toHaveValue('crd')

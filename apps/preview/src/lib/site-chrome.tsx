@@ -5,8 +5,8 @@ import type { ComponentPropsWithRef } from 'react'
 import { BrandMark } from '@/components/brand-mark'
 import { useCurrentPath } from '@/lib/current-path'
 
-// The preview's company site: the chrome the About page (and Careers, Contact and Pricing after it)
-// shares. Its nav and footer list only pages that exist; each later family adds its own entries.
+// The preview's company site: the chrome the About and Contact pages share (and Careers and Pricing
+// after them). Its nav and footer list only pages that exist; each later family adds its own entries.
 
 // Linked before its family lands (known issue M1). Next prefetches a link in view, and a prefetch
 // answered 404 logs a console error and holds the request open, so it is not prefetched. Once

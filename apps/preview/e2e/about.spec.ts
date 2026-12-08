@@ -304,6 +304,15 @@ test.describe('About page', () => {
     await expect(main.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact')
   })
 
+  test('"Contact us" opens the Contact page', async ({ page }) => {
+    await open(page, '/about')
+    await page.getByRole('main').getByRole('link', { name: 'Contact us' }).click()
+    await expect(page).toHaveURL(/\/contact\/side-by-side$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Talk to the people who build Kemo' }),
+    ).toBeVisible()
+  })
+
   test('"Read our story" brings the story heading into view below the bar', async ({ page }) => {
     // A short viewport, so the heading is surely below the fold before the click.
     await page.setViewportSize({ width: 1440, height: 700 })
