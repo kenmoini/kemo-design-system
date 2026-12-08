@@ -1,4 +1,5 @@
 import { formatCount } from '../../lib/format-count'
+import type { ContactVariant } from './types'
 
 /**
  * The contact form's words. Where a value is inserted the label is a function. The validation
@@ -31,3 +32,15 @@ export const contactLabels = {
 }
 
 export type ContactLabels = typeof contactLabels
+
+export const contactVariants: Record<ContactVariant, { title: string; description: string }> = {
+  'side-by-side': {
+    title: 'Side by side',
+    description:
+      'The form in a card beside the direct channels and the hubs; on a phone the form comes first.',
+  },
+  'self-service': {
+    title: 'Self-service first',
+    description: 'Shortcut cards first, then the form beside a FAQ, and the hubs as a strip below.',
+  },
+}

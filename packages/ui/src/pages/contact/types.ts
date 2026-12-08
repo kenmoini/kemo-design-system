@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import type { FaqItem } from '../../components/marketing'
+import type { SiteChrome } from '../../layouts/site-layout'
 import type { ContactLabels } from './content'
 import type { ContactValues } from './schemas'
 
@@ -34,5 +36,53 @@ export interface ContactFormProps {
    * and show the error's message (or `labels.failed` when it has none).
    */
   onSubmit: (values: ContactValues) => void | Promise<void>
+  labels?: Partial<ContactLabels>
+}
+
+/** The two layouts of the page: the form beside the ways to reach us, or the shortcuts first. */
+export type ContactVariant = 'side-by-side' | 'self-service'
+
+/** A link the page draws: `mailto:`, `tel:` and absolute URLs as plain anchors, paths through the chrome's link component. */
+export interface ContactAction {
+  label: string
+  href: string
+}
+
+/** Everything the Contact page says. Each section after the heading is optional; absent, it is omitted. */
+export interface ContactContent {
+  heading: { eyebrow?: string; title: string; lede?: string }
+  topics: ContactTopic[]
+  /** Side by side only: ways to reach the team directly. */
+  channels?: {
+    title: string
+    items: { label: string; description?: string; action: ContactAction }[]
+  }
+  /** Both layouts: where the team is, with an optional line under the list. */
+  hubs?: {
+    title: string
+    items: { city: string; hours: string; days?: string }[]
+    note?: string
+  }
+  /** Self-service only: cards with a link, above the form. */
+  shortcuts?: {
+    icon?: ReactNode
+    title: string
+    description: string
+    action: ContactAction
+  }[]
+  /** Self-service only: the heading over the form. */
+  formHeading?: { title: string; description?: string }
+  /** Self-service only: questions beside the form. */
+  faq?: { title: string; items: FaqItem[] }
+}
+
+export interface ContactPageProps {
+  variant: ContactVariant
+  chrome: SiteChrome
+  content: ContactContent
+  /** Receives the form's trimmed values; resolve to confirm, reject to show the error's message. */
+  onSubmit: ContactFormProps['onSubmit']
+  /** The topic chosen at first, when it names one of `content.topics`. */
+  defaultTopic?: string
   labels?: Partial<ContactLabels>
 }
