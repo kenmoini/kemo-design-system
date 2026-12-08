@@ -160,9 +160,11 @@ The topic control:
 - **A select** (`topicControl="select"`, Self-service first): a select labelled "Topic" listing the
   topics' labels. The note shows under it and is the trigger's description.
 
-One topic is always chosen: `defaultTopic` when it names one of `topics`, otherwise the first. Both
-are read when the form mounts. If the host later passes `topics` without the chosen one, the first
-is shown and sent until the visitor picks another.
+One topic is always chosen. Only the starting choice is fixed when the form mounts: `defaultTopic`
+when it names one of `topics`, otherwise the first; `defaultTopic` is not read again. `topics` is
+read on every render: if the host later passes a list without the chosen topic, the first is shown
+and sent until the visitor picks another, and if a later list holds the chosen topic again, it is
+shown again.
 
 The rules, fixed in `contactSchema` (every text is trimmed first, so a field of spaces is empty):
 
@@ -243,6 +245,45 @@ label is a function. The validation messages belong to `contactSchema` and canno
   Send again.
 - **It must settle.** The form has no timeout: until `onSubmit` settles, Send stays in its loading
   state.
+- **It comes from a client component.** `ContactForm` is a client component (`contact-form.tsx`
+  starts with `'use client'`); `ContactPage` and its two layouts are not marked, and hand
+  `onSubmit` to the form as it is. Next requires the props passed to a client component to be
+  serializable, and a function is not, unless it is a Server Function. So the component that writes
+  `onSubmit` must itself be inside a client boundary: render `ContactPage` from a `'use client'`
+  file, as the preview's `ContactDemo` does (`apps/preview/src/components/contact/contact-demo.tsx`).
+- **A Server Function passed straight in** crosses that boundary, but an error it throws reaches the
+  browser, in a production build, with its message replaced by React's generic one ("An error
+  occurred in the Server Components render. The specific message is omitted in production
+  builds..."), and the form would show that as the alert. Next's guide models expected errors as
+  return values (`apps/preview/node_modules/next/dist/docs/01-app/01-getting-started/10-error-handling.md`):
+  return a result from the Server Function, and throw the visitor's sentence from a client wrapper.
+
+  ```tsx
+  'use client'
+  // sendContact is a Server Function that returns { ok: boolean } and never throws on purpose.
+  async function send(values: ContactValues) {
+    const { ok } = await sendContact(values)
+    if (!ok) throw new Error('We could not send your message. Try again in a minute.')
+  }
+  ```
+
+- **`fetch` resolves on an error status.** A 500 resolves like a 200, so without a check the form
+  shows "Message sent" for a message that was not sent: check `response.ok` and throw. A network
+  failure rejects with the browser's own `TypeError` (Chrome's message is "Failed to fetch"), which
+  the form would show as the alert: catch it and throw a sentence of your own.
+
+  ```tsx
+  async function send(values: ContactValues) {
+    let response: Response
+    try {
+      response = await fetch('/api/contact', { method: 'POST', body: JSON.stringify(values) })
+    } catch {
+      throw new Error('We could not reach our server. Check your connection and try again.')
+    }
+    if (!response.ok) throw new Error('We could not send your message. Try again in a minute.')
+  }
+  ```
+
 - **A send that settles after the form has gone** (the visitor left the page) changes nothing on
   screen.
 - **Delivery is the host's:** the library never calls a network or fires a toast. Spam protection,
@@ -260,6 +301,11 @@ It is a client component (`'use client'`).
 
 - `defaultTopic` is read when the form mounts, so a later change does not move the choice; give the
   page a new `key` to start again with another topic (the preview does, for `?topic=`).
+- A host with a server should read the topic from the page's `searchParams` on the server and pass
+  it as `defaultTopic`. The preview's `Suspense` arrangement (below) exists for the static export,
+  which has no server: its fallback shows the first topic until the browser has read the URL.
+- The confirmation's heading is an `h2` and `FaqAccordion`'s questions are `h3`s; neither level can
+  be changed yet.
 - With the radio cards, a screen-reader user reading line by line after picking a topic meets its
   note twice: under the cards, then in the visually hidden live region after them.
 - In Self-service first without a FAQ, the form keeps its `1.2fr` column from `lg` and the FAQ's

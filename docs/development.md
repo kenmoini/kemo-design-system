@@ -231,16 +231,21 @@ status 404. The smoke suite (`apps/preview/e2e-pages/pages.spec.ts`, configured 
 `apps/preview/playwright.pages.config.ts`) starts it on port 3101, so it can run next to the main
 suite on 3100, and it does not build: run it after `make pages-build`. It checks that the home page
 is styled with DM Sans, that the base path and a page without its trailing slash reach their pages,
-that a panel link navigates client-side, that `/about/` has one `h1`, marks About current in its
-"Site" navigation (the address ends with a slash, the link's href does not) and that "Read our
-story" moves to `#story`, brings the story heading into view below the bar and focuses the story
-section, that `/contact/` redirects in the browser to `/contact/side-by-side/`, that
-`/contact/self-service/?topic=security` opens with Security chosen and marks Contact current (the
-address is under the link's href), that the forum
-search reads `?q=`, that a created topic
-and a created Deployment open on their placeholder pages, that the error boundary and an unknown
-address (a 404 with the not-found page) render, and that no link in the pages or the preview panel
-leaves the base path. Each test also fails on a console error. The suite and its Playwright config
+that `/blog/` redirects in the browser to `/blog/editorial-list/`, that a panel link navigates
+client-side without reloading the document and marks its page current in the panel, that
+`/blank/site/` marks Starter, and only Starter, current in its "Site" navigation, that `/about/` has
+one `h1`, marks About current in its "Site" navigation (the address ends with a slash, the link's
+href does not) and that "Read our story" moves to `#story`, brings the story heading into view below
+the bar and focuses the story section, that Contact in that navigation leads from `/about/` to
+`/contact/side-by-side/` and its `h1`, that `/contact/` redirects in the browser to
+`/contact/side-by-side/`, that `/contact/self-service/?topic=security` opens with Security chosen
+and marks Contact current (the address is under the link's href), that the forum search reads
+`?q=`, that a created topic and a created Deployment open on their placeholder pages (the
+Deployment's YAML tab showing the editor), that "Edit YAML" in the Deployments list's row menu
+opens a created Deployment on its YAML tab, that the error boundary and an unknown address (a 404
+with the not-found page) render, that no link in the pages or the preview panel leaves the base
+path, and that a reference image on `/components/data-display/` loads. Each test also fails on a
+console error. The suite and its Playwright config
 read the base path from the `PAGES_BASE_PATH` environment variable, which `make pages-e2e` sets from
 the Makefile's value and which defaults to `/kemo-design-system`; the workflow writes the base path
 out in full, so changing `PAGES_BASE_PATH` means changing the workflow too.
