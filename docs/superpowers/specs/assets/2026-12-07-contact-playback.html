@@ -1,0 +1,301 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .pb { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; margin-bottom: 34px; }
+  .pb * { box-sizing: border-box; }
+  .lb { font-size: 12px; font-weight: 600; color: #4b4855; margin: 0 0 8px; }
+  .lb small { font-weight: 400; color: #7a7785; }
+  .pg { --canvas:#fcfcfc; --card:#fff; --ink:#202020; --body:#3a3a3a; --muted:#646464; --line:#e8e8e8; --sub:#f0f0f0; --in:#d9d9d9; --solid:#000; --solidfg:#fff; --ph:#9a9a9a; --err:#c62a2f; --errbg:#fff5f5; --errline:#f3c4c6; --ok:#1f7a4d; --okbg:#eef8f2;
+        background: var(--canvas); color: var(--ink); font-size: 10px; line-height: 1.5; text-align: left; position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.16); }
+  .pg.dk { --canvas:#111; --card:#191919; --ink:#eee; --body:#c9c9c9; --muted:#b4b4b4; --line:#2a2a2a; --sub:#222; --in:#3a3a3a; --solid:#fff; --solidfg:#000; --ph:#6e6e6e; --err:#ff9592; --errbg:#291415; --errline:#5c2023; --ok:#63c78f; --okbg:#12261b; }
+  .pg p, .pg h4, .pg h5, .pg h6 { margin: 0; }
+  .desk { width: 700px; } .phone { width: 236px; border: 6px solid #1d1d1f; border-radius: 22px; } .state { width: 330px; }
+  .top { height: 36px; display: flex; align-items: center; gap: 16px; padding: 0 22px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .pg .brand { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11px; flex: none; color: inherit; opacity: 1; }
+  .brand i { width: 15px; height: 15px; border-radius: 3px; background: var(--solid); color: var(--solidfg); display: grid; place-items: center; font-size: 8.5px; font-style: normal; font-weight: 700; flex: none; }
+  .links { display: flex; gap: 12px; color: var(--muted); font-size: 9.5px; }
+  .links b { color: var(--ink); font-weight: 500; }
+  .sp { flex: 1; }
+  .btn { height: 22px; padding: 0 9px; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 9.5px; font-weight: 500; border: 1px solid var(--in); background: var(--card); color: var(--ink); white-space: nowrap; }
+  .btn.solid { background: var(--solid); color: var(--solidfg); border-color: var(--solid); }
+  .btn.lg { height: 26px; padding: 0 12px; font-size: 10px; }
+  .btn.busy { opacity: .75; }
+  .spin { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; border-right-color: transparent; display: inline-block; }
+  .burger { width: 22px; height: 22px; border: 1px solid var(--in); border-radius: 2px; display: grid; place-items: center; font-size: 11px; line-height: 1; }
+  .eyebrow { font-size: 8.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .h { font-weight: 600; letter-spacing: -.02em; line-height: 1.12; }
+  .foot { margin-top: 26px; padding: 16px 22px 12px; background: #130c1f; color: rgba(255,255,255,.62); font-size: 8.5px; }
+  .foot .cols { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 14px; }
+  .foot h6 { font-size: 8.5px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .foot .cols div > span { display: block; line-height: 1.75; }
+  .foot .base { margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; }
+  .pg .foot .brand { color: #fff; margin-bottom: 4px; } .foot .brand i { background: #fff; color: #1b1023; }
+  .lab { font-size: 9.5px; font-weight: 500; margin-bottom: 3px; display: block; }
+  .lab small { font-weight: 400; color: var(--muted); font-size: 9px; }
+  .in { height: 26px; border: 1px solid var(--in); border-radius: 2px; background: var(--card); padding: 0 8px; display: flex; align-items: center; color: var(--ph); font-size: 9.5px; }
+  .in.v { color: var(--ink); } .in.bad { border-color: var(--err); }
+  .ta { height: 70px; align-items: flex-start; padding-top: 6px; }
+  .errt { color: var(--err); font-size: 8.5px; margin-top: 3px; display: block; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form { display: flex; flex-direction: column; gap: 10px; }
+  .rc { display: grid; gap: 6px; grid-template-columns: 1fr 1fr; }
+  .rc div { border: 1px solid var(--in); border-radius: 3px; background: var(--card); padding: 8px 9px; position: relative; }
+  .rc div b { display: block; font-size: 10px; font-weight: 500; }
+  .rc div span { color: var(--muted); font-size: 8.5px; line-height: 1.35; display: block; }
+  .rc div.on { border-color: var(--solid); box-shadow: inset 0 0 0 1px var(--solid); }
+  .rc div::after { content: ''; position: absolute; right: 8px; top: 8px; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #b5b5b5; }
+  .rc div.on::after { border: 3px solid var(--solid); }
+  .cardb { background: var(--card); border: 1px solid var(--line); border-radius: 5px; }
+  .hint { font-size: 8.5px; color: var(--muted); }
+  .rows > div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 9.5px; }
+  .rows > div:first-child { border-top: 0; padding-top: 0; }
+  .rows b { font-weight: 500; display: block; }
+  .rows span { color: var(--muted); font-size: 9px; }
+  .rows em { font-style: normal; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .ic { width: 22px; height: 22px; border-radius: 3px; background: var(--sub); display: grid; place-items: center; font-size: 11px; font-style: normal; flex: none; }
+  .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .alert { border: 1px solid var(--errline); background: var(--errbg); color: var(--err); border-radius: 3px; padding: 7px 9px; font-size: 9.5px; display: flex; gap: 6px; }
+  .sent { padding: 22px 18px; text-align: left; }
+  .sent .tick { width: 26px; height: 26px; border-radius: 50%; background: var(--okbg); color: var(--ok); display: grid; place-items: center; font-size: 13px; margin-bottom: 10px; }
+  .sent h5 { font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  .sent p { color: var(--body); font-size: 10px; margin-top: 5px; }
+  .sent dl { margin: 12px 0; border-top: 1px solid var(--line); }
+  .sent dl div { display: grid; grid-template-columns: 70px 1fr; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 9.5px; }
+  .sent dt { color: var(--muted); } .sent dd { margin: 0; }
+
+  /* A */
+  .a-w { display: grid; grid-template-columns: 1fr 1.15fr; gap: 26px; padding: 30px 22px 6px; align-items: start; }
+  .a-w .h { font-size: 24px; margin-top: 6px; }
+  .a-w .lede { font-size: 11px; color: var(--body); margin: 8px 0 18px; }
+  .a-sec { margin-top: 16px; }
+  .a-sec h5 { font-size: 10.5px; font-weight: 600; margin-bottom: 8px; }
+  .a-form { padding: 16px; }
+  /* C */
+  .c-head { padding: 30px 22px 18px; max-width: 380px; }
+  .c-head .h { font-size: 24px; margin-top: 6px; }
+  .c-head p { color: var(--body); font-size: 11px; margin-top: 8px; }
+  .c-ch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 22px; }
+  .c-ch > div { padding: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .c-ch b { font-size: 11px; }
+  .c-ch span { color: var(--muted); font-size: 9px; line-height: 1.4; flex: 1; }
+  .c-ch em { font-style: normal; font-size: 9.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+  .c-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; padding: 26px 22px 0; align-items: start; }
+  .c-body h5 { font-size: 14px; font-weight: 600; letter-spacing: -.015em; margin-bottom: 4px; }
+  .acc > div { border-top: 1px solid var(--line); padding: 8px 0; font-size: 10px; font-weight: 500; display: flex; justify-content: space-between; }
+  .acc > div.open { display: block; }
+  .acc > div.open span { display: block; font-weight: 400; color: var(--body); font-size: 9.5px; margin-top: 4px; }
+  .acc i { font-style: normal; color: var(--muted); }
+  .c-hubs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 22px 22px 0; }
+  .c-hubs div { border-top: 2px solid var(--solid); padding-top: 7px; }
+  .c-hubs b { display: block; font-size: 10.5px; }
+  .c-hubs span { color: var(--muted); font-size: 9px; display: block; }
+  /* phone */
+  .phone .top { padding: 0 12px; }
+  .phone .a-w { grid-template-columns: 1fr; gap: 18px; padding: 22px 12px 4px; }
+  .phone .a-w .h, .phone .c-head .h { font-size: 21px; }
+  .phone .a-form { padding: 12px; }
+  .phone .two { grid-template-columns: 1fr; }
+  .phone .rc { grid-template-columns: 1fr; }
+  .phone .foot-row { flex-direction: column; align-items: stretch; }
+  .phone .foot-row .btn { width: 100%; }
+  .phone .c-head { padding: 22px 12px 14px; }
+  .phone .c-ch { grid-template-columns: 1fr; padding: 0 12px; }
+  .phone .c-ch > div { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 4px 10px; padding: 11px; }
+  .phone .c-ch > div b, .phone .c-ch > div span, .phone .c-ch > div em { flex: 1 1 100%; }
+  .phone .c-ch > div i + b { flex: 1 1 60%; align-self: center; }
+  .phone .c-body { grid-template-columns: 1fr; padding: 22px 12px 0; }
+  .phone .c-hubs { grid-template-columns: 1fr; padding: 18px 12px 0; gap: 10px; }
+  .phone .foot { padding: 16px 12px 12px; }
+  .phone .foot .cols { grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+  .phone .foot .cols > div:first-child { grid-column: 1 / -1; }
+  .phone .foot .base { flex-direction: column; gap: 2px; }
+  .notes { font-size: 13.5px; color: #55525e; line-height: 1.55; max-width: 84ch; padding-left: 18px; }
+  .notes li { margin-bottom: 5px; } .notes b { color: #2b2932; }
+  h3.sect { font-size: 1.05rem; font-weight: 600; margin: 8px 0 12px; }
+</style>
+
+<h2>Contact: the two layouts, played back</h2>
+<p class="subtitle">Side by side (A) and Self-service first (C), at desktop and phone width, then the form's states and the dark theme.</p>
+
+<h3 class="sect">A. Side by side</h3>
+<div class="pb">
+  <div>
+    <p class="lb">Desktop <small>light theme</small></p>
+    <div class="pg desk" id="a-desk">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><span>About</span><span>Blog</span><span>Community</span><b>Contact</b></div><div class="sp"></div><span class="btn">Sign in</span></div>
+      <div class="a-w">
+        <div>
+          <div class="eyebrow">Contact</div>
+          <h4 class="h">Talk to the people who build Kemo</h4>
+          <p class="lede">Sales, support or something else: a person on the team reads every message, usually within one working day.</p>
+          <div class="a-sec"><h5>Or reach us directly</h5><div class="rows">
+            <div><p><b>Sales</b><span>Plans, pricing, procurement</span></p><em>sales@kemo.example</em></div>
+            <div><p><b>Support</b><span>For customers, around the clock</span></p><em>support@kemo.example</em></div>
+            <div><p><b>Security</b><span>Report a vulnerability</span></p><em>security@kemo.example</em></div>
+            <div><p><b>Community</b><span>Ask other teams running Kemo</span></p><em>Open the forum</em></div>
+          </div></div>
+          <div class="a-sec"><h5>Where we are</h5><div class="rows">
+            <div><p><b>Lisbon</b><span>09:00 to 18:00 WET</span></p><span>Mon to Fri</span></div>
+            <div><p><b>Lagos</b><span>09:00 to 18:00 WAT</span></p><span>Mon to Fri</span></div>
+            <div><p><b>Osaka</b><span>09:00 to 18:00 JST</span></p><span>Mon to Fri</span></div>
+          </div><p class="hint" style="margin-top:8px">Remote, with no office. Post: Kemo, Rua do Alecrim 26, 1200-018 Lisbon.</p></div>
+        </div>
+        <div class="cardb a-form"><div class="form">
+          <div><span class="lab">What is it about?</span><div class="rc">
+            <div class="on"><b>Sales</b><span>Plans, pricing, a demo</span></div><div><b>Support</b><span>Something is not working</span></div>
+            <div><b>Security</b><span>Report a vulnerability</span></div><div><b>Something else</b><span>Press, partnerships</span></div>
+          </div></div>
+          <div class="two"><div><span class="lab">Name</span><div class="in"></div></div><div><span class="lab">Work email</span><div class="in">you@company.com</div></div></div>
+          <div><span class="lab">Company <small>(optional)</small></span><div class="in"></div></div>
+          <div><span class="lab">Message</span><div class="in ta">What should we know?</div></div>
+          <div class="foot-row"><span class="hint">Sales replies within one working day.</span><span class="btn solid lg">Send message</span></div>
+        </div></div>
+      </div>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div>
+  </div>
+  <div>
+    <p class="lb">Phone <small>375 px: the form first</small></p>
+    <div class="pg phone">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger">≡</span></div>
+      <div class="a-w">
+        <div><div class="eyebrow">Contact</div><h4 class="h">Talk to the people who build Kemo</h4><p class="lede" style="margin-bottom:0">Sales, support or something else: a person on the team reads every message.</p></div>
+        <div class="cardb a-form"><div class="form">
+          <div><span class="lab">What is it about?</span><div class="rc">
+            <div class="on"><b>Sales</b><span>Plans, pricing, a demo</span></div><div><b>Support</b><span>Something is not working</span></div>
+            <div><b>Security</b><span>Report a vulnerability</span></div><div><b>Something else</b><span>Press, partnerships</span></div>
+          </div></div>
+          <div class="two"><div><span class="lab">Name</span><div class="in"></div></div><div><span class="lab">Work email</span><div class="in">you@company.com</div></div></div>
+          <div><span class="lab">Company <small>(optional)</small></span><div class="in"></div></div>
+          <div><span class="lab">Message</span><div class="in ta">What should we know?</div></div>
+          <div class="foot-row"><span class="hint">Sales replies within one working day.</span><span class="btn solid lg">Send message</span></div>
+        </div></div>
+        <div>
+          <div class="a-sec" style="margin-top:0"><h5>Or reach us directly</h5><div class="rows">
+            <div><p><b>Sales</b><span>Plans, pricing</span></p><em>sales@kemo.example</em></div>
+            <div><p><b>Support</b><span>For customers</span></p><em>support@kemo.example</em></div>
+            <div><p><b>Security</b><span>Vulnerabilities</span></p><em>security@kemo.example</em></div>
+            <div><p><b>Community</b><span>Other teams</span></p><em>Open the forum</em></div>
+          </div></div>
+          <div class="a-sec"><h5>Where we are</h5><div class="rows">
+            <div><p><b>Lisbon</b><span>09:00 to 18:00 WET</span></p><span>Mon to Fri</span></div>
+            <div><p><b>Lagos</b><span>09:00 to 18:00 WAT</span></p><span>Mon to Fri</span></div>
+            <div><p><b>Osaka</b><span>09:00 to 18:00 JST</span></p><span>Mon to Fri</span></div>
+          </div><p class="hint" style="margin-top:8px">Remote, with no office. Post: Kemo, Rua do Alecrim 26, 1200-018 Lisbon.</p></div>
+        </div>
+      </div>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div>
+  </div>
+</div>
+
+<h3 class="sect">The form's states <small style="font-weight:400;color:#7a7785">(the same in both layouts)</small></h3>
+<div class="pb">
+  <div><p class="lb">1. Sent empty <small>each field says what is missing</small></p><div class="pg state"><div class="a-form"><div class="form">
+    <div class="two"><div><span class="lab">Name</span><div class="in bad"></div><span class="errt">Enter your name.</span></div><div><span class="lab">Work email</span><div class="in bad v">priya@kemo</div><span class="errt">Enter a valid email address.</span></div></div>
+    <div><span class="lab">Message</span><div class="in ta bad"></div><span class="errt">Write a message.</span></div>
+    <div class="foot-row"><span class="hint">Sales replies within one working day.</span><span class="btn solid lg">Send message</span></div>
+  </div></div></div></div>
+  <div><p class="lb">2. Sending <small>the button waits; fields stay as typed</small></p><div class="pg state"><div class="a-form"><div class="form">
+    <div class="two"><div><span class="lab">Name</span><div class="in v">Priya Raman</div></div><div><span class="lab">Work email</span><div class="in v">priya@northwind.example</div></div></div>
+    <div><span class="lab">Message</span><div class="in ta v">We run forty services and want to move them next quarter.</div></div>
+    <div class="foot-row"><span class="hint">Sales replies within one working day.</span><span class="btn solid lg busy"><i class="spin"></i>Sending</span></div>
+  </div></div></div></div>
+  <div><p class="lb">3. It failed <small>the message is kept; try again</small></p><div class="pg state"><div class="a-form"><div class="form">
+    <div class="alert"><span>!</span><span>We could not send your message. Nothing was lost: try again, or write to sales@kemo.example.</span></div>
+    <div class="two"><div><span class="lab">Name</span><div class="in v">Priya Raman</div></div><div><span class="lab">Work email</span><div class="in v">priya@northwind.example</div></div></div>
+    <div><span class="lab">Message</span><div class="in ta v">We run forty services and want to move them next quarter.</div></div>
+    <div class="foot-row"><span class="hint">Sales replies within one working day.</span><span class="btn solid lg">Send message</span></div>
+  </div></div></div></div>
+  <div><p class="lb">4. Sent <small>the form is replaced; focus moves to the heading</small></p><div class="pg state"><div class="sent">
+    <div class="tick">✓</div><h5>Message sent</h5><p>Thanks, Priya. Sales replies within one working day, to priya@northwind.example.</p>
+    <dl><div><dt>Topic</dt><dd>Sales</dd></div><div><dt>Message</dt><dd>We run forty services and want to move them next quarter.</dd></div></dl>
+    <span class="btn">Send another message</span>
+  </div></div></div>
+</div>
+
+<h3 class="sect">C. Self-service first</h3>
+<div class="pb">
+  <div>
+    <p class="lb">Desktop <small>light theme</small></p>
+    <div class="pg desk" id="c-desk">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><span>About</span><span>Blog</span><span>Community</span><b>Contact</b></div><div class="sp"></div><span class="btn">Sign in</span></div>
+      <div class="c-head"><div class="eyebrow">Contact</div><h4 class="h">The quickest way to an answer</h4><p>Most questions have a faster route than a form. Start here.</p></div>
+      <div class="c-ch">
+        <div class="cardb"><i class="ic">☰</i><b>Ask the community</b><span>Other teams running Kemo answer most how-to questions within the hour.</span><em>Open the forum</em></div>
+        <div class="cardb"><i class="ic">?</i><b>Read the FAQ</b><span>Billing, access, deployments and limits, answered in one place.</span><em>Browse the answers</em></div>
+        <div class="cardb"><i class="ic">⚿</i><b>Report a vulnerability</b><span>Mail the security team directly; a reply within four hours.</span><em>security@kemo.example</em></div>
+      </div>
+      <div class="c-body">
+        <div><h5>Still need us? Write to the team</h5><p class="hint" style="margin-bottom:10px">A person reads every message.</p><div class="form">
+          <div><span class="lab">Topic</span><div class="in v" style="justify-content:space-between"><span>Sales</span><span>▾</span></div></div>
+          <div class="two"><div><span class="lab">Name</span><div class="in"></div></div><div><span class="lab">Work email</span><div class="in">you@company.com</div></div></div>
+          <div><span class="lab">Company <small>(optional)</small></span><div class="in"></div></div>
+          <div><span class="lab">Message</span><div class="in ta">What should we know?</div></div>
+          <div class="foot-row"><span class="hint">Sales replies within one working day.</span><span class="btn solid lg">Send message</span></div>
+        </div></div>
+        <div><h5 style="margin-bottom:8px">Before you write</h5><div class="acc">
+          <div class="open">Do you offer a trial? <i style="float:right">−</i><span>Yes: every plan starts with 30 days free, no card needed.</span></div>
+          <div>Can I talk to an engineer? <i>+</i></div>
+          <div>Where is my data stored? <i>+</i></div>
+          <div>How do I change my plan? <i>+</i></div>
+          <div style="border-bottom:1px solid var(--line)">Do you sign a DPA? <i>+</i></div>
+        </div></div>
+      </div>
+      <div class="c-hubs"><div><b>Lisbon</b><span>09:00 to 18:00 WET, Mon to Fri</span></div><div><b>Lagos</b><span>09:00 to 18:00 WAT, Mon to Fri</span></div><div><b>Osaka</b><span>09:00 to 18:00 JST, Mon to Fri</span></div></div>
+      <p class="hint" style="padding:8px 22px 0">Remote, with no office. Post: Kemo, Rua do Alecrim 26, 1200-018 Lisbon.</p>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div>
+  </div>
+  <div>
+    <p class="lb">Phone <small>375 px</small></p>
+    <div class="pg phone">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger">≡</span></div>
+      <div class="c-head"><div class="eyebrow">Contact</div><h4 class="h">The quickest way to an answer</h4><p>Most questions have a faster route than a form. Start here.</p></div>
+      <div class="c-ch">
+        <div class="cardb"><i class="ic">☰</i><b>Ask the community</b><span>Other teams running Kemo answer most how-to questions within the hour.</span><em>Open the forum</em></div>
+        <div class="cardb"><i class="ic">?</i><b>Read the FAQ</b><span>Billing, access, deployments and limits, answered in one place.</span><em>Browse the answers</em></div>
+        <div class="cardb"><i class="ic">⚿</i><b>Report a vulnerability</b><span>Mail the security team directly; a reply within four hours.</span><em>security@kemo.example</em></div>
+      </div>
+      <div class="c-body">
+        <div><h5>Still need us? Write to the team</h5><p class="hint" style="margin-bottom:10px">A person reads every message.</p><div class="form">
+          <div><span class="lab">Topic</span><div class="in v" style="justify-content:space-between"><span>Sales</span><span>▾</span></div></div>
+          <div class="two"><div><span class="lab">Name</span><div class="in"></div></div><div><span class="lab">Work email</span><div class="in">you@company.com</div></div></div>
+          <div><span class="lab">Company <small>(optional)</small></span><div class="in"></div></div>
+          <div><span class="lab">Message</span><div class="in ta">What should we know?</div></div>
+          <div class="foot-row"><span class="hint">Sales replies within one working day.</span><span class="btn solid lg">Send message</span></div>
+        </div></div>
+        <div><h5 style="margin-bottom:8px">Before you write</h5><div class="acc">
+          <div class="open">Do you offer a trial? <i style="float:right">−</i><span>Yes: every plan starts with 30 days free, no card needed.</span></div>
+          <div>Can I talk to an engineer? <i>+</i></div><div>Where is my data stored? <i>+</i></div><div>How do I change my plan? <i>+</i></div>
+          <div style="border-bottom:1px solid var(--line)">Do you sign a DPA? <i>+</i></div>
+        </div></div>
+      </div>
+      <div class="c-hubs"><div><b>Lisbon</b><span>09:00 to 18:00 WET, Mon to Fri</span></div><div><b>Lagos</b><span>09:00 to 18:00 WAT, Mon to Fri</span></div><div><b>Osaka</b><span>09:00 to 18:00 JST, Mon to Fri</span></div></div>
+      <p class="hint" style="padding:8px 12px 0">Remote, with no office. Post: Kemo, Rua do Alecrim 26, 1200-018 Lisbon.</p>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div>
+  </div>
+</div>
+
+<h3 class="sect">Dark theme</h3>
+<div class="pb"><div><p class="lb">A <small>dark</small></p><div id="a-dark"></div></div><div><p class="lb">C <small>dark</small></p><div id="c-dark"></div></div></div>
+
+<ul class="notes">
+  <li><b>Topic:</b> radio cards in A, a select in C. Four topics, each with its own reply time; the line beside the button follows the choice ("Security replies within four hours"). A link such as <code>/contact/side-by-side?topic=security</code> opens with that topic chosen; otherwise Sales.</li>
+  <li><b>Support and Security nudges:</b> choosing Support shows one line under the topic pointing customers to the console's help; choosing Security shows one asking not to put vulnerability details in the form and giving the security address.</li>
+  <li><b>Fields:</b> name, work email and message are required; company is optional, and both layouts have it (C gained it so the two share one form). The message takes up to 2,000 characters, with a count once you pass 1,800.</li>
+  <li><b>Sending:</b> errors appear when you press Send and clear as you fix each field; focus goes to the first field in error. While sending, the button waits. A failure keeps everything typed and says so at the top of the form. On success the form is replaced by the confirmation, which takes focus; "Send another message" brings back an empty form with the same topic.</li>
+  <li><b>C's cards:</b> the middle card is the FAQ, not a status page: the preview has an FAQ page and no status page. A host passes its own three cards.</li>
+  <li><b>The bar</b> is the plain solid one and stays at the top while scrolling. On phones A puts the form before the channels and hubs.</li>
+  <li><b>Hubs</b> are fixed text (city, hours, days); no live clocks.</li>
+</ul>
+<script>
+  (function () {
+    [['a-desk', 'a-dark'], ['c-desk', 'c-dark']].forEach(function (pair) {
+      var src = document.getElementById(pair[0]), dst = document.getElementById(pair[1]);
+      if (!src || !dst) return;
+      var c = src.cloneNode(true); c.removeAttribute('id'); c.classList.add('dk'); c.style.width = '620px'; dst.appendChild(c);
+    });
+  })();
+</script>

@@ -1,0 +1,258 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .ct { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .ct * { box-sizing: border-box; }
+  .ct.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+  @media (max-width: 1100px) { .ct.cards { grid-template-columns: 1fr; } }
+  .ct .card-image { display: block; aspect-ratio: auto; padding: 0; }
+  .pg { --canvas:#fcfcfc; --card:#fff; --ink:#202020; --body:#3a3a3a; --muted:#646464; --line:#e8e8e8; --sub:#f0f0f0; --in:#d9d9d9;
+        background: var(--canvas); color: var(--ink); font-size: 10px; line-height: 1.5; text-align: left; position: relative; }
+  .pg p, .pg h4, .pg h5, .pg h6 { margin: 0; }
+  .night { background: linear-gradient(115deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 28%), linear-gradient(135deg, #4a0f26 0%, #5d1f7e 48%, #140b2a 100%); color: #f3eef6; }
+  .top { height: 36px; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .top.clear { background: transparent; border-bottom-color: transparent; color: #fff; position: absolute; left: 0; right: 0; top: 0; z-index: 2; }
+  .pg .brand { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11px; flex: none; color: inherit; opacity: 1; }
+  .brand i { width: 15px; height: 15px; border-radius: 3px; background: #000; color: #fff; display: grid; place-items: center; font-size: 8.5px; font-style: normal; font-weight: 700; flex: none; }
+  .top.clear .brand i, .foot .brand i { background: #fff; color: #1b1023; }
+  .links { display: flex; gap: 12px; color: var(--muted); font-size: 9.5px; }
+  .links b { color: var(--ink); font-weight: 500; }
+  .top.clear .links { color: rgba(255,255,255,.75); } .top.clear .links b { color: #fff; }
+  .sp { flex: 1; }
+  .btn { height: 22px; padding: 0 9px; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 500; border: 1px solid var(--in); background: var(--card); color: var(--ink); white-space: nowrap; }
+  .btn.solid { background: #000; color: #fff; border-color: #000; }
+  .btn.lg { height: 26px; padding: 0 12px; font-size: 10px; }
+  .top.clear .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  .eyebrow { font-size: 8.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .night .eyebrow { color: rgba(255,255,255,.75); }
+  .h { font-weight: 600; letter-spacing: -.02em; line-height: 1.12; }
+  .muted { color: var(--muted); }
+  .foot { margin-top: 26px; padding: 16px 20px 12px; background: #130c1f; color: rgba(255,255,255,.62); font-size: 8.5px; }
+  .foot .cols { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 14px; }
+  .foot h6 { font-size: 8.5px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .foot .cols div > span { display: block; line-height: 1.75; }
+  .foot .base { margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; }
+  .pg .foot .brand { color: #fff; margin-bottom: 4px; }
+  /* form bits */
+  .lab { font-size: 9.5px; font-weight: 500; margin-bottom: 3px; display: block; }
+  .lab small { font-weight: 400; color: var(--muted); font-size: 9px; }
+  .in { height: 26px; border: 1px solid var(--in); border-radius: 2px; background: var(--card); padding: 0 8px; display: flex; align-items: center; color: #9a9a9a; font-size: 9.5px; }
+  .ta { height: 70px; align-items: flex-start; padding-top: 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form { display: flex; flex-direction: column; gap: 10px; }
+  .rc { display: grid; gap: 6px; }
+  .rc div { border: 1px solid var(--in); border-radius: 3px; background: var(--card); padding: 8px 9px; position: relative; }
+  .rc div b { display: block; font-size: 10px; font-weight: 500; }
+  .rc div span { color: var(--muted); font-size: 8.5px; line-height: 1.35; display: block; }
+  .rc div.on { border-color: #000; box-shadow: inset 0 0 0 1px #000; }
+  .rc div::after { content: ''; position: absolute; right: 8px; top: 8px; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #b5b5b5; background: #fff; }
+  .rc div.on::after { border: 3px solid #000; }
+  .cardb { background: var(--card); border: 1px solid var(--line); border-radius: 5px; }
+  .hint { font-size: 8.5px; color: var(--muted); }
+  .rows > div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 9.5px; }
+  .rows > div:first-child { border-top: 0; padding-top: 0; }
+  .rows b { font-weight: 500; display: block; }
+  .rows span { color: var(--muted); font-size: 9px; }
+  .rows em { font-style: normal; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .ic { width: 22px; height: 22px; border-radius: 3px; background: var(--sub); display: grid; place-items: center; font-size: 11px; font-style: normal; flex: none; }
+
+  /* A: split */
+  .a-w { display: grid; grid-template-columns: 1fr 1.15fr; gap: 26px; padding: 30px 22px 6px; align-items: start; }
+  .a-w .h { font-size: 24px; margin-top: 6px; }
+  .a-w .lede { font-size: 11px; color: var(--body); margin: 8px 0 18px; }
+  .a-sec { margin-top: 16px; }
+  .a-sec h5 { font-size: 10.5px; font-weight: 600; margin-bottom: 8px; }
+  .a-form { padding: 16px; }
+
+  /* B: topic first */
+  .b-hero { padding: 56px 22px 46px; text-align: center; }
+  .b-hero .h { font-size: 25px; margin-top: 6px; }
+  .b-hero p { color: rgba(255,255,255,.82); font-size: 11px; max-width: 34em; margin: 8px auto 0; }
+  .b-topics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: -26px 22px 0; position: relative; }
+  .b-topics div { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 11px; box-shadow: 0 6px 18px rgba(20,11,42,.08); }
+  .b-topics div.on { border-color: #000; box-shadow: inset 0 0 0 1px #000, 0 6px 18px rgba(20,11,42,.08); }
+  .b-topics b { display: block; font-size: 10.5px; margin-top: 7px; }
+  .b-topics span { color: var(--muted); font-size: 8.5px; line-height: 1.35; display: block; }
+  .b-topics em { font-style: normal; font-size: 8px; color: var(--muted); display: block; margin-top: 6px; }
+  .b-body { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; padding: 22px 22px 0; align-items: start; }
+  .b-body h5 { font-size: 14px; font-weight: 600; letter-spacing: -.015em; margin-bottom: 10px; }
+  .b-side { padding: 14px; }
+  .b-side h6 { font-size: 10px; font-weight: 600; margin-bottom: 8px; }
+
+  /* C: channels first */
+  .c-head { padding: 30px 22px 18px; max-width: 380px; }
+  .c-head .h { font-size: 24px; margin-top: 6px; }
+  .c-head p { color: var(--body); font-size: 11px; margin-top: 8px; }
+  .c-ch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 22px; }
+  .c-ch > div { padding: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .c-ch b { font-size: 11px; }
+  .c-ch span { color: var(--muted); font-size: 9px; line-height: 1.4; flex: 1; }
+  .c-ch em { font-style: normal; font-size: 9.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+  .c-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; padding: 26px 22px 0; align-items: start; }
+  .c-body h5 { font-size: 14px; font-weight: 600; letter-spacing: -.015em; margin-bottom: 4px; }
+  .acc > div { border-top: 1px solid var(--line); padding: 8px 0; font-size: 10px; font-weight: 500; display: flex; justify-content: space-between; }
+  .acc > div.open { display: block; }
+  .acc > div.open span { display: block; font-weight: 400; color: var(--body); font-size: 9.5px; margin-top: 4px; }
+  .acc i { font-style: normal; color: var(--muted); }
+  .c-hubs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 22px 22px 0; }
+  .c-hubs div { border-top: 2px solid #000; padding-top: 7px; }
+  .c-hubs b { display: block; font-size: 10.5px; }
+  .c-hubs span { color: var(--muted); font-size: 9px; display: block; }
+
+  /* D: one column */
+  .d-w { max-width: 340px; margin: 0 auto; padding: 34px 20px 4px; }
+  .d-w .h { font-size: 24px; margin-top: 6px; }
+  .d-w .lede { font-size: 11px; color: var(--body); margin: 8px 0 18px; }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--in); border-radius: 3px; overflow: hidden; background: var(--card); }
+  .seg span { padding: 6px 0; text-align: center; font-size: 9.5px; border-left: 1px solid var(--in); color: var(--body); }
+  .seg span:first-child { border-left: 0; }
+  .seg span.on { background: #000; color: #fff; font-weight: 500; }
+  .d-line { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 9px; }
+  .d-line b { display: block; font-size: 9.5px; }
+  .d-line span { color: var(--muted); }
+  .note { font-size: 13px; color: #55525e; margin: 6px 0 18px; line-height: 1.5; max-width: 80ch; }
+  .uses { margin-top: 6px; font-size: .78rem; opacity: .85; }
+</style>
+
+<h2>Contact page: which layout?</h2>
+<p class="subtitle">Four ways to arrange the same things. Pick one, or more if you want variations, as the blog has.</p>
+<p class="note">Each holds a topic choice (Sales, Support, Security, Something else), the form (name, work email, company, message), the direct channels, and where the team is. The About page says Kemo has no office, so "offices" here are three hubs with their local hours and one postal address. What the page looks like after sending comes in the playback.</p>
+
+<div class="cards ct">
+
+  <!-- A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pg">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><span>About</span><span>Blog</span><span>Community</span><b>Contact</b></div><div class="sp"></div><span class="btn">Sign in</span></div>
+      <div class="a-w">
+        <div>
+          <div class="eyebrow">Contact</div>
+          <h4 class="h">Talk to the people who build Kemo</h4>
+          <p class="lede">Sales, support or something else: a person on the team reads every message, usually within one working day.</p>
+          <div class="a-sec"><h5>Or reach us directly</h5><div class="rows">
+            <div><p><b>Sales</b><span>Plans, pricing, procurement</span></p><em>sales@kemo.example</em></div>
+            <div><p><b>Support</b><span>For customers, around the clock</span></p><em>support@kemo.example</em></div>
+            <div><p><b>Security</b><span>Report a vulnerability</span></p><em>security@kemo.example</em></div>
+            <div><p><b>Community</b><span>Ask other teams running Kemo</span></p><em>Open the forum</em></div>
+          </div></div>
+          <div class="a-sec"><h5>Where we are</h5><div class="rows">
+            <div><p><b>Lisbon</b><span>09:00 to 18:00 WET</span></p><span>Mon to Fri</span></div>
+            <div><p><b>Lagos</b><span>09:00 to 18:00 WAT</span></p><span>Mon to Fri</span></div>
+            <div><p><b>Osaka</b><span>09:00 to 18:00 JST</span></p><span>Mon to Fri</span></div>
+          </div><p class="hint" style="margin-top:8px">Remote, with no office. Post: Kemo, Rua do Alecrim 26, 1200-018 Lisbon.</p></div>
+        </div>
+        <div class="cardb a-form"><div class="form">
+          <div><span class="lab">What is it about?</span><div class="rc" style="grid-template-columns:1fr 1fr">
+            <div class="on"><b>Sales</b><span>Plans, pricing, a demo</span></div><div><b>Support</b><span>Something is not working</span></div>
+            <div><b>Security</b><span>Report a vulnerability</span></div><div><b>Something else</b><span>Press, partnerships</span></div>
+          </div></div>
+          <div class="two"><div><span class="lab">Name</span><div class="in"></div></div><div><span class="lab">Work email</span><div class="in">you@company.com</div></div></div>
+          <div><span class="lab">Company <small>(optional)</small></span><div class="in"></div></div>
+          <div><span class="lab">Message</span><div class="in ta">What should we know?</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="hint">We reply within one working day.</span><span class="btn solid lg">Send message</span></div>
+        </div></div>
+      </div>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div></div>
+    <div class="card-body">
+      <h3>A. Side by side</h3>
+      <p>The words, the direct channels and the hubs on the left; the form in a card on the right, with the topic as radio cards at its top. Everything is on one screen. The plain solid bar, no gradient.</p>
+      <p class="uses">Simplest to build and to read. On phones the form comes first, then the channels.</p>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pg">
+      <div class="top clear"><div class="brand"><i>K</i>Kemo</div><div class="links"><span>About</span><span>Blog</span><span>Community</span><b>Contact</b></div><div class="sp"></div><span class="btn">Sign in</span></div>
+      <div class="b-hero night"><div class="eyebrow">Contact</div><h4 class="h">What can we help with?</h4><p>Pick a topic and we will route it to the right people. A person reads every message.</p></div>
+      <div class="b-topics">
+        <div class="on"><i class="ic">◔</i><b>Sales</b><span>Plans, pricing, a demo</span><em>Reply in 1 working day</em></div>
+        <div><i class="ic">✚</i><b>Support</b><span>Something is not working</span><em>Customers: around the clock</em></div>
+        <div><i class="ic">⚿</i><b>Security</b><span>Report a vulnerability</span><em>Reply in 4 hours</em></div>
+        <div><i class="ic">✉</i><b>Something else</b><span>Press, partnerships</span><em>Reply in 3 working days</em></div>
+      </div>
+      <div class="b-body">
+        <div><h5>Talk to sales</h5><div class="form">
+          <div class="two"><div><span class="lab">Name</span><div class="in"></div></div><div><span class="lab">Work email</span><div class="in">you@company.com</div></div></div>
+          <div class="two"><div><span class="lab">Company <small>(optional)</small></span><div class="in"></div></div><div><span class="lab">Team size</span><div class="in" style="justify-content:space-between"><span>11 to 50</span><span>▾</span></div></div></div>
+          <div><span class="lab">Message</span><div class="in ta">What are you looking to run on Kemo?</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="hint">We reply within one working day.</span><span class="btn solid lg">Send message</span></div>
+        </div></div>
+        <div class="cardb b-side"><h6>Where we are</h6><div class="rows">
+          <div><p><b>Lisbon</b><span>09:00 to 18:00 WET</span></p></div><div><p><b>Lagos</b><span>09:00 to 18:00 WAT</span></p></div><div><p><b>Osaka</b><span>09:00 to 18:00 JST</span></p></div>
+        </div><p class="hint" style="margin-top:8px">Remote, with no office. Post: Kemo, Rua do Alecrim 26, 1200-018 Lisbon.</p>
+        <h6 style="margin-top:14px">Prefer email?</h6><p class="hint">sales@kemo.example</p></div>
+      </div>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div></div>
+    <div class="card-body">
+      <h3>B. Topic first</h3>
+      <p>A short Nightfall hero asks the question; four topic cards overlap it, each with its reply time. Choosing one changes the form below: its heading, an extra field (team size for Sales, urgency for Support), its email address, and for Support a nudge to the forum and status page first.</p>
+      <p class="uses">Matches the About page's look (clear bar, gradient, overlapping cards). The most behaviour: four form variations.</p>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pg">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><span>About</span><span>Blog</span><span>Community</span><b>Contact</b></div><div class="sp"></div><span class="btn">Sign in</span></div>
+      <div class="c-head"><div class="eyebrow">Contact</div><h4 class="h">The quickest way to an answer</h4><p>Most questions have a faster route than a form. Start here.</p></div>
+      <div class="c-ch">
+        <div class="cardb"><i class="ic">☰</i><b>Ask the community</b><span>Other teams running Kemo answer most how-to questions within the hour.</span><em>Open the forum</em></div>
+        <div class="cardb"><i class="ic">◉</i><b>Check the status page</b><span>If something looks down, we have probably already posted about it.</span><em>All systems normal</em></div>
+        <div class="cardb"><i class="ic">⚿</i><b>Report a vulnerability</b><span>Encrypted mail to the security team; a reply within four hours.</span><em>security@kemo.example</em></div>
+      </div>
+      <div class="c-body">
+        <div><h5>Still need us? Write to the team</h5><p class="hint" style="margin-bottom:10px">We reply within one working day.</p><div class="form">
+          <div><span class="lab">Topic</span><div class="in" style="justify-content:space-between"><span style="color:var(--ink)">Sales</span><span>▾</span></div></div>
+          <div class="two"><div><span class="lab">Name</span><div class="in"></div></div><div><span class="lab">Work email</span><div class="in">you@company.com</div></div></div>
+          <div><span class="lab">Message</span><div class="in ta">What should we know?</div></div>
+          <div><span class="btn solid lg">Send message</span></div>
+        </div></div>
+        <div><h5 style="margin-bottom:8px">Before you write</h5><div class="acc">
+          <div class="open">Do you offer a trial? <i style="float:right">−</i><span>Yes: every plan starts with 30 days free, no card needed.</span></div>
+          <div>Can I talk to an engineer? <i>+</i></div>
+          <div>Where is my data stored? <i>+</i></div>
+          <div>How do I change my plan? <i>+</i></div>
+          <div style="border-bottom:1px solid var(--line)">Do you sign a DPA? <i>+</i></div>
+        </div></div>
+      </div>
+      <div class="c-hubs"><div><b>Lisbon</b><span>09:00 to 18:00 WET</span></div><div><b>Lagos</b><span>09:00 to 18:00 WAT</span></div><div><b>Osaka</b><span>09:00 to 18:00 JST</span></div></div>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div></div>
+    <div class="card-body">
+      <h3>C. Self-service first</h3>
+      <p>Three cards send people to the forum, the status page and the security address before any form. The form sits below beside a short accordion of common questions, with the hubs as a strip at the foot.</p>
+      <p class="uses">A help-centre feel that reduces messages. Uses the Accordion; the topic is a plain select.</p>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="card" data-choice="d" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pg">
+      <div class="top"><div class="brand"><i>K</i>Kemo</div><div class="links"><span>About</span><span>Blog</span><span>Community</span><b>Contact</b></div><div class="sp"></div><span class="btn">Sign in</span></div>
+      <div class="d-w">
+        <div class="eyebrow">Contact</div>
+        <h4 class="h">Write to us</h4>
+        <p class="lede">A person on the team reads every message, usually within one working day.</p>
+        <div class="form">
+          <div><span class="lab">Topic</span><div class="seg"><span class="on">Sales</span><span>Support</span><span>Security</span><span>Other</span></div></div>
+          <div><span class="lab">Name</span><div class="in"></div></div>
+          <div><span class="lab">Work email</span><div class="in">you@company.com</div></div>
+          <div><span class="lab">Company <small>(optional)</small></span><div class="in"></div></div>
+          <div><span class="lab">Message</span><div class="in ta">What should we know?</div></div>
+          <div><span class="btn solid lg" style="width:100%">Send message</span></div>
+        </div>
+        <div class="d-line"><div><b>Email</b><span>hello@kemo.example</span></div><div><b>Security</b><span>security@kemo.example</span></div><div><b>Hours</b><span>Mon to Fri, three hubs</span></div></div>
+      </div>
+      <div class="foot"><div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div></div>
+    </div></div>
+    <div class="card-body">
+      <h3>D. Just the form</h3>
+      <p>One narrow column: a heading, a segmented topic choice, four fields and a full-width button, with three lines of contact details under it.</p>
+      <p class="uses">The quietest. Nothing new to build beyond the form itself; no hubs or channel list to speak of.</p>
+    </div>
+  </div>
+
+</div>
