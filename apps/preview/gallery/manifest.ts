@@ -68,8 +68,11 @@ const POST = 'cold-start-62'
 const THREAD = 'schema-browser-crd'
 const THREAD_TITLE = 'Schema browser shows no CRD fields after 4.2'
 
-/** The phone the About shots are taken on. */
+/** The phone the About and Contact shots are taken on. */
 const PHONE = { width: 375, height: 812 }
+
+/** The Contact page's form, inside the page's `main`. */
+const contactForm = (page: Page) => page.getByRole('main').locator('form')
 
 /** What a component page's shot needs beyond its registry entry, by group id. */
 const componentShotExtras: Record<string, Pick<GalleryShot, 'note' | 'setup'>> = {
@@ -228,6 +231,63 @@ export const families: GalleryFamily[] = [
         setup: async (page) => {
           await page.getByRole('button', { name: 'Open menu' }).click()
           await page.getByRole('dialog', { name: 'Menu' }).waitFor()
+        },
+      },
+    ],
+  },
+  {
+    id: 'contact',
+    title: 'Contact page',
+    description:
+      'The Contact page in its two layouts, in the site chrome with the pinned bar: Side by side (the form in a card beside the direct channels and the hubs) and Self-service first (shortcut cards, then the form beside a FAQ, and the hubs as a strip); each on a phone; then the form after an empty Send and its confirmation.',
+    guide: '../contact-page.md',
+    shots: [
+      { id: 'side-by-side', title: 'Side by side', route: '/contact/side-by-side' },
+      { id: 'self-service', title: 'Self-service first', route: '/contact/self-service' },
+      {
+        id: 'side-by-side-phone',
+        title: 'Side by side: phone',
+        route: '/contact/side-by-side',
+        viewport: PHONE,
+        themes: ['light'],
+      },
+      {
+        id: 'self-service-phone',
+        title: 'Self-service first: phone',
+        route: '/contact/self-service',
+        viewport: PHONE,
+        themes: ['light'],
+      },
+      {
+        id: 'errors',
+        title: 'Side by side: errors',
+        route: '/contact/side-by-side',
+        fullPage: false,
+        themes: ['light'],
+        note: 'After Send on the empty form: each required field says what is missing, and Name has focus.',
+        setup: async (page) => {
+          const form = contactForm(page)
+          await form.getByRole('button', { name: 'Send message' }).click()
+          await form.getByText('Write a message.', { exact: true }).waitFor()
+        },
+      },
+      {
+        id: 'sent',
+        title: 'Side by side: sent',
+        route: '/contact/side-by-side',
+        fullPage: false,
+        themes: ['light'],
+        note: 'After a send: the confirmation replaces the form, its heading focused.',
+        setup: async (page) => {
+          const form = contactForm(page)
+          const field = (name: string) => form.getByRole('textbox', { name, exact: true })
+          await field('Name').fill('Priya Raman')
+          await field('Work email').fill('priya@northwind.example')
+          await field('Company (optional)').fill('Northwind')
+          await field('Message').fill('We run forty services and want to move them next quarter.')
+          await form.getByRole('button', { name: 'Send message' }).click()
+          // The mock handler answers after 600 ms.
+          await page.getByRole('heading', { level: 2, name: 'Message sent' }).waitFor()
         },
       },
     ],

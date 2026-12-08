@@ -175,9 +175,13 @@ describe('omitted sections', () => {
     const description = within(card).getByText(/Other teams running Kemo/)
     expect(description.className).toContain('flex_1')
     expect(description.className).not.toContain('as_start')
-    // The same gap between the cards at every width.
-    expect(card.parentElement).toHaveClass('gap_3')
-    expect(card.parentElement!.className).not.toMatch(/(^|\s)(md:)?gap_2(\s|$)/)
+  })
+
+  it('the shortcut cards keep the same gap between them at every width', () => {
+    renderPage('self-service')
+    const list = screen.getByRole('link', { name: 'Open the forum' }).closest('ul')!
+    expect(list).toHaveClass('gap_3')
+    expect(list.className).not.toMatch(/(^|\s)(md:)?gap_2(\s|$)/)
   })
 
   it('empty shortcuts, FAQ and hubs lists leave their sections out, hub note included', () => {

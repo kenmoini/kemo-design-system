@@ -20,6 +20,7 @@ To add a page or component, add it to `apps/preview/gallery/manifest.ts` and run
 | [Access page](#access-page) | 20 | [Access page](../access-page.md) |
 | [Settings demo](#settings-demo) | 10 | [Settings demo](../settings-demo.md) |
 | [About page](#about-page) | 7 | [About page](../about-page.md) |
+| [Contact page](#contact-page) | 8 | [Contact page](../contact-page.md) |
 | [Deployments pages](#deployments-pages) | 10 | [Deployments pages](../deployments-pages.md) |
 | [Blog pages](#blog-pages) | 12 | [Blog pages](../blog-pages.md) |
 | [Forum pages](#forum-pages) | 24 | [Forum pages](../forum-pages.md) |
@@ -183,6 +184,29 @@ The company About page in the site chrome: the clear top bar over the Nightfall 
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="about/about-phone-menu.png"><img src="about/about-phone-menu.png" width="375" alt="About: phone menu"></a><br><strong>About: phone menu</strong> · <code>/about</code><br>phone, 375×812 · viewport only<br><em>With the menu open.</em></td>
+</tr>
+</table>
+
+## Contact page
+
+The Contact page in its two layouts, in the site chrome with the pinned bar: Side by side (the form in a card beside the direct channels and the hubs) and Self-service first (shortcut cards, then the form beside a FAQ, and the hubs as a strip); each on a phone; then the form after an empty Send and its confirmation. Guide: [Contact page](../contact-page.md).
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="contact/side-by-side.png"><img src="contact/side-by-side.png" width="420" alt="Side by side"></a><br><strong>Side by side</strong> · <code>/contact/side-by-side</code></td>
+<td width="50%" valign="top"><a href="contact/side-by-side.dark.png"><img src="contact/side-by-side.dark.png" width="420" alt="Side by side (dark)"></a><br><strong>Side by side (dark)</strong> · <code>/contact/side-by-side</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="contact/self-service.png"><img src="contact/self-service.png" width="420" alt="Self-service first"></a><br><strong>Self-service first</strong> · <code>/contact/self-service</code></td>
+<td width="50%" valign="top"><a href="contact/self-service.dark.png"><img src="contact/self-service.dark.png" width="420" alt="Self-service first (dark)"></a><br><strong>Self-service first (dark)</strong> · <code>/contact/self-service</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="contact/side-by-side-phone.png"><img src="contact/side-by-side-phone.png" width="375" alt="Side by side: phone"></a><br><strong>Side by side: phone</strong> · <code>/contact/side-by-side</code><br>phone, 375×812</td>
+<td width="50%" valign="top"><a href="contact/self-service-phone.png"><img src="contact/self-service-phone.png" width="375" alt="Self-service first: phone"></a><br><strong>Self-service first: phone</strong> · <code>/contact/self-service</code><br>phone, 375×812</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="contact/errors.png"><img src="contact/errors.png" width="420" alt="Side by side: errors"></a><br><strong>Side by side: errors</strong> · <code>/contact/side-by-side</code><br>viewport only<br><em>After Send on the empty form: each required field says what is missing, and Name has focus.</em></td>
+<td width="50%" valign="top"><a href="contact/sent.png"><img src="contact/sent.png" width="420" alt="Side by side: sent"></a><br><strong>Side by side: sent</strong> · <code>/contact/side-by-side</code><br>viewport only<br><em>After a send: the confirmation replaces the form, its heading focused.</em></td>
 </tr>
 </table>
 

@@ -96,14 +96,32 @@ leaves the page where it was; the hero's last button, focused by script while it
 bar, lands below the bar. It also checks that the footer's background is the same in both themes
 while a values card's is not, the footer's "Footer" navigation with its three groups and its
 "Legal" list, the `/careers` and `/contact` hrefs of the hero's and the closing band's buttons, that
-"Read our story" brings the story heading into view below the bar and focuses the story section,
+"Contact us" opens the Contact page, that "Read our story" brings the story heading into view below
+the bar and focuses the story section,
 and 8, 6 and 4 team tiles at 1440, 800 and 375px. At 375px the phone menu opens with the site links (About
 current) and both buttons, hides the preview panel's trigger and leaves "Sign in" uncovered; Escape
 closes it, returns focus to "Open menu" and the page scrolls again; a link navigates and no menu is
 open on the next page; widening to 1024px closes it, after which a hero link takes focus and the
 wheel scrolls the page. At 1440px the carousel starts with Previous off
 and two dots, Next shows the second page and turns itself off, the first dot and Previous each
-return to the first page, and the right arrow key moves the focused slides. The blog, forum and
+return to the first page, and the right arrow key moves the focused slides.
+`apps/preview/e2e/contact.spec.ts` checks the Contact page: `/contact` lands on the side-by-side
+layout and an unknown layout answers 404; the side-by-side channel links and the self-service
+shortcut links go where they say; the self-service FAQ opens one question at a time and closes the
+open one. In each layout it checks that the page answers 200 with one `h1` (the layout's own), does
+not scroll sideways at 375 or 768px and marks Contact as the one current Site link; that an empty
+Send at 375px, with Name hidden under the bar, names each missing field (also as the field's
+description), nothing having been validated before, and focuses Name wholly below the bar; that
+fixing a field clears its error and leaves the others; that a send with "fail" in the message,
+pressed with the top of the form out of sight at 1440 and at 375px, shows a disabled "Sending"
+button (the page's clock paused) and then the alert, named by the mock's sentence, focused and
+wholly in view below the bar, with every value kept; that a good send on Support focuses "Message
+sent" over its three lines, and "Send another message" brings back an empty form on Support with
+focus on Name; that a double click sends once; that the topic changes the line beside Send (Send's
+description) and shows the Security note (also the topic control's description); that
+`?topic=security` opens on Security and `?topic=nope` on Sales; that the count shows from 1,800
+characters and Send refuses 2,001, keeping the text; that the bar stays pinned at the top after
+scrolling; and that a card differs between the light and the dark theme. The blog, forum and
 starter specs each check that at 375px "Open menu" opens a dialog named "Menu" holding every link of
 the page's navigation, in order, and that Escape closes it and returns focus to the button (the
 blog's also that the
@@ -129,7 +147,9 @@ capture: `viewport` (`{ width, height }`) loads and captures the page at that si
 before the page loads, so it renders at that width from the start), and `fullPage: false` saves
 only the viewport, the first screen or wherever `setup` scrolled to, instead of the whole page.
 The About family uses both: its phone shots are at 375×812, and the scrolled bar and the open
-phone menu are viewport-only. After the run, `gallery/write-index.ts` rewrites
+phone menu are viewport-only. So does the Contact family: a phone shot of each layout, and the
+form's errors (after an empty Send) and its confirmation (after filling the form, sending and
+waiting for "Message sent") viewport-only. After the run, `gallery/write-index.ts` rewrites
 `docs/gallery/README.md` from the manifest, so the README is generated (Prettier ignores it) and
 the manifest is the only place to edit. Under such a shot the README says "phone, 375×812" (a
 viewport narrower than `md`, 768px; a wider one gives only its size) or "viewport only", and a
@@ -214,7 +234,9 @@ is styled with DM Sans, that the base path and a page without its trailing slash
 that a panel link navigates client-side, that `/about/` has one `h1`, marks About current in its
 "Site" navigation (the address ends with a slash, the link's href does not) and that "Read our
 story" moves to `#story`, brings the story heading into view below the bar and focuses the story
-section, that the forum
+section, that `/contact/` redirects in the browser to `/contact/side-by-side/`, that
+`/contact/self-service/?topic=security` opens with Security chosen and marks Contact current (the
+address is under the link's href), that the forum
 search reads `?q=`, that a created topic
 and a created Deployment open on their placeholder pages, that the error boundary and an unknown
 address (a 404 with the not-found page) render, and that no link in the pages or the preview panel

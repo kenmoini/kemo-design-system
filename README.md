@@ -10,8 +10,8 @@ whose scopes or mappers leave the profile incomplete). Other Kemo apps are meant
 This repository holds the tooling, theme, components, the page sets (auth, the application shell
 and dashboard widgets, status and console pages, the Access page and its `DataTable`, the
 Deployments pages with their YAML editor and schema browser, the blog pages, the forum pages, the
-About page with the marketing sections), the preview and CI. Each part has a guide under `docs/`;
-see [Documentation](#documentation).
+About page with the marketing sections, the Contact page in two layouts), the preview and CI. Each
+part has a guide under `docs/`; see [Documentation](#documentation).
 
 The preview is live at https://kenmoini.github.io/kemo-design-system/.
 
@@ -72,6 +72,7 @@ and the theme toggle. `make help` lists every target. Every target is a thin wra
 | [Forum pages](docs/forum-pages.md)                                           | Three forum variations: Boards, Discussions feed and Q&A desk                            |
 | [Settings demo](docs/settings-demo.md)                                       | The preview-only five-tab Settings page built from the Park components                   |
 | [About page](docs/about-page.md)                                             | The company About page, the marketing sections and the site chrome it sits in            |
+| [Contact page](docs/contact-page.md)                                         | The Contact page in two layouts around one form: validation, failure and confirmation    |
 | [Shared pieces](docs/shared-pieces.md)                                       | The components, layouts and helpers that more than one page family uses                  |
 | [Gallery](docs/gallery/README.md)                                            | A screenshot of every page, by family (`make gallery` regenerates it)                    |
 
@@ -115,5 +116,7 @@ Design specs and implementation plans for each phase live under `docs/superpower
    the remaining Park components with their nine reference pages and the Settings demo (see
    [Settings demo](docs/settings-demo.md)); and About, one layout at `/about`, with the marketing
    sections, the sticky and overlay headers, the phone menu and the columned footer it brought to
-   `SiteLayout` (see [About page](docs/about-page.md)).
+   `SiteLayout` (see [About page](docs/about-page.md)); and Contact, two layouts at
+   `/contact/[variant]` around one form, with `RadioCardField` and `FaqAccordion` (see
+   [Contact page](docs/contact-page.md)).
 10. Publishing `@kemo/ui`, once the package prefix is decided.
