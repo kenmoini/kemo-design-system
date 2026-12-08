@@ -79,6 +79,7 @@ const PUBLIC = [
   'EmptyState',
   'EntityDialog',
   'EventStream',
+  'FaqAccordion',
   'FaqPage',
   'FeatureGrid',
   'FilterChips',

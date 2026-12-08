@@ -115,6 +115,8 @@ import type {
   EntityTabProps,
   EventStreamEvent,
   EventStreamProps,
+  FaqAccordionProps,
+  FaqItem,
   FaqPageProps,
   FaqQuestion,
   FaqTopic,
