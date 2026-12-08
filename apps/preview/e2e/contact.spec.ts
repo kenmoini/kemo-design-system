@@ -154,6 +154,13 @@ const expectWhollyBelowBar = (page: Page, target: Locator) =>
     })
     .toBe(true)
 
+/** An element's box in viewport pixels. */
+const rect = (target: Locator) =>
+  target.evaluate((el) => {
+    const { top, bottom, left } = el.getBoundingClientRect()
+    return { top, bottom, left }
+  })
+
 /** True when a colour is fully transparent (a zero alpha; `rgb(0, 0, 0)` is black, not clear). */
 const isTransparent = (color: string) => color === 'transparent' || /^rgba\(.*,\s*0\)$/.test(color)
 
@@ -247,6 +254,61 @@ test.describe('Contact page', () => {
     await second.click()
     await expect(second).toHaveAttribute('aria-expanded', 'false')
     await expect(secondAnswer).toBeHidden()
+  })
+
+  test('side-by-side: beside a taller form card the start column stays a compact stack', async ({
+    page,
+  }) => {
+    await open(page, '/contact/side-by-side')
+    // The tallest the card gets: the Security note, the failure alert (it stays through a Send that
+    // fails validation), the count and two errors. It is then taller than the start column.
+    await chooseTopic(page, 'side-by-side', 'Security')
+    await fillForm(page, { ...VALUES, name: 'Priya fail', message: 'x'.repeat(1900) })
+    await send(page).click()
+    await expect(form(page).getByRole('group', { name: FAILED, exact: true })).toBeVisible()
+    await nameField(page).fill('')
+    await messageField(page).fill('x'.repeat(2001))
+    await send(page).click()
+    await expect(form(page).getByText('Enter your name.', { exact: true })).toBeVisible()
+    await expect(
+      form(page).getByText('Keep the message under 2,000 characters.', { exact: true }),
+    ).toBeVisible()
+
+    const block = (title: string) =>
+      page.getByRole('main').getByRole('heading', { level: 2, name: title }).locator('xpath=../..')
+    const channels = await rect(block('Or reach us directly'))
+    const hubs = await rect(block('Where we are'))
+    const card = await rect(form(page).locator('xpath=..'))
+    const gap = await block('Where we are').evaluate((el) =>
+      parseFloat(getComputedStyle(el).marginTop),
+    )
+    expect(gap).toBeGreaterThan(0)
+    // The hubs follow the channels by their margin alone: the card's extra height went to the
+    // last row, not into gaps between the start column's blocks...
+    expect(hubs.top).toBeCloseTo(channels.bottom + gap, 0)
+    // ...so the stack ends well above the card's foot.
+    expect(card.bottom - hubs.bottom).toBeGreaterThan(40)
+  })
+
+  test('self-service: each shortcut link starts under its title, and the three links share a foot', async ({
+    page,
+  }) => {
+    await open(page, '/contact/self-service')
+    const cards = page
+      .getByRole('main')
+      .getByRole('list')
+      .filter({ hasText: 'Ask the community' })
+      .getByRole('listitem')
+    await expect(cards).toHaveCount(3)
+    const edges = await cards.evaluateAll((items) =>
+      items.map((item) => {
+        const title = item.querySelector('b')!.getBoundingClientRect()
+        const link = item.querySelector('a')!.getBoundingClientRect()
+        return { titleLeft: title.left, linkLeft: link.left, linkBottom: link.bottom }
+      }),
+    )
+    for (const card of edges) expect(card.linkLeft).toBeCloseTo(card.titleLeft, 0)
+    for (const card of edges) expect(card.linkBottom).toBeCloseTo(edges[0]!.linkBottom, 0)
   })
 
   for (const variant of VARIANTS) {
@@ -403,6 +465,23 @@ test.describe('Contact page', () => {
         await expectTopic(page, variant.id, 'Support')
         await expect(confirmation(page)).toHaveCount(0)
         await expect(form(page).locator('[aria-invalid="true"]')).toHaveCount(0)
+      })
+
+      test('a good send at 375 px focuses the confirmation heading below the bar', async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 375, height: 800 })
+        await open(page, route)
+        await fillForm(page, VALUES)
+        await scrollSendUnderBar(page)
+        // The top of the form, where the heading will be, is out of sight when Send is pressed.
+        await expectUnderOrAboveBar(page, form(page))
+
+        await send(page).click()
+
+        await expect(sentHeading(page)).toBeFocused()
+        await expect(sentHeading(page)).toBeInViewport()
+        await expectWhollyBelowBar(page, sentHeading(page))
       })
 
       test('a double click on Send sends once', async ({ page }) => {

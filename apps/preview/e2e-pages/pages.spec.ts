@@ -94,6 +94,19 @@ test('the About page loads, marks About current and "Read our story" lands on th
     .toBe(true)
 })
 
+test("the Site nav's Contact link leads from About to the side-by-side layout", async ({
+  page,
+}) => {
+  await open(page, `${BASE}/about/`)
+  const nav = page.getByRole('navigation', { name: 'Site' })
+  // The link's href is `/contact`, which redirects to the first layout.
+  await nav.getByRole('link', { name: 'Contact', exact: true }).click()
+  await expect(page).toHaveURL(`${BASE}/contact/side-by-side/`)
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Talk to the people who build Kemo' }),
+  ).toBeVisible()
+})
+
 test('the Contact page redirects in the browser to the side-by-side layout', async ({ page }) => {
   await page.goto(`${BASE}/contact/`)
   await expect(page).toHaveURL(`${BASE}/contact/side-by-side/`)
