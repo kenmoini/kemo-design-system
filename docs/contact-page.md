@@ -211,7 +211,7 @@ label is a function. The validation messages belong to `contactSchema` and canno
 
 | Key                  | Default                                              | Where                                           |
 | -------------------- | ---------------------------------------------------- | ----------------------------------------------- |
-| `form`               | "Contact form"                                       | The form's name on the page (see "The form")    |
+| `form`               | "Contact form"                                       | The form's name; only `ContactPage` reads it    |
 | `topicCards`         | "What is it about?"                                  | The topic's label as radio cards                |
 | `topicSelect`        | "Topic"                                              | The topic's label as a select                   |
 | `name`               | "Name"                                               | Field label                                     |

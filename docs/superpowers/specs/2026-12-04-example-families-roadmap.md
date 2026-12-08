@@ -170,8 +170,8 @@ in its mockup session.
 | --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | 1   | About                     | `/about` (one layout): story, values, stats, team, timeline, CTA                                                                                           | `SiteLayout` mobile menu, sticky header, columned footer; `components/marketing` (Hero, FeatureGrid, StatsBand, LogoCloud, Testimonial, TeamGrid, CtaBand) | image, carousel                                                           |
 | 2   | Contact                   | `/contact/[variant]`, two layouts (side by side, self-service first): form (topic, message), hubs, channels, shortcuts, FAQ, failure and sent states       | `RadioCardField` (forms), `FaqAccordion` (marketing); uses `components/forms` and `emailSchema`                                                            | radio-card-group, accordion                                               |
-| 3   | Careers                   | `/careers/[variant]`, `/careers/[variant]/[job]`: openings with filters, job page, apply form                                                              | `FileField` (file-upload form field)                                                                                                                       | file-upload                                                               |
-| 4   | Pricing                   | public `/pricing/[variant]`: plans, monthly/annual, comparison, FAQ. Console `/billing`: current plan, usage, change-plan dialog, payment method, invoices | `lib/money`, `PlanCard`, `ComparisonTable`, FAQ accordion                                                                                                  | accordion, slider                                                         |
+| 3   | Careers                   | `/careers/[variant]`, `/careers/[variant]/[job]`: openings with filters, job page, apply form                                                              | `FileField` (file-upload form field); lifts Contact's private send helper and failure alert into shared form pieces                                        | file-upload                                                               |
+| 4   | Pricing                   | public `/pricing/[variant]`: plans, monthly/annual, comparison, FAQ. Console `/billing`: current plan, usage, change-plan dialog, payment method, invoices | `lib/money`, `PlanCard`, `ComparisonTable`; reuses `FaqAccordion` (built with Contact)                                                                     | accordion, slider                                                         |
 | 5   | Docs                      | `/docs/[...slug]` and `/console/docs/[...slug]`: sidebar tree, article, on-this-page, previous/next, search dialog, version picker, copy-code              | `lib/markdown` (Markdown to `Prose`), `Prose` additions and highlighted code blocks, `NavTree`, `SearchDialog`                                             | collapsible, clipboard, combobox; Markdown parser, Lezer language parsers |
 | 6   | Editor                    | `/editor`: Markdown and HTML modes, Code / Split / Live toggle, draggable divider, syntax toolbar, draft and save, counts                                  | `widgets/code-editor` `CodeEditor` (generalised from `YamlEditor`; `YamlEditor` composes it), `SplitPane`, `SandboxedHtml`                                 | splitter, toggle-group; `@codemirror/lang-markdown`, `lang-html`          |
 | 7   | Storefront                | public `/shop`, `/shop/c/[category]`, `/shop/p/[slug]`, cart drawer, `/shop/cart`. Console `/orders`, `/orders/[id]`                                       | `CardGrid` + `FilterRail`, `Rating`, `QuantityStepper`, `OrderSummary`, cart reducer pattern                                                               | carousel, rating-group, hover-card                                        |
@@ -420,3 +420,59 @@ Phase 1 (About) landed on 2026-12-06 and 2026-12-07 (commits `83b175d..c427e64`,
   - Implementers skipped the failing-test-first step in three tasks; the reviews then found the cases their
     tests missed. Dispatches now say to keep the failing output, and reviewers judge each test by whether
     it would fail if its requirement broke.
+
+## Changes made during the Phase 2 build (they override the text above)
+
+Phase 2 (Contact) landed on 2026-12-07 and 2026-12-08 (commits `268cdd9..70ebdb3`, then this section; spec
+`docs/superpowers/specs/2026-12-07-contact-page-design.md`, plan
+`docs/superpowers/plans/2026-12-07-contact-page.md`). The page is at `/contact/[variant]`, its guide is
+`docs/contact-page.md`, and the leftovers are known-issues rows N1 to N12, T9 and T10.
+
+- **Contact has two layouts** (the owner's choice from three mockups): `side-by-side` (the form beside the
+  channels and hubs, the topic as radio cards) and `self-service` (shortcut cards and an FAQ first, the
+  topic as a select). Both use one `ContactForm`.
+- **Two shared pieces arrived early.** `RadioCardField` (`components/forms`) is the form field on Park's
+  radio-card-group. `FaqAccordion` (`components/marketing`) was planned for Pricing and was built here;
+  Pricing reuses it.
+- **The contact form keeps two things private that the next form should lift.** Its send helper (a
+  synchronous one-send guard, the host's sentence as the failure text, a sent state) stands beside the
+  shared `useFormSubmit`, and its failure alert (a focused `role="group"` named by its message, not
+  `role="alert"`) stands beside the shared `FormAlert`. The shared pair could not give the form its own
+  failure sentence, a confirmation, or a fresh focus target when the same failure repeats. The Careers
+  apply form needs the same three things: lift both into `components/forms` there (N7), and try the
+  focused-group alert in a real screen reader before copying it (N12).
+- **A form on a page with a pinned bar:** failure moves focus to the alert, success moves it to the
+  confirmation's heading, "Send another" moves it to the first field, and each lands below the bar
+  (`scroll-padding-top` from Phase 1). The form is a named landmark (`aria-label` or `aria-labelledby`);
+  only the confirmation's sentences are a `role="status"` region, because focus already announces the
+  heading.
+- **A host keys the page on what it reads from the URL.** `defaultTopic` is read once, when the form
+  mounts. The preview reads `?topic=` with `useSearchParams` inside `Suspense` and keys the page on it, so
+  the static export works; a real host reads `searchParams` on the server.
+- **A nav item in the preview's site chrome is current on its own path and on paths under it** (`/contact`
+  on `/contact/self-service`). `/careers` is the last route the chrome links to that does not exist; the
+  `SiteLink` wrapper and row M1 go when Careers lands.
+- **Field error text and invalid borders are `red.11` in the light theme** (5.1:1; `red.9` was 3.9:1),
+  system-wide, with a contrast test in `theme.test.ts`. Dark keeps `red.9` (4.8:1 on `gray.1`; it would
+  fall below 4.5:1 on a raised dark surface).
+- **Public names are family-prefixed** (`CONTACT_MESSAGE_MAX`, not `MESSAGE_MAX`): the guard tests never
+  drop a name once it is pushed, so a generic one is renamed before the phase closes.
+- **Lessons for every later phase:**
+  - Zag names a radio card by its item text alone; a description must be tied by hand
+    (`aria-describedby` on the hidden input). A helper under a radio group is read once, on entry: a
+    message that changes with the choice needs a live region.
+  - A grid item that spans several `auto` rows spreads its extra height across them; make the last
+    spanned row `1fr`. A responsive alignment meant for one breakpoint must be written as a responsive
+    value, not as one unconditional prop. Neither shows in jsdom: pin layout rules with geometry
+    assertions in the e2e suite, not with generated class names.
+  - A test of "sends once" that only counts confirmations passes with the guard removed; count the sends.
+    A test of "lands below the bar" passes when the browser centres an off-screen element by itself;
+    start with the element under the bar.
+  - A guide's advice to "throw or reject" needs the host's real traps beside it: `fetch` resolves on a
+    500, and a production build replaces a thrown server error's message.
+  - The gallery's November shots no longer re-capture byte-identical (T10). The proof that a phase changed
+    no existing page is a comparison with a same-day capture of the pre-phase commit.
+  - The preview's typecheck reads the route types of the last build; run `pnpm build` after
+    `make pages-e2e` (T9).
+  - A subagent that starts a long suite in the background and hands back early leaves the port busy; the
+    controller waits for it before running anything on the same port.
