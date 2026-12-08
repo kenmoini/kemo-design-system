@@ -143,6 +143,7 @@ const PUBLIC = [
   'ProviderButtons',
   'QuickActions',
   'REACTION_EMOJI',
+  'RadioCardField',
   'RadioCardGroup',
   'RadioField',
   'RadioGroup',

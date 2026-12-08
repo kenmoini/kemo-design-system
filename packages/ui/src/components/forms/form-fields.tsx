@@ -81,7 +81,8 @@ export function useRefocusAfter(ref: RefObject<HTMLElement | null>, pending: boo
   }, [pending, ref])
 }
 
-function FieldMessages({ helper, error }: { helper?: ReactNode; error?: string }) {
+/** The helper and error lines under a field; shared with the other field files in this folder. */
+export function FieldMessages({ helper, error }: { helper?: ReactNode; error?: string }) {
   return (
     <>
       {helper ? <Field.HelperText>{helper}</Field.HelperText> : null}

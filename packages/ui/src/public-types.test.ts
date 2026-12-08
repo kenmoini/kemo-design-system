@@ -197,6 +197,8 @@ import type {
   ProviderButtonsProps,
   PvcRef,
   QuickActionsProps,
+  RadioCardFieldProps,
+  RadioCardOption,
   RadioFieldProps,
   RankedBarsProps,
   Reaction,
