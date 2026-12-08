@@ -16,11 +16,18 @@ export interface ContactTopic {
 }
 
 export interface ContactFormProps {
-  /** The topics to choose from; with none there is no topic control and `topic` is sent as `''`. */
+  /**
+   * The topics to choose from; with none there is no topic control and `topic` is sent as `''`.
+   * One is always chosen: if the list changes and no longer holds the chosen topic, the first is
+   * chosen. (`defaultTopic` is read on mount only, so it does not pick again.)
+   */
   topics: ContactTopic[]
   /** `cards`: a radio card group. `select`: a select. */
   topicControl: 'cards' | 'select'
-  /** The topic chosen at first, when it names one of `topics`; otherwise the first. Read on mount. */
+  /**
+   * The topic chosen at first, when it names one of `topics`; otherwise the first. Read on mount
+   * only: changing it later does not move the choice.
+   */
   defaultTopic?: string
   /**
    * Receives the trimmed values. Resolve to show the confirmation; reject to keep everything typed

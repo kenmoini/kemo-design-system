@@ -1,6 +1,6 @@
 'use client'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckIcon } from 'lucide-react'
+import { CheckIcon, CircleAlertIcon } from 'lucide-react'
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   type Control,
@@ -11,14 +11,9 @@ import {
 } from 'react-hook-form'
 import { css } from '../../../styled-system/css'
 import { Box, Stack, styled } from '../../../styled-system/jsx'
-import {
-  FormError,
-  SelectField,
-  TextareaField,
-  TextField,
-} from '../../components/forms/form-fields'
+import { SelectField, TextareaField, TextField } from '../../components/forms/form-fields'
 import { RadioCardField } from '../../components/forms/radio-card-field'
-import { Button, Heading, Text } from '../../components/ui'
+import { Alert, Button, Heading, Icon, Text } from '../../components/ui'
 import { type ContactLabels, contactLabels } from './content'
 import { contactSchema, type ContactValues, MESSAGE_MAX } from './schemas'
 import type { ContactFormProps, ContactTopic } from './types'
@@ -64,9 +59,12 @@ const summaryRow = css({
   textStyle: 'sm',
 })
 
-/** `defaultTopic` when it names a topic, otherwise the first; `''` without topics. */
-function startingTopic(topics: ContactTopic[], defaultTopic?: string) {
-  return topics.some((topic) => topic.id === defaultTopic) ? defaultTopic! : (topics[0]?.id ?? '')
+// Focusable from script only, so no ring; kept clear of the sticky bar when scrolled to.
+const failureBox = css({ scrollMarginTop: '4', outline: 'none' })
+
+/** `id` when it names one of `topics`, otherwise the first topic's; `''` without topics. */
+function chosenTopicId(topics: ContactTopic[], id?: string) {
+  return topics.some((topic) => topic.id === id) ? id! : (topics[0]?.id ?? '')
 }
 
 /**
@@ -96,7 +94,7 @@ export function ContactForm({
   const words = { ...contactLabels, ...labels }
   // The next form's starting topic, and whether it takes focus (after "Send another message").
   const [draft, setDraft] = useState(() => ({
-    topic: startingTopic(topics, defaultTopic),
+    topic: chosenTopicId(topics, defaultTopic),
     focusName: false,
   }))
   const [sent, setSent] = useState<ContactValues | null>(null)
@@ -160,7 +158,10 @@ function ContactFields({
     mode: 'onSubmit',
     reValidateMode: 'onChange',
   })
-  const topicId = useWatch({ control, name: 'topic' })
+  // One topic is always chosen: when the host swaps `topics` for a list without the form's value,
+  // the first is shown and sent until the visitor picks another.
+  const formTopic = useWatch({ control, name: 'topic' })
+  const topicId = chosenTopicId(topics, formTopic)
   const chosen = topics.find((topic) => topic.id === topicId)
   const cardOptions = useMemo(
     () => topics.map(({ id, label, description }) => ({ value: id, label, description })),
@@ -172,11 +173,24 @@ function ContactFields({
   )
   const replyId = useId()
 
-  // Each rejection gets a new id, so the alert remounts: announced and focused again even when
-  // the message repeats.
+  // A screen-reader user arrowing between cards hears each radio, not the group's description, so
+  // the note of a card the visitor picks is also put, as plain text, in a polite live region. Only
+  // for cards (the select's trigger reads its new note when focus returns to it) and only for the
+  // visitor's choice: not on load, and not when the host swaps the list.
+  const noteRef = useRef<HTMLSpanElement>(null)
+  const announceFor = useRef<string | null>(null)
+  const [announcement, setAnnouncement] = useState('')
+  useEffect(() => {
+    if (announceFor.current !== topicId) return
+    announceFor.current = null
+    setAnnouncement(noteRef.current?.textContent ?? '')
+  }, [topicId])
+  const note = chosen?.note ? <span ref={noteRef}>{chosen.note}</span> : undefined
+
+  // Each rejection gets a new id, so the alert is a new node: focused again even when the message
+  // repeats.
   const [failure, setFailure] = useState<{ message: string; id: number } | null>(null)
   const failures = useRef(0)
-  const alertRef = useRef<HTMLDivElement>(null)
   // A send that settles after the form has gone (unmounted, or replaced) must not touch it.
   const mounted = useRef(false)
   const busy = useRef(false)
@@ -192,26 +206,21 @@ function ContactFields({
     if (focusName) setFocus('name')
   }, [focusName, setFocus])
 
-  // On a phone the top of the form is off screen when Send is pressed: bring the alert into view
-  // and give it focus, so it is seen and heard. jsdom has no `scrollIntoView`.
-  useEffect(() => {
-    const alert = alertRef.current
-    if (!failure || !alert) return
-    alert.scrollIntoView?.({ block: 'nearest' })
-    alert.focus({ preventScroll: true })
-  }, [failure])
-
+  // The house forms pass the host's callback through `useFormSubmit`; this form does the same work
+  // itself because it also needs: a "sent" state, `labels.failed` (not the shared generic sentence)
+  // for a rejection without a message, no state set after an unmount, and an id per rejection.
   async function send(values: ContactValues) {
     setFailure(null)
+    const sending = { ...values, topic: chosenTopicId(topics, values.topic) }
     try {
-      await onSubmit(values)
+      await onSubmit(sending)
     } catch (cause) {
       if (!mounted.current) return
       failures.current += 1
       setFailure({ message: rejectionMessage(cause) ?? labels.failed, id: failures.current })
       return
     }
-    if (mounted.current) onSent(values)
+    if (mounted.current) onSent(sending)
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -230,12 +239,7 @@ function ContactFields({
   return (
     <form noValidate onSubmit={submit}>
       <Stack gap="4">
-        {failure ? (
-          // The shared alert takes no ref or tabIndex: this box takes focus for it.
-          <Box key={failure.id} ref={alertRef} tabIndex={-1} outline="none" scrollMarginTop="4">
-            <FormError message={failure.message} />
-          </Box>
-        ) : null}
+        {failure ? <FailureAlert key={failure.id} message={failure.message} /> : null}
         {topics.length > 0 ? (
           <Controller
             control={control}
@@ -245,24 +249,31 @@ function ContactFields({
                 <RadioCardField
                   label={labels.topicCards}
                   options={cardOptions}
-                  value={field.value}
-                  onChange={field.onChange}
-                  helper={chosen?.note}
+                  value={topicId}
+                  onChange={(value) => {
+                    announceFor.current = value
+                    field.onChange(value)
+                  }}
+                  helper={note}
                 />
               ) : (
                 <SelectField
                   ref={field.ref}
                   label={labels.topicSelect}
                   options={selectOptions}
-                  value={field.value}
+                  value={topicId}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
-                  helper={chosen?.note}
+                  helper={note}
                 />
               )
             }
           />
         ) : null}
+        {/* Out of the flow (visually hidden), so it adds no gap. */}
+        <styled.div srOnly aria-live="polite">
+          {announcement}
+        </styled.div>
         <div className={pair}>
           <TextField
             label={labels.name}
@@ -305,6 +316,42 @@ function ContactFields({
         </div>
       </Stack>
     </form>
+  )
+}
+
+/**
+ * The failure at the top of the form: Park's alert, bordered in the error palette (the playback's
+ * red box). On mount it scrolls into view and takes focus, since on a phone the top of the form is
+ * off screen when Send is pressed. Focus is the announcement, so it is not a `role="alert"` (that
+ * would read the message a second time). It is a group named by its message, so focus reads the
+ * message once in every screen reader, whereas an unnamed focused `div` is read inconsistently.
+ */
+function FailureAlert({ message }: { message: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const textId = useId()
+  useEffect(() => {
+    // jsdom (and very old browsers) have no `scrollIntoView`.
+    ref.current?.scrollIntoView?.({ block: 'nearest' })
+    ref.current?.focus({ preventScroll: true })
+  }, [])
+  return (
+    <Alert.Root
+      ref={ref}
+      status="error"
+      variant="surface"
+      role="group"
+      aria-labelledby={textId}
+      tabIndex={-1}
+      className={failureBox}
+    >
+      {/* Park's indicator draws the info glyph whatever the status, so this draws its own. */}
+      <Icon aria-hidden="true">
+        <CircleAlertIcon />
+      </Icon>
+      <Alert.Content>
+        <Alert.Description id={textId}>{message}</Alert.Description>
+      </Alert.Content>
+    </Alert.Root>
   )
 }
 

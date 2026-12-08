@@ -12,6 +12,10 @@ const SUPPORT_NOTE =
 const SECURITY_NOTE =
   'Please do not put the details of a vulnerability in this form. Write to security@kemo.example and we will send an encryption key.'
 
+/** The note shown under the topic control (the live region, which repeats its words, is left out). */
+const shownNote = (text: string) =>
+  screen.queryByText(text, { ignore: '[aria-live], script, style' })
+
 /** Renders the form with the four topics as cards; `onSubmit` is a resolving mock unless given. */
 function renderForm(props: Partial<ContactFormProps> = {}) {
   const onSubmit = vi.fn<ContactFormProps['onSubmit']>()
@@ -30,14 +34,22 @@ const sendButton = () => screen.getByRole('button', { name: 'Send message' })
 const formOf = () => nameBox().closest('form')!
 
 /**
- * The box that takes focus for the alert: the alert itself or the nearest script-focusable element
- * around it (the shared alert takes no `tabIndex`). It holds no field.
+ * The form's failure alert: a group named by its own message, so focus on it reads the message once.
+ * It is not a `role="alert"` (focus is the announcement), and it holds no field.
  */
-function alertBox(alert: HTMLElement) {
-  const box = alert.closest<HTMLElement>('[tabindex="-1"]')
-  expect(box).not.toBeNull()
-  expect(box).not.toContainElement(nameBox())
-  return box
+async function findAlert(message: string) {
+  const alert = await screen.findByRole('group', { name: message })
+  expect(alert).toHaveTextContent(message)
+  expect(alert).not.toContainElement(nameBox())
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  return alert
+}
+
+/** The form's visually hidden polite region, which announces a topic's note as it is chosen. */
+function liveRegion() {
+  const regions = formOf().querySelectorAll('[aria-live="polite"]')
+  expect(regions).toHaveLength(1)
+  return regions[0]!
 }
 
 const precedes = (a: Element, b: Element) =>
@@ -103,16 +115,16 @@ describe('ContactForm topic', () => {
   it('cards: the reply beside Send and the note under the cards follow the chosen topic', async () => {
     const { user } = renderForm()
     const group = screen.getByRole('radiogroup', { name: 'What is it about?' })
-    expect(screen.queryByText(SUPPORT_NOTE)).not.toBeInTheDocument()
+    expect(shownNote(SUPPORT_NOTE)).not.toBeInTheDocument()
     expect(sendButton()).toHaveAccessibleDescription('Sales replies within one working day.')
 
     await user.click(screen.getByRole('radio', { name: 'Support' }))
-    expect(screen.getByText(SUPPORT_NOTE)).toBeInTheDocument()
+    expect(shownNote(SUPPORT_NOTE)).toBeVisible()
     expect(group).toHaveAccessibleDescription(SUPPORT_NOTE)
     expect(sendButton()).toHaveAccessibleDescription('Support replies within four working hours.')
 
     await user.click(screen.getByRole('radio', { name: 'Security' }))
-    expect(screen.queryByText(SUPPORT_NOTE)).not.toBeInTheDocument()
+    expect(shownNote(SUPPORT_NOTE)).not.toBeInTheDocument()
     expect(group).toHaveAccessibleDescription(SECURITY_NOTE)
     expect(screen.getByRole('link', { name: 'security@kemo.example' })).toHaveAttribute(
       'href',
@@ -157,6 +169,46 @@ describe('ContactForm topic', () => {
     expect(onSubmit.mock.calls[0]![0].topic).toBe('security')
   })
 
+  it('with one topic, shows it chosen in the select and sends it', async () => {
+    const { user, onSubmit } = renderForm({ topics: [testTopics[2]!], topicControl: 'select' })
+    expect(screen.getByRole('combobox', { name: 'Topic' })).toHaveTextContent('Security')
+    expect(screen.getByText('Security replies within four hours.')).toBeInTheDocument()
+    await fill(user)
+    await user.click(sendButton())
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]![0].topic).toBe('security')
+  })
+
+  it('chooses the first topic again when the host swaps the list for one without the chosen topic', async () => {
+    const { user, onSubmit, rerender } = renderForm({ defaultTopic: 'security' })
+    const swap = (topics: ContactFormProps['topics']) =>
+      rerender(<ContactForm topics={topics} topicControl="cards" onSubmit={onSubmit} />)
+
+    swap([testTopics[1]!, testTopics[3]!])
+    expect(screen.getByRole('radio', { name: 'Support' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Something else' })).not.toBeChecked()
+    expect(screen.getByText('Support replies within four working hours.')).toBeInTheDocument()
+    expect(shownNote(SUPPORT_NOTE)).toBeVisible()
+    // The host changed the list, not the visitor: nothing is announced.
+    await act(async () => {})
+    expect(liveRegion().textContent).toBe('')
+    await fill(user)
+    await user.click(sendButton())
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]![0].topic).toBe('support')
+  })
+
+  it('sends an empty topic when the host swaps the list for none', async () => {
+    const { user, onSubmit, rerender } = renderForm({ defaultTopic: 'security' })
+    rerender(<ContactForm topics={[]} topicControl="cards" onSubmit={onSubmit} />)
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+    expect(screen.queryByText(/replies within/)).not.toBeInTheDocument()
+    await fill(user)
+    await user.click(sendButton())
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]![0].topic).toBe('')
+  })
+
   it('with no topics, has no topic control and no reply line, and sends an empty topic', async () => {
     for (const topicControl of ['cards', 'select'] as const) {
       const { user, onSubmit, unmount } = renderForm({ topics: [], topicControl })
@@ -170,6 +222,42 @@ describe('ContactForm topic', () => {
       expect(onSubmit.mock.calls[0]![0].topic).toBe('')
       unmount()
     }
+  })
+})
+
+describe('ContactForm topic note announcement', () => {
+  it('cards: announces the note of a topic the visitor chooses, as plain text, and clears it for one without', async () => {
+    const { user } = renderForm()
+    expect(liveRegion().textContent).toBe('')
+
+    await user.click(screen.getByRole('radio', { name: 'Security' }))
+    await waitFor(() => expect(liveRegion().textContent).toBe(SECURITY_NOTE))
+    // The note's link stays under the cards only; the region holds its words.
+    expect(liveRegion().querySelector('a')).toBeNull()
+    expect(screen.getAllByRole('link', { name: 'security@kemo.example' })).toHaveLength(1)
+
+    await user.click(screen.getByRole('radio', { name: 'Support' }))
+    await waitFor(() => expect(liveRegion().textContent).toBe(SUPPORT_NOTE))
+
+    await user.click(screen.getByRole('radio', { name: 'Sales' }))
+    await waitFor(() => expect(liveRegion().textContent).toBe(''))
+  })
+
+  it('cards: announces nothing on load, a defaultTopic with a note included', async () => {
+    renderForm({ defaultTopic: 'security' })
+    expect(screen.getByRole('link', { name: 'security@kemo.example' })).toBeInTheDocument()
+    await act(async () => {})
+    expect(liveRegion().textContent).toBe('')
+  })
+
+  it('select: announces nothing, because the trigger reads its note when focus returns to it', async () => {
+    const { user } = renderForm({ topicControl: 'select' })
+    const trigger = screen.getByRole('combobox', { name: 'Topic' })
+    await user.click(trigger)
+    await user.click(await screen.findByRole('option', { name: 'Security' }))
+    await waitFor(() => expect(trigger).toHaveFocus())
+    expect(trigger).toHaveAccessibleDescription(SECURITY_NOTE)
+    expect(liveRegion().textContent).toBe('')
   })
 })
 
@@ -343,15 +431,17 @@ describe('ContactForm sending', () => {
     await fill(user, { company: 'Northwind' })
     await user.click(sendButton())
 
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent(
+    const alert = await findAlert(
       'We could not send your message. Nothing was lost: try again, or write to sales@kemo.example.',
     )
+    // The playback's bordered red box: Park's alert, surface variant, error palette.
+    expect(alert).toHaveClass('alert__root--variant_surface', 'alert__root--status_error')
     // At the top of the form, before the topic control.
     expect(precedes(alert, screen.getByRole('radiogroup'))).toBe(true)
-    await waitFor(() => expect(alertBox(alert)).toHaveFocus())
+    await waitFor(() => expect(alert).toHaveFocus())
+    expect(alert).toHaveAttribute('tabindex', '-1')
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
-    expect(scrollIntoView.mock.contexts[0]).toBe(alertBox(alert))
+    expect(scrollIntoView.mock.contexts[0]).toBe(alert)
 
     expect(screen.getByRole('radio', { name: 'Security' })).toBeChecked()
     expect(nameBox()).toHaveValue('Priya Raman')
@@ -369,19 +459,30 @@ describe('ContactForm sending', () => {
     const { user } = renderForm({ onSubmit })
     await fill(user)
     await user.click(sendButton())
-    const first = await screen.findByRole('alert')
-    expect(first).toHaveTextContent('We could not send your message. Try again.')
-    await waitFor(() => expect(alertBox(first)).toHaveFocus())
+    const first = await findAlert('We could not send your message. Try again.')
+    await waitFor(() => expect(first).toHaveFocus())
 
     await user.click(nameBox())
     await user.click(sendButton())
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2))
-    await waitFor(() => expect(alertBox(screen.getByRole('alert'))).toHaveFocus())
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'We could not send your message. Try again.',
-    )
-    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    await waitFor(() => expect(first).not.toBeInTheDocument())
+    // A new node, so focus moves to it again even though the message is the same.
+    const second = await findAlert('We could not send your message. Try again.')
+    expect(second).not.toBe(first)
+    await waitFor(() => expect(second).toHaveFocus())
+    expect(screen.getAllByRole('group', { name: /could not send/ })).toHaveLength(1)
     expect(scrollIntoView).toHaveBeenCalledTimes(2)
+  })
+
+  it('a rejection with a plain string shows the string', async () => {
+    const onSubmit = vi
+      .fn<ContactFormProps['onSubmit']>()
+      .mockRejectedValueOnce('The team is offline until Monday.')
+    const { user } = renderForm({ onSubmit })
+    await fill(user)
+    await user.click(sendButton())
+    const alert = await findAlert('The team is offline until Monday.')
+    await waitFor(() => expect(alert).toHaveFocus())
   })
 
   it('a resolution shows the confirmation, with focus on its heading', async () => {
@@ -413,6 +514,31 @@ describe('ContactForm sending', () => {
     expect(within(status).getByRole('button', { name: 'Send another message' })).toBeInTheDocument()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
+  it('without topics, the confirmation has no reply sentence and no Topic row', async () => {
+    const { user } = renderForm({ topics: [] })
+    await fill(user, { message: 'We run forty services.' })
+    await user.click(sendButton())
+
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Message sent' })
+    await waitFor(() => expect(heading).toHaveFocus())
+    const status = screen.getByRole('status')
+    expect(within(status).getByText('Thanks, Priya.')).toBeInTheDocument()
+    expect(
+      within(status).getByText('We will write to priya@northwind.example.'),
+    ).toBeInTheDocument()
+    expect(within(status).queryByText(/repl/)).not.toBeInTheDocument()
+    expect(
+      within(status)
+        .getAllByRole('term')
+        .map((t) => t.textContent),
+    ).toEqual(['Message'])
+    expect(
+      within(status)
+        .getAllByRole('definition')
+        .map((d) => d.textContent),
+    ).toEqual(['We run forty services.'])
   })
 
   it('"Send another message" brings back an empty form with the same topic and focus on Name', async () => {
@@ -448,7 +574,10 @@ describe('ContactForm sending', () => {
     ['resolves', (send: ReturnType<typeof deferred>) => send.resolve()],
     ['rejects', (send: ReturnType<typeof deferred>) => send.reject(new Error('Too late'))],
   ])(
-    'a send that %s after the form has unmounted changes nothing and logs nothing',
+    // What this proves: no console error (the shared setup fails the test on one) and nothing
+    // thrown. A state update on an unmounted tree is silent in React 19, so the `mounted` guard
+    // itself cannot be observed here.
+    'logs no error when a send %s after the form has unmounted',
     async (_, settle) => {
       const send = deferred()
       const onSubmit = vi.fn(() => send.promise)
@@ -461,9 +590,20 @@ describe('ContactForm sending', () => {
       await act(async () => {
         await new Promise((done) => setTimeout(done, 0))
       })
-      expect(scrollIntoView).not.toHaveBeenCalled()
     },
   )
+})
+
+describe('ContactForm sending where scrollIntoView does not exist', () => {
+  it('still shows and focuses the alert on a rejection, without throwing', async () => {
+    expect('scrollIntoView' in HTMLElement.prototype).toBe(false)
+    const onSubmit = vi.fn<ContactFormProps['onSubmit']>().mockRejectedValueOnce(new Error('Down'))
+    const { user } = renderForm({ onSubmit })
+    await fill(user)
+    await user.click(sendButton())
+    const alert = await findAlert('Down')
+    await waitFor(() => expect(alert).toHaveFocus())
+  })
 })
 
 describe('ContactForm labels', () => {
