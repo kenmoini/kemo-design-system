@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react'
+import { css } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
 import * as Accordion from '../ui/accordion'
+
+// A rule above the first question as well as under each, and the questions at medium weight: the
+// synced recipe draws only the rules under them, and its semibold competes with the heading above.
+const list = css({ borderTopWidth: '1px' })
+const question = css({ fontWeight: 'medium' })
 
 export interface FaqItem {
   question: string
@@ -21,11 +27,11 @@ export function FaqAccordion({ items, defaultOpen = 0 }: FaqAccordionProps) {
   if (items.length === 0) return null
   const open = defaultOpen !== null && defaultOpen >= 0 && defaultOpen < items.length
   return (
-    <Accordion.Root collapsible defaultValue={open ? [String(defaultOpen)] : []}>
+    <Accordion.Root collapsible defaultValue={open ? [String(defaultOpen)] : []} className={list}>
       {items.map((item, index) => (
         <Accordion.Item key={`${index}-${item.question}`} value={String(index)}>
           <styled.h3 m="0" fontSize="inherit" fontWeight="inherit">
-            <Accordion.ItemTrigger>
+            <Accordion.ItemTrigger className={question}>
               {item.question}
               <Accordion.ItemIndicator />
             </Accordion.ItemTrigger>

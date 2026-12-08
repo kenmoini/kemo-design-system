@@ -272,6 +272,12 @@ describe('ContactForm validation', () => {
     expect(messageBox()).toHaveAttribute('placeholder', 'What should we know?')
   })
 
+  it('draws the message four rows tall and Send as the large button, as the playback does', () => {
+    renderForm()
+    expect(messageBox()).toHaveAttribute('rows', '4')
+    expect(sendButton()).toHaveClass('button--size_lg')
+  })
+
   it('validates nothing before the first Send', async () => {
     const { user } = renderForm()
     await user.type(emailBox(), 'priya@kemo')

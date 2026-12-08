@@ -81,6 +81,12 @@ describe('FaqAccordion', () => {
     expect(screen.getByRole('link', { name: 'invite them' })).toHaveAttribute('href', '/team')
   })
 
+  it('draws the questions at medium weight under a rule above the first, as the playback does', () => {
+    const { container } = render(<FaqAccordion items={items} />)
+    for (const button of screen.getAllByRole('button')) expect(button).toHaveClass('fw_medium')
+    expect(container.firstElementChild).toHaveClass('bd-t-w_1px')
+  })
+
   it('renders nothing for an empty list', () => {
     const { container } = render(<FaqAccordion items={[]} />)
     expect(container).toBeEmptyDOMElement()

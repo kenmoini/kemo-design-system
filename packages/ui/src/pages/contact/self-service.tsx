@@ -35,7 +35,7 @@ export function SelfService({ content, form, linkComponent }: SelfServiceProps) 
             mt="7"
             display="grid"
             gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' }}
-            gap={{ base: '2', md: '3' }}
+            gap="3"
           >
             {shortcuts.map((card, index) => (
               <styled.li

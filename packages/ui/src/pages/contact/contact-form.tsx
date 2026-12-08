@@ -307,6 +307,7 @@ function ContactFields({
           ) : null}
           <Button
             type="submit"
+            size="lg"
             loading={isSubmitting}
             loadingText={labels.sending}
             aria-describedby={chosen ? replyId : undefined}
@@ -376,7 +377,7 @@ function MessageField({
     <TextareaField
       label={labels.message}
       required
-      rows={5}
+      rows={4}
       placeholder={labels.messagePlaceholder}
       error={error}
       helper={length >= COUNT_FROM ? labels.count(length, MESSAGE_MAX) : undefined}
