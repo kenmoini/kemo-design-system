@@ -25,6 +25,7 @@ export function SideBySide({ content, form, linkComponent }: SideBySideProps) {
       <styled.div
         display="grid"
         gridTemplateColumns={{ base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) minmax(0, 1.15fr)' }}
+        gridTemplateRows={{ lg: 'auto auto 1fr' }}
         columnGap="10"
         alignItems="start"
       >

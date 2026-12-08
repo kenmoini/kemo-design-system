@@ -17,8 +17,7 @@ const actionLink = css({
   focusVisibleRing: 'outside',
 })
 
-const isPlainHref = (href: string) =>
-  href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('http')
+const isPlainHref = (href: string) => /^(mailto:|tel:|https?:)/i.test(href)
 
 /**
  * A text link. `mailto:`, `tel:` and absolute URLs are plain anchors; any other href is a site path

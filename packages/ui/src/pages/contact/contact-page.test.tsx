@@ -82,6 +82,16 @@ describe('ContactPage side by side', () => {
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 
+  it('from lg the grid gives the last spanned row the spare height, so the start column packs', () => {
+    renderPage('side-by-side')
+    const grid = screen.getByRole('textbox', { name: 'Name' }).closest('form')!.parentElement!
+      .parentElement!
+    expect(grid.className).toContain('lg:grid-tr_auto_auto_1fr')
+    const card = grid.children[1]!
+    expect(card.className).toContain('lg:grid-row-end_span_3')
+    expect(card.className).toContain('lg:grid-c_2')
+  })
+
   it('lists have role="list"', () => {
     renderPage('side-by-side')
     for (const list of document.querySelectorAll('main ul')) {
@@ -155,6 +165,40 @@ describe('omitted sections', () => {
     expect(screen.getByRole('textbox', { name: 'Name' })).toBeInTheDocument()
   })
 
+  it('a shortcut card centres on the phone grid and stretches as a column from md', () => {
+    renderPage('self-service')
+    const card = screen.getByRole('link', { name: 'Open the forum' }).closest('li')!
+    expect(card.className).toContain('ai_center')
+    expect(card.className).toContain('md:ai_stretch')
+    expect(card.className).toContain('md:d_flex')
+    expect(card.className).toContain('flex-d_column')
+    const description = within(card).getByText(/Other teams running Kemo/)
+    expect(description.className).toContain('flex_1')
+    expect(description.className).not.toContain('as_start')
+  })
+
+  it('empty shortcuts, FAQ and hubs lists leave their sections out, hub note included', () => {
+    renderPage(
+      'self-service',
+      {},
+      {
+        ...testContact,
+        shortcuts: [],
+        faq: { title: 'Before you write', items: [] },
+        hubs: { title: 'Where we are', items: [], note: 'Remote, with no office.' },
+      },
+    )
+    expect(h2s()).toEqual(['Still need us? Write to the team'])
+    expect(screen.queryByText('Remote, with no office.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Ask the community')).not.toBeInTheDocument()
+    expect(document.querySelectorAll('main ul')).toHaveLength(0)
+  })
+
+  it('a hubs note goes with its section when hubs is omitted', () => {
+    renderPage('side-by-side', {}, without('hubs'))
+    expect(screen.queryByText(/Rua do Alecrim/)).not.toBeInTheDocument()
+  })
+
   it('self-service without shortcuts draws no card list', () => {
     renderPage('self-service', {}, without('shortcuts'))
     expect(screen.queryByText('Ask the community')).not.toBeInTheDocument()
@@ -213,6 +257,24 @@ describe('links', () => {
       'href',
       'mailto:a@kemo.example',
     )
+  })
+
+  it('sends hash and relative hrefs through the link component, https as a plain anchor', () => {
+    const content: ContactContent = {
+      ...testContact,
+      channels: {
+        title: 'Or reach us directly',
+        items: [
+          { label: 'A', action: { label: 'hash', href: '#x' } },
+          { label: 'B', action: { label: 'rel', href: 'http-docs' } },
+          { label: 'C', action: { label: 'secure', href: 'https://kemo.example' } },
+        ],
+      },
+    }
+    renderPage('side-by-side', { chrome }, content)
+    expect(screen.getByRole('link', { name: 'hash' })).toHaveAttribute('data-host-link')
+    expect(screen.getByRole('link', { name: 'rel' })).toHaveAttribute('data-host-link')
+    expect(screen.getByRole('link', { name: 'secure' })).not.toHaveAttribute('data-host-link')
   })
 
   it('does the same for the shortcut cards', () => {

@@ -45,7 +45,7 @@ export function SelfService({ content, form, linkComponent }: SelfServiceProps) 
                 gridTemplateColumns={card.icon ? '2.25rem minmax(0, 1fr)' : 'minmax(0, 1fr)'}
                 columnGap="3"
                 rowGap="2"
-                alignItems="center"
+                alignItems={{ base: 'center', md: 'stretch' }}
                 bg="gray.surface.bg"
                 borderWidth="1px"
                 borderColor="border"
@@ -70,13 +70,7 @@ export function SelfService({ content, form, linkComponent }: SelfServiceProps) 
                 <styled.b textStyle="md" fontWeight="semibold">
                   {card.title}
                 </styled.b>
-                <styled.span
-                  textStyle="sm"
-                  color="fg.muted"
-                  flex="1"
-                  gridColumn="1 / -1"
-                  alignSelf="start"
-                >
+                <styled.span textStyle="sm" color="fg.muted" flex="1" gridColumn="1 / -1">
                   {card.description}
                 </styled.span>
                 <styled.span textStyle="sm" fontWeight="medium" gridColumn="1 / -1">
