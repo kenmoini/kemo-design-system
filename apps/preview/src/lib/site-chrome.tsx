@@ -8,11 +8,11 @@ import { useCurrentPath } from '@/lib/current-path'
 // The preview's company site: the chrome the About page (and Careers, Contact and Pricing after it)
 // shares. Its nav and footer list only pages that exist; each later family adds its own entries.
 
-// Linked before their families land (known issue M1). Next prefetches a link in view, and a
-// prefetch answered 404 logs a console error and holds the request open, so these are not
-// prefetched. Each comes off this list when its route exists; once both exist, this set and
-// `SiteLink` go, and the chrome passes Next's `Link` directly (as the spec has it).
-const unbuilt = new Set(['/careers', '/contact'])
+// Linked before its family lands (known issue M1). Next prefetches a link in view, and a prefetch
+// answered 404 logs a console error and holds the request open, so it is not prefetched. Once
+// `/careers` exists, this set and `SiteLink` go, and the chrome passes Next's `Link` directly (as
+// the spec has it).
+const unbuilt = new Set(['/careers'])
 
 /** Next's `Link`, without the prefetch of a route that does not exist yet. */
 function SiteLink(props: Omit<ComponentPropsWithRef<'a'>, 'href'> & { href: string }) {
@@ -23,6 +23,7 @@ const nav = [
   { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog' },
   { label: 'Community', href: '/forum' },
+  { label: 'Contact', href: '/contact' },
 ]
 
 const footerNav = [
@@ -43,6 +44,7 @@ const footerNav = [
   {
     title: 'Support',
     links: [
+      { label: 'Contact', href: '/contact' },
       { label: 'FAQ', href: '/faq' },
       { label: 'Community', href: '/forum' },
     ],
@@ -54,7 +56,12 @@ const legal = [
   { label: 'Terms', href: '#terms' },
 ]
 
-/** The company site's `SiteLayout` props, with the current page's nav link marked. */
+/** Whether `pathname` is `href` or a page under it: `/contact/self-service` is within `/contact`. */
+function isWithin(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+/** The company site's `SiteLayout` props, with the current section's nav link marked. */
 export function useSiteChrome(): SiteChrome {
   const pathname = useCurrentPath()
   return {
@@ -62,7 +69,7 @@ export function useSiteChrome(): SiteChrome {
     brand: 'Kemo',
     indexHref: '/',
     navLabel: 'Site',
-    nav: nav.map((item) => ({ ...item, current: item.href === pathname })),
+    nav: nav.map((item) => ({ ...item, current: isWithin(pathname, item.href) })),
     actions: (
       <LinkButton href="/login" linkComponent={SiteLink} variant="outline" size="sm">
         Sign in

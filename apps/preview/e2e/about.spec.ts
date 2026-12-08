@@ -290,6 +290,7 @@ test.describe('About page', () => {
     for (const group of ['Product', 'Company', 'Support']) {
       await expect(nav.getByText(group, { exact: true })).toBeVisible()
     }
+    await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact')
     await expect(footer.getByRole('list', { name: 'Legal' })).toBeVisible()
   })
 
@@ -349,6 +350,8 @@ test.describe('About page', () => {
       await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page')
       await expect(nav.getByRole('link', { name: 'Blog' })).toBeVisible()
       await expect(nav.getByRole('link', { name: 'Community' })).toBeVisible()
+      await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact')
+      await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
       await expect(menu.getByRole('link', { name: 'See open roles' })).toHaveAttribute(
         'href',
         '/careers',

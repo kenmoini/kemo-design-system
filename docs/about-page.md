@@ -283,20 +283,21 @@ autoplay, and a careers list or a contact form (those pages are their own famili
 
 `/about` (`apps/preview/src/app/about/page.tsx`) renders `AboutDemo`
 (`apps/preview/src/components/about/about-demo.tsx`): `AboutPage` with the preview's site chrome,
-the mock content, `careersHref="/careers"` and `contactHref="/contact"`. Neither route exists yet,
-so those buttons lead to the 404 page (M1). The preview panel lists the page as "About" under
-"Pages".
+the mock content, `careersHref="/careers"` and `contactHref="/contact"`. "Contact us" reaches the
+Contact page; `/careers` does not exist yet, so "See open roles" leads to the 404 page (M1). The
+preview panel lists the page as "About" under "Pages".
 
 - **The chrome** is `useSiteChrome()` in `apps/preview/src/lib/site-chrome.tsx`, the chrome the
   preview's company pages share: brand "Kemo" with `BrandMark` (`letter="K"`, `tone="current"`),
-  the nav About, Blog and Community (the forum), with the current page marked through
-  `useCurrentPath`; an outline "Sign in" to `/login` from `md` (`actionsFrom="md"`); in the phone
-  menu a solid "See open roles" above an outline "Sign in"; footer groups Product (Console,
-  Components), Company (About, Blog) and Support (FAQ, Community); a tagline; the legal links
-  Privacy and Terms (`#privacy`, `#terms`); `footerTone="dark"`, `contained` and `year={2026}`.
-  Its `linkComponent` is `SiteLink`, Next's `Link` without the prefetch of `/careers` and
-  `/contact`, since a prefetch answered 404 logs a console error. The nav and the footer list only
-  pages that exist.
+  the nav About, Blog, Community (the forum) and Contact, with the current section marked through
+  `useCurrentPath` (a link is current on its own path and on the paths under it, so Contact is
+  marked on both Contact layouts); an outline "Sign in" to `/login` from `md`
+  (`actionsFrom="md"`); in the phone menu a solid "See open roles" above an outline "Sign in";
+  footer groups Product (Console, Components), Company (About, Blog) and Support (Contact, FAQ,
+  Community); a tagline; the legal links Privacy and Terms (`#privacy`, `#terms`);
+  `footerTone="dark"`, `contained` and `year={2026}`.
+  Its `linkComponent` is `SiteLink`, Next's `Link` without the prefetch of `/careers`, since a
+  prefetch answered 404 logs a console error. The nav and the footer list only pages that exist.
 - **The content** is `aboutContent` in `apps/preview/src/lib/mock-about.tsx`, the approved
   playback's copy: four numbers, six text wordmarks, the story with a gradient cover, four values
   with `lucide-react` icons, six carousel slides (two pages at desktop width), eight people (four

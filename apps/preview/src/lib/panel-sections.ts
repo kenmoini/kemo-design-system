@@ -22,6 +22,8 @@ export const panelSections: PanelSection[] = [
       { href: '/settings', label: 'Settings' },
       { href: '/faq', label: 'FAQ' },
       { href: '/about', label: 'About' },
+      { href: '/contact/side-by-side', label: 'Contact: side by side' },
+      { href: '/contact/self-service', label: 'Contact: self-service first' },
       { href: '/blank', label: 'Blank page' },
       { href: '/blank/fill', label: 'Blank page: full height' },
       { href: '/blank/site', label: 'Standalone blank page' },
