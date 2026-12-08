@@ -124,7 +124,9 @@ export default defineConfig({
           canvas: { value: { _light: '{colors.gray.1}', _dark: '{colors.gray.1}' } },
           nightfall: { value: { _light: '#130c1f', _dark: '#130c1f' } },
           border: { value: { _light: '{colors.gray.4}', _dark: '{colors.gray.4}' } },
-          error: { value: { _light: '{colors.red.9}', _dark: '{colors.red.9}' } },
+          // Error text is `sm`, so it needs 4.5:1 on the canvas and on a card: light red.9 gives
+          // 3.8, red.11 5.1; dark red.9 gives 4.8 on both, so dark keeps it.
+          error: { value: { _light: '{colors.red.11}', _dark: '{colors.red.9}' } },
         },
         shadows,
         radii,
