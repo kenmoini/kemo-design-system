@@ -27,14 +27,14 @@ const companyField = (page: Page) => field(page, 'Company (optional)')
 const messageField = (page: Page) => field(page, 'Message')
 /** The submit button, by its type: its name changes to "Sending" while a send runs. */
 const send = (page: Page) => form(page).locator('button[type="submit"]')
-/** The confirmation that replaces the form: a status region holding the "Message sent" heading. */
-const confirmation = (page: Page) =>
-  page
-    .getByRole('main')
-    .getByRole('status')
-    .filter({ has: page.getByRole('heading', { level: 2, name: 'Message sent' }) })
+/** The heading of the confirmation that replaces the form. */
 const sentHeading = (page: Page) =>
-  confirmation(page).getByRole('heading', { level: 2, name: 'Message sent' })
+  page.getByRole('main').getByRole('heading', { level: 2, name: 'Message sent' })
+/**
+ * The confirmation: the heading's container, which also holds the status region (the three
+ * sentences), the summary and "Send another message".
+ */
+const confirmation = (page: Page) => sentHeading(page).locator('xpath=..')
 /** The Security note where it is shown, not its copy in the cards' visually hidden live region. */
 const securityNote = (page: Page) =>
   form(page).getByText(SECURITY_NOTE).and(page.locator(':not([aria-live])'))
@@ -386,13 +386,15 @@ test.describe('Contact page', () => {
 
         await expect(sentHeading(page)).toBeFocused()
         const sent = confirmation(page)
-        for (const line of [
+        // The status region is the three sentences; the heading is announced by focus.
+        const status = sent.getByRole('status')
+        await expect(status.locator(':scope > *')).toHaveText([
           'Thanks, Priya.',
           REPLY.Support,
           'We will write to priya@northwind.example.',
-        ]) {
-          await expect(sent.getByText(line, { exact: true })).toBeVisible()
-        }
+        ])
+        await expect(status).toBeVisible()
+        await expect(status.getByRole('heading')).toHaveCount(0)
         await expect(form(page)).toHaveCount(0)
 
         await sent.getByRole('button', { name: 'Send another message' }).click()

@@ -36,7 +36,7 @@ describe('FaqAccordion', () => {
     expect(screen.getByText('Use the reset link.')).toBeVisible()
   })
 
-  it('opens the item at defaultOpen, none for null or an index past the end', () => {
+  it('opens the item at defaultOpen, none for null, a negative index or one past the end', () => {
     const { rerender } = render(<FaqAccordion items={items} defaultOpen={1} />)
     expect(trigger('Where are my invoices?')).toHaveAttribute('aria-expanded', 'true')
     expect(trigger('How do I reset my password?')).toHaveAttribute('aria-expanded', 'false')
@@ -45,6 +45,10 @@ describe('FaqAccordion', () => {
       expect(button).toHaveAttribute('aria-expanded', 'false')
     }
     rerender(<FaqAccordion key="p" items={items} defaultOpen={9} />)
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+    }
+    rerender(<FaqAccordion key="m" items={items} defaultOpen={-1} />)
     for (const button of screen.getAllByRole('button')) {
       expect(button).toHaveAttribute('aria-expanded', 'false')
     }

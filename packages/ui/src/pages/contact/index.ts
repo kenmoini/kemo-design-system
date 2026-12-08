@@ -1,8 +1,9 @@
 export { contactLabels, contactVariants } from './content'
 export type { ContactLabels } from './content'
-export { contactSchema, MESSAGE_MAX } from './schemas'
+export { CONTACT_MESSAGE_MAX, contactSchema } from './schemas'
 export type { ContactValues } from './schemas'
 export type {
+  ContactAction,
   ContactContent,
   ContactFormProps,
   ContactPageProps,

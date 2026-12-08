@@ -2,6 +2,7 @@ import { styled } from '../../../styled-system/jsx'
 import { MarketingSection } from '../../components/marketing'
 import type { LinkComponent } from '../../lib/link-component'
 import { ContactForm } from './contact-form'
+import { contactLabels } from './content'
 import { ActionLink, HeadingBlock, HubNote, Row, RowList, SectionTitle } from './parts'
 import type { ContactContent, ContactFormProps } from './types'
 
@@ -14,7 +15,8 @@ type SideBySideProps = {
 /**
  * Layout A. The DOM order is the heading, the form, the channels, the hubs, so a phone and the tab
  * order reach the form before the links. From `lg` the grid puts the heading, channels and hubs in
- * the start column and the form, spanning those rows, in the end column.
+ * the start column and the form, spanning those rows, in the end column. The form is named by
+ * `labels.form`.
  */
 export function SideBySide({ content, form, linkComponent }: SideBySideProps) {
   const { heading, topics, channels, hubs } = content
@@ -41,7 +43,12 @@ export function SideBySide({ content, form, linkComponent }: SideBySideProps) {
           p={{ base: '5', md: '6' }}
           lg={{ gridColumn: '2', gridRowStart: '1', gridRowEnd: 'span 3' }}
         >
-          <ContactForm topics={topics} topicControl="cards" {...form} />
+          <ContactForm
+            topics={topics}
+            topicControl="cards"
+            {...form}
+            aria-label={form.labels?.form ?? contactLabels.form}
+          />
         </styled.div>
         {hasChannels ? (
           <styled.div mt="7" lg={{ gridColumn: '1' }}>

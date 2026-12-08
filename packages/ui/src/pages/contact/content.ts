@@ -6,6 +6,8 @@ import type { ContactVariant } from './types'
  * messages belong to `contactSchema` and are not here.
  */
 export const contactLabels = {
+  /** The form's accessible name on the page; Self-service first uses `formHeading`'s title instead when there is one. */
+  form: 'Contact form',
   /** The topic's label as radio cards. */
   topicCards: 'What is it about?',
   /** The topic's label as a select. */

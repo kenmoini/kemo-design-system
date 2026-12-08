@@ -15,7 +15,7 @@ import { SelectField, TextareaField, TextField } from '../../components/forms/fo
 import { RadioCardField } from '../../components/forms/radio-card-field'
 import { Alert, Button, Heading, Icon, Text } from '../../components/ui'
 import { type ContactLabels, contactLabels } from './content'
-import { contactSchema, type ContactValues, MESSAGE_MAX } from './schemas'
+import { CONTACT_MESSAGE_MAX, contactSchema, type ContactValues } from './schemas'
 import type { ContactFormProps, ContactTopic } from './types'
 
 /** The count shows under the message from this many characters (trimmed, as the limit counts). */
@@ -90,6 +90,8 @@ export function ContactForm({
   defaultTopic,
   onSubmit,
   labels,
+  'aria-label': label,
+  'aria-labelledby': labelledBy,
 }: ContactFormProps) {
   const words = { ...contactLabels, ...labels }
   // The next form's starting topic, and whether it takes focus (after "Send another message").
@@ -121,6 +123,8 @@ export function ContactForm({
       onSubmit={onSubmit}
       onSent={setSent}
       labels={words}
+      label={label}
+      labelledBy={labelledBy}
     />
   )
 }
@@ -134,6 +138,8 @@ interface ContactFieldsProps {
   onSubmit: ContactFormProps['onSubmit']
   onSent: (values: ContactValues) => void
   labels: ContactLabels
+  label?: string
+  labelledBy?: string
 }
 
 /** The form itself; mounted afresh (empty) each time it comes back from the confirmation. */
@@ -145,6 +151,8 @@ function ContactFields({
   onSubmit,
   onSent,
   labels,
+  label,
+  labelledBy,
 }: ContactFieldsProps) {
   const {
     control,
@@ -237,7 +245,7 @@ function ContactFields({
   }
 
   return (
-    <form noValidate onSubmit={submit}>
+    <form noValidate aria-label={label} aria-labelledby={labelledBy} onSubmit={submit}>
       <Stack gap="4">
         {failure ? <FailureAlert key={failure.id} message={failure.message} /> : null}
         {topics.length > 0 ? (
@@ -380,7 +388,7 @@ function MessageField({
       rows={4}
       placeholder={labels.messagePlaceholder}
       error={error}
-      helper={length >= COUNT_FROM ? labels.count(length, MESSAGE_MAX) : undefined}
+      helper={length >= COUNT_FROM ? labels.count(length, CONTACT_MESSAGE_MAX) : undefined}
       {...registration}
     />
   )
@@ -406,7 +414,7 @@ function ContactSent({
   const firstName = values.name.split(/\s+/)[0] ?? values.name
 
   return (
-    <Box role="status" py="2">
+    <Box py="2">
       <div className={tick} aria-hidden="true">
         <CheckIcon />
       </div>
@@ -414,7 +422,8 @@ function ContactSent({
       <Heading ref={headingRef} tabIndex={-1} outline="none" textStyle="xl" letterSpacing="tight">
         {labels.sentTitle}
       </Heading>
-      <Stack gap="1" mt="2" color="fg.muted">
+      {/* The status is the three sentences; the heading is announced by taking focus. */}
+      <Stack role="status" gap="1" mt="2" color="fg.muted">
         <Text>{labels.thanks(firstName)}</Text>
         {topic ? <Text>{topic.reply}</Text> : null}
         <Text>{labels.writeTo(values.email)}</Text>

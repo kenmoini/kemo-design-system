@@ -1,7 +1,9 @@
+import { useId } from 'react'
 import { styled } from '../../../styled-system/jsx'
 import { FaqAccordion, MarketingSection } from '../../components/marketing'
 import type { LinkComponent } from '../../lib/link-component'
 import { ContactForm } from './contact-form'
+import { contactLabels } from './content'
 import { ActionLink, HeadingBlock, HubNote, SectionTitle } from './parts'
 import type { ContactContent, ContactFormProps } from './types'
 
@@ -13,13 +15,15 @@ type SelfServiceProps = {
 
 /**
  * Layout C: the heading, three shortcut cards, the form beside the FAQ (two columns from `lg`),
- * then the hubs as a strip under a visually hidden `h2`.
+ * then the hubs as a strip under a visually hidden `h2`. The form is named by its heading, or by
+ * `labels.form` without one.
  */
 export function SelfService({ content, form, linkComponent }: SelfServiceProps) {
   const { heading, topics, shortcuts, formHeading, faq, hubs } = content
   const hasShortcuts = shortcuts !== undefined && shortcuts.length > 0
   const hasFaq = faq !== undefined && faq.items.length > 0
   const hasHubs = hubs !== undefined && hubs.items.length > 0
+  const formHeadingId = useId()
   return (
     <>
       <MarketingSection>
@@ -92,7 +96,9 @@ export function SelfService({ content, form, linkComponent }: SelfServiceProps) 
           <div>
             {formHeading ? (
               <styled.div mb="4">
-                <SectionTitle size="xl">{formHeading.title}</SectionTitle>
+                <SectionTitle size="xl" id={formHeadingId}>
+                  {formHeading.title}
+                </SectionTitle>
                 {formHeading.description ? (
                   <styled.p textStyle="sm" color="fg.muted" mt="1" mb="0">
                     {formHeading.description}
@@ -100,7 +106,13 @@ export function SelfService({ content, form, linkComponent }: SelfServiceProps) 
                 ) : null}
               </styled.div>
             ) : null}
-            <ContactForm topics={topics} topicControl="select" {...form} />
+            <ContactForm
+              topics={topics}
+              topicControl="select"
+              {...form}
+              aria-labelledby={formHeading ? formHeadingId : undefined}
+              aria-label={formHeading ? undefined : (form.labels?.form ?? contactLabels.form)}
+            />
           </div>
           {hasFaq ? (
             <div>

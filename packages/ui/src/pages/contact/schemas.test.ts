@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contactSchema, MESSAGE_MAX } from './schemas'
+import { CONTACT_MESSAGE_MAX, contactSchema } from './schemas'
 
 const valid = {
   topic: 'sales',
@@ -45,7 +45,7 @@ describe('contactSchema', () => {
   })
 
   it('takes a message of exactly 2,000 characters and refuses 2,001', () => {
-    expect(MESSAGE_MAX).toBe(2000)
+    expect(CONTACT_MESSAGE_MAX).toBe(2000)
     expect(parse({ message: 'a'.repeat(2000) }).success).toBe(true)
     expect(errorsOf({ message: 'a'.repeat(2001) })).toEqual({
       message: 'Keep the message under 2,000 characters.',

@@ -296,6 +296,36 @@ describe('links', () => {
   })
 })
 
+describe('the form landmark', () => {
+  const nameBox = () => screen.getByRole('textbox', { name: 'Name' })
+
+  it('side-by-side names the form "Contact form"', () => {
+    renderPage('side-by-side')
+    expect(screen.getByRole('form', { name: 'Contact form' })).toContainElement(nameBox())
+  })
+
+  it('self-service names the form by its heading', () => {
+    renderPage('self-service')
+    expect(screen.getByRole('form', { name: 'Still need us? Write to the team' })).toContainElement(
+      nameBox(),
+    )
+    expect(screen.queryByRole('form', { name: 'Contact form' })).not.toBeInTheDocument()
+  })
+
+  it('self-service without a form heading names the form "Contact form"', () => {
+    renderPage('self-service', {}, without('formHeading'))
+    expect(screen.getByRole('form', { name: 'Contact form' })).toContainElement(nameBox())
+  })
+
+  it.each([
+    ['side-by-side', testContact],
+    ['self-service', without('formHeading')],
+  ] as const)('%s takes the name from labels.form', (variant, content) => {
+    renderPage(variant, { labels: { form: 'Write to Kemo' } }, content)
+    expect(screen.getByRole('form', { name: 'Write to Kemo' })).toContainElement(nameBox())
+  })
+})
+
 describe('the shell and the form', () => {
   it.each(['side-by-side', 'self-service'] as const)(
     '%s pins the header even when the chrome asks for another',

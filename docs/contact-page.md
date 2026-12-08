@@ -11,10 +11,11 @@ for a page of your own. The library sends nothing: the form validates, hands the
 Screenshots: [gallery](gallery/README.md#contact-page).
 
 Exports from `@kemo/ui`: `ContactPage`, `ContactForm`, `contactVariants`, `contactLabels`,
-`contactSchema` and `MESSAGE_MAX` (2000), and the types `ContactPageProps`, `ContactFormProps`,
-`ContactContent`, `ContactTopic`, `ContactVariant`, `ContactLabels` and `ContactValues`. The page
-brought two shared pieces, `RadioCardField` (forms) and `FaqAccordion` (marketing), with their prop
-and item types; see [Shared pieces](shared-pieces.md).
+`contactSchema` and `CONTACT_MESSAGE_MAX` (2000), and the types `ContactPageProps`,
+`ContactFormProps`, `ContactContent`, `ContactTopic`, `ContactAction`, `ContactVariant`,
+`ContactLabels` and `ContactValues`. The page brought two shared pieces, `RadioCardField` (forms)
+and `FaqAccordion` (marketing), with their prop and item types; see
+[Shared pieces](shared-pieces.md).
 
 ## The page
 
@@ -89,7 +90,7 @@ interface ContactContent {
   channels?: {
     // side-by-side only
     title: string
-    items: { label: string; description?: string; action: { label: string; href: string } }[]
+    items: { label: string; description?: string; action: ContactAction }[]
   }
   hubs?: {
     // both layouts
@@ -102,7 +103,7 @@ interface ContactContent {
     icon?: ReactNode // in a tile, hidden from assistive technology
     title: string
     description: string
-    action: { label: string; href: string }
+    action: ContactAction
   }[]
   formHeading?: { title: string; description?: string } // self-service only
   faq?: { title: string; items: FaqItem[] } // self-service only; FaqItem is { question, answer }
@@ -113,6 +114,10 @@ interface ContactTopic {
   description?: string // under the label on its radio card; the select shows the label only
   reply: string // a whole sentence with its full stop: beside Send and in the confirmation
   note?: ReactNode // under the topic control while this topic is chosen
+}
+interface ContactAction {
+  label: string // the link's text
+  href: string
 }
 ```
 
@@ -138,6 +143,11 @@ solid button at size `lg`; beside it, at the start of the row from `md` and abov
 button below it, is the chosen topic's `reply` sentence, which is also Send's accessible
 description.
 
+On the page the `<form>` is a named `form` landmark: Side by side names it with `labels.form`
+("Contact form"), and Self-service first by the form heading's title (`aria-labelledby`), or with
+`labels.form` when there is no `formHeading`. The confirmation that replaces the form is not a
+landmark.
+
 The topic control:
 
 - **Radio cards** (`topicControl="cards"`, Side by side): a `RadioCardField` labelled "What is it
@@ -156,12 +166,12 @@ is shown and sent until the visitor picks another.
 
 The rules, fixed in `contactSchema` (every text is trimmed first, so a field of spaces is empty):
 
-| Field      | Rule                                                     | Message                                                         |
-| ---------- | -------------------------------------------------------- | --------------------------------------------------------------- |
-| Name       | Not empty                                                | "Enter your name."                                              |
-| Work email | A valid address (`emailSchema`), surrounding spaces gone | "Enter a valid email address."                                  |
-| Company    | None                                                     |                                                                 |
-| Message    | Not empty, at most `MESSAGE_MAX` (2,000) characters      | "Write a message." / "Keep the message under 2,000 characters." |
+| Field      | Rule                                                        | Message                                                         |
+| ---------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
+| Name       | Not empty                                                   | "Enter your name."                                              |
+| Work email | A valid address (`emailSchema`), surrounding spaces gone    | "Enter a valid email address."                                  |
+| Company    | None                                                        |                                                                 |
+| Message    | Not empty, at most `CONTACT_MESSAGE_MAX` (2,000) characters | "Write a message." / "Keep the message under 2,000 characters." |
 
 The states, in order:
 
@@ -185,11 +195,12 @@ The states, in order:
   and then focused, because on a phone the top of the form is off screen when Send is pressed; it
   keeps clear of the pinned bar. Each rejection draws a new alert, so a repeated message is
   focused and read again. The alert stays until the next Send that passes validation.
-- **The confirmation** is a `role="status"` region: a tick, the `h2` "Message sent" (focusable from
-  script, focused on mount), then three lines: "Thanks, Priya." (the first word of the name), the
-  topic's `reply`, and "We will write to priya@northwind.example."; then a summary list (Topic, the
-  topic's label; Message, the message as sent, line breaks kept) and an outline "Send another
-  message" button.
+- **The confirmation** is a tick, the `h2` "Message sent" (focusable from script, focused on mount,
+  which announces it), then three lines in a `role="status"` region: "Thanks, Priya." (the first
+  word of the name), the topic's `reply`, and "We will write to priya@northwind.example."; then a
+  summary list (Topic, the topic's label; Message, the message as sent, line breaks kept) and an
+  outline "Send another message" button. The status region holds the three lines only, not the
+  heading, the summary or the button.
 
 ### `labels`
 
@@ -198,6 +209,7 @@ label is a function. The validation messages belong to `contactSchema` and canno
 
 | Key                  | Default                                              | Where                                           |
 | -------------------- | ---------------------------------------------------- | ----------------------------------------------- |
+| `form`               | "Contact form"                                       | The form's name on the page (see "The form")    |
 | `topicCards`         | "What is it about?"                                  | The topic's label as radio cards                |
 | `topicSelect`        | "Topic"                                              | The topic's label as a select                   |
 | `name`               | "Name"                                               | Field label                                     |
@@ -239,8 +251,10 @@ label is a function. The validation messages belong to `contactSchema` and canno
 ### The form on its own
 
 `ContactForm` takes `topics`, `topicControl` (`'cards'` or `'select'`), `defaultTopic`, `onSubmit`
-and `labels`, with the meanings above. It draws no card or heading of its own: Side by side puts it
-in a card, Self-service first under `formHeading`. It is a client component (`'use client'`).
+and `labels`, with the meanings above, and `aria-label` or `aria-labelledby`, which it puts on the
+`<form>`; a named form is a `form` landmark, and without either the form has no name. It draws no
+card or heading of its own: Side by side puts it in a card, Self-service first under `formHeading`.
+It is a client component (`'use client'`).
 
 ## Limits
 

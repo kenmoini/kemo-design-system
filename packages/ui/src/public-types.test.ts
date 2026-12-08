@@ -83,6 +83,7 @@ import type {
   CompleteProfileValues,
   ConfigRef,
   ConfirmDialogProps,
+  ContactAction,
   ContactContent,
   ContactFormProps,
   ContactLabels,

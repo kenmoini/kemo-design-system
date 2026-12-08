@@ -52,6 +52,18 @@ function liveRegion() {
   return regions[0]!
 }
 
+/**
+ * The lines of the confirmation's status region. It holds the sentences only: the heading (announced
+ * by focus), the summary and the button are outside it.
+ */
+function statusLines() {
+  const status = screen.getByRole('status')
+  expect(status).not.toContainElement(screen.getByRole('heading', { name: 'Message sent' }))
+  expect(within(status).queryByRole('button')).not.toBeInTheDocument()
+  expect(within(status).queryByRole('term')).not.toBeInTheDocument()
+  return Array.from(status.children, (line) => line.textContent)
+}
+
 const precedes = (a: Element, b: Element) =>
   (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
@@ -500,24 +512,17 @@ describe('ContactForm sending', () => {
     const heading = await screen.findByRole('heading', { level: 2, name: 'Message sent' })
     await waitFor(() => expect(heading).toHaveFocus())
     expect(heading).toHaveAttribute('tabindex', '-1')
-    const status = screen.getByRole('status')
-    expect(status).toContainElement(heading)
-    expect(within(status).getByText('Thanks, Priya.')).toBeInTheDocument()
-    expect(
-      within(status).getByText('Support replies within four working hours.'),
-    ).toBeInTheDocument()
-    expect(
-      within(status).getByText('We will write to priya@northwind.example.'),
-    ).toBeInTheDocument()
-    const terms = within(status)
-      .getAllByRole('term')
-      .map((t) => t.textContent)
-    const definitions = within(status)
-      .getAllByRole('definition')
-      .map((d) => d.textContent)
+    // The status region is the three sentences only; focus announces the heading.
+    expect(statusLines()).toEqual([
+      'Thanks, Priya.',
+      'Support replies within four working hours.',
+      'We will write to priya@northwind.example.',
+    ])
+    const terms = screen.getAllByRole('term').map((t) => t.textContent)
+    const definitions = screen.getAllByRole('definition').map((d) => d.textContent)
     expect(terms).toEqual(['Topic', 'Message'])
     expect(definitions).toEqual(['Support', 'We run forty services.'])
-    expect(within(status).getByRole('button', { name: 'Send another message' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send another message' })).toBeInTheDocument()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
@@ -529,22 +534,11 @@ describe('ContactForm sending', () => {
 
     const heading = await screen.findByRole('heading', { level: 2, name: 'Message sent' })
     await waitFor(() => expect(heading).toHaveFocus())
-    const status = screen.getByRole('status')
-    expect(within(status).getByText('Thanks, Priya.')).toBeInTheDocument()
-    expect(
-      within(status).getByText('We will write to priya@northwind.example.'),
-    ).toBeInTheDocument()
-    expect(within(status).queryByText(/repl/)).not.toBeInTheDocument()
-    expect(
-      within(status)
-        .getAllByRole('term')
-        .map((t) => t.textContent),
-    ).toEqual(['Message'])
-    expect(
-      within(status)
-        .getAllByRole('definition')
-        .map((d) => d.textContent),
-    ).toEqual(['We run forty services.'])
+    expect(statusLines()).toEqual(['Thanks, Priya.', 'We will write to priya@northwind.example.'])
+    expect(screen.getAllByRole('term').map((t) => t.textContent)).toEqual(['Message'])
+    expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual([
+      'We run forty services.',
+    ])
   })
 
   it('"Send another message" brings back an empty form with the same topic and focus on Name', async () => {
@@ -609,6 +603,29 @@ describe('ContactForm sending where scrollIntoView does not exist', () => {
     await user.click(sendButton())
     const alert = await findAlert('Down')
     await waitFor(() => expect(alert).toHaveFocus())
+  })
+})
+
+describe('ContactForm name', () => {
+  it('is a form landmark named by aria-label', () => {
+    renderForm({ 'aria-label': 'Write to the team' })
+    expect(screen.getByRole('form', { name: 'Write to the team' })).toBe(formOf())
+  })
+
+  it('is a form landmark named by the element aria-labelledby points at', () => {
+    const onSubmit = vi.fn<ContactFormProps['onSubmit']>()
+    render(
+      <>
+        <h2 id="contact-title">Still need us?</h2>
+        <ContactForm
+          topics={testTopics}
+          topicControl="select"
+          onSubmit={onSubmit}
+          aria-labelledby="contact-title"
+        />
+      </>,
+    )
+    expect(screen.getByRole('form', { name: 'Still need us?' })).toBe(formOf())
   })
 })
 

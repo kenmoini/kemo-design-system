@@ -26,17 +26,15 @@ const isPlainHref = (href: string) => /^(mailto:|tel:|https?:)/i.test(href)
 export function ActionLink({
   action,
   linkComponent,
-  ...rest
 }: {
   action: ContactAction
   linkComponent?: LinkComponent
-  className?: string
 }) {
   return (
     <HostLink
       as={isPlainHref(action.href) ? undefined : linkComponent}
       href={action.href}
-      className={rest.className ?? actionLink}
+      className={actionLink}
     >
       {action.label}
     </HostLink>
@@ -67,10 +65,19 @@ export function HeadingBlock({ heading }: { heading: ContactContent['heading'] }
 }
 
 /** A section's `h2` in the left column of layout A (`lg`) or in layout C (`xl`). */
-export function SectionTitle({ size, children }: { size: 'lg' | 'xl'; children: ReactNode }) {
+export function SectionTitle({
+  size,
+  id,
+  children,
+}: {
+  size: 'lg' | 'xl'
+  id?: string
+  children: ReactNode
+}) {
   return (
     <Heading
       as="h2"
+      id={id}
       textStyle={size === 'lg' ? 'lg' : 'xl'}
       fontWeight="semibold"
       letterSpacing="tight"

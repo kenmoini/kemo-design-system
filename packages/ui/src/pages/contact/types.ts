@@ -37,6 +37,10 @@ export interface ContactFormProps {
    */
   onSubmit: (values: ContactValues) => void | Promise<void>
   labels?: Partial<ContactLabels>
+  /** Names the form, which makes it a `form` landmark. `ContactPage` passes this or `aria-labelledby`. */
+  'aria-label'?: string
+  /** The id of the element that names the form, such as the heading over it. */
+  'aria-labelledby'?: string
 }
 
 /** The two layouts of the page: the form beside the ways to reach us, or the shortcuts first. */
