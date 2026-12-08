@@ -1,5 +1,5 @@
 'use client'
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import { Box } from '../../../styled-system/jsx'
 import { css } from '../../../styled-system/css'
 import { Field, RadioCardGroup, Text } from '../ui'
@@ -61,22 +61,7 @@ export function RadioCardField({
             <RadioCardGroup.Label>{label}</RadioCardGroup.Label>
             <Box className={columns === 1 ? oneColumn : twoColumns}>
               {options.map((option) => (
-                <RadioCardGroup.Item
-                  key={option.value}
-                  value={option.value}
-                  alignItems="flex-start"
-                >
-                  <Box display="flex" flexDirection="column" gap="1">
-                    <RadioCardGroup.ItemText>{option.label}</RadioCardGroup.ItemText>
-                    {option.description ? (
-                      <Text as="span" textStyle="sm" color="fg.muted">
-                        {option.description}
-                      </Text>
-                    ) : null}
-                  </Box>
-                  <RadioCardGroup.ItemControl />
-                  <RadioCardGroup.ItemHiddenInput />
-                </RadioCardGroup.Item>
+                <RadioCardItem key={option.value} option={option} />
               ))}
             </Box>
           </RadioCardGroup.Root>
@@ -84,5 +69,26 @@ export function RadioCardField({
       </Field.Context>
       <FieldMessages helper={helper} error={error} />
     </Field.Root>
+  )
+}
+
+/** One card; the description is tied to the radio as its accessible description. */
+function RadioCardItem({ option }: { option: RadioCardOption }) {
+  const descriptionId = useId()
+  return (
+    <RadioCardGroup.Item value={option.value} alignItems="flex-start">
+      <Box display="flex" flexDirection="column" gap="1">
+        <RadioCardGroup.ItemText>{option.label}</RadioCardGroup.ItemText>
+        {option.description ? (
+          <Text as="span" id={descriptionId} textStyle="sm" color="fg.muted">
+            {option.description}
+          </Text>
+        ) : null}
+      </Box>
+      <RadioCardGroup.ItemControl />
+      <RadioCardGroup.ItemHiddenInput
+        aria-describedby={option.description ? descriptionId : undefined}
+      />
+    </RadioCardGroup.Item>
   )
 }

@@ -46,9 +46,19 @@ describe('RadioCardField', () => {
     const group = screen.getByRole('radiogroup', { name: 'What is it about?' })
     expect(group).toBeInTheDocument()
     expect(screen.getAllByRole('radio')).toHaveLength(3)
-    expect(screen.getByRole('radio', { name: /Sales/ })).toBeChecked()
-    expect(screen.getByRole('radio', { name: /Support/ })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Sales' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Support' })).not.toBeChecked()
     expect(screen.getByText('Pricing and plans')).toBeInTheDocument()
+  })
+
+  it('gives a radio its description as its accessible description, and none without one', () => {
+    render(<Harness />)
+    expect(screen.getByRole('radio', { name: 'Sales' })).toHaveAccessibleDescription(
+      'Pricing and plans',
+    )
+    const press = screen.getByRole('radio', { name: 'Press' })
+    expect(press).toHaveAccessibleDescription('')
+    expect(press).not.toHaveAttribute('aria-describedby')
   })
 
   it('calls onChange once with the clicked value', async () => {
@@ -57,17 +67,17 @@ describe('RadioCardField', () => {
     await userEvent.setup().click(screen.getByText('Support'))
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledWith('support')
-    expect(screen.getByRole('radio', { name: /Support/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Support' })).toBeChecked()
   })
 
   it('moves the choice with the arrow keys', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
     render(<Harness onChange={onChange} />)
-    await user.click(screen.getByRole('radio', { name: /Sales/ }))
+    await user.click(screen.getByRole('radio', { name: 'Sales' }))
     await user.keyboard('{ArrowDown}')
     expect(onChange).toHaveBeenLastCalledWith('support')
-    expect(screen.getByRole('radio', { name: /Support/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Support' })).toBeChecked()
   })
 
   it('shows the error as the group description and marks the group invalid', () => {
@@ -75,6 +85,21 @@ describe('RadioCardField', () => {
     const group = screen.getByRole('radiogroup', { name: 'What is it about?' })
     expect(group).toHaveAccessibleDescription('Pick a topic.')
     expect(group).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('drops the error description and invalid mark when the error goes', () => {
+    const { rerender } = render(<Harness error="Pick a topic." />)
+    rerender(<Harness />)
+    const group = screen.getByRole('radiogroup')
+    expect(group).not.toHaveAccessibleDescription('Pick a topic.')
+    expect(group).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('describes the group by both the helper and the error', () => {
+    render(<Harness helper="Pick the closest." error="Pick a topic." />)
+    const group = screen.getByRole('radiogroup')
+    expect(group).toHaveAccessibleDescription(/Pick the closest\./)
+    expect(group).toHaveAccessibleDescription(/Pick a topic\./)
   })
 
   it('is valid with no error', () => {
