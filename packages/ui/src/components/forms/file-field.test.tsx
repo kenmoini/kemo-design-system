@@ -183,6 +183,15 @@ describe('FileField', () => {
     expect(status()).toBeEmptyDOMElement()
   })
 
+  it('describes Replace by the chosen file’s name, then the rule, so the pick is heard there', async () => {
+    render(<Harness />)
+    act(() => zone().focus())
+    await pick([makeFile('priya-raman-cv.pdf')])
+    const replace = screen.getByRole('button', { name: 'Replace' })
+    expect(replace).toHaveFocus()
+    expect(replace).toHaveAccessibleDescription(`priya-raman-cv.pdf ${HINT}`)
+  })
+
   it.each([
     [13, '13 B'],
     [999, '999 B'],
@@ -331,7 +340,7 @@ describe('FileField', () => {
       expect(screen.getByRole('listitem')).toHaveTextContent('cv.pdf')
       expect(status()).toHaveTextContent('portfolio.zip was not added.')
       expect(screen.getByRole('button', { name: 'Replace' })).toHaveAccessibleDescription(
-        `portfolio.zip was not added. ${HINT}`,
+        `cv.pdf portfolio.zip was not added. ${HINT}`,
       )
     })
 
@@ -492,6 +501,19 @@ describe('FileField', () => {
   })
 
   describe('a drop outside the zone', () => {
+    it('is default-prevented beside the field, so the browser never opens the file in the page’s place', () => {
+      // Zag's document guard (`preventDocumentDrop`, on by default) while a field is mounted.
+      render(<Harness />)
+      const over = createEvent.dragOver(document.body, { dataTransfer: transfer([]) })
+      fireEvent(document.body, over)
+      expect(over.defaultPrevented).toBe(true)
+      const dropped = createEvent.drop(document.body, {
+        dataTransfer: transfer([makeFile('cv.pdf')]),
+      })
+      fireEvent(document.body, dropped)
+      expect(dropped.defaultPrevented).toBe(true)
+    })
+
     it('is default-prevented on the chosen file’s row, so the browser never opens the file', () => {
       render(<Harness initial={[makeFile('cv.pdf')]} />)
       const row = screen.getByRole('listitem')

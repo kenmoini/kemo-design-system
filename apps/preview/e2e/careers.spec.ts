@@ -864,9 +864,10 @@ test.describe('the apply form', () => {
     await expect(cvLine(page)).toHaveText(refused('cv-scanned.pdf'))
     await expect(cvRow(page, CV.name)).toBeVisible()
     await expect(cvRow(page, 'cv-scanned.pdf')).toHaveCount(0)
-    // The control that keeps focus is described by the refusal, then the rule.
+    // The control that keeps focus is described by the chosen file's name, the refusal, then the
+    // rule.
     await expect(replace(page)).toHaveAccessibleDescription(
-      `${refused('cv-scanned.pdf')} One PDF or Word file, up to 5 MB`,
+      `${CV.name} ${refused('cv-scanned.pdf')} One PDF or Word file, up to 5 MB`,
     )
 
     // A zip, through "Replace" again.

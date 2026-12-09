@@ -19,6 +19,11 @@ const WAITING_MAX = 32
  * it. A new `query` equal to no waiting commit, nor to the trimmed field, is an outside change (a
  * link, a back navigation, an older echo after a newer one): it replaces the field's text, forgets
  * the waiting commits and drops a commit still to come. At most the last 32 commits wait.
+ *
+ * So a controlled host must pass back exactly the string `onQueryChange` gave it (already trimmed;
+ * not lower-cased, shortened or rewritten in any way), and its echoes in the order the commits were
+ * made. Otherwise an echo is not recognised as one: unless it equals the field's trimmed text it
+ * reads as an outside change, and rewrites the field.
  */
 export function useSearchQuery(opts: UseSearchQueryOptions) {
   const controlled = 'query' in opts

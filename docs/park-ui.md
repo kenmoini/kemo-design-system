@@ -75,7 +75,9 @@ After every sync the script checks what the transforms left, from two tables in
 `scripts/park-ui/port.mjs`. `PORT_ABSENT` is Park's text that a transform rewrites, which no ported
 file may still hold (`zIndex: 'dropdown'`, `colorPalette.focusRing`, an animation naming `fadeIn`, a
 quoted `'colorPalette.solid'`, `ringOffsetColor`, `@/components/ui`, `objectFit={`, `:user-invalid`,
-`:invalid`, `_userInvalid` (Panda's own condition for that pseudo-class) and the rest).
+`:invalid`, `_userInvalid` (Panda's own condition for that pseudo-class), `_outOfRange` and
+`:out-of-range` (the browser marks a number or date input holding a value outside its min or max
+the same way, before Send) and the rest).
 `PORT_REQUIRED` is the text a transform adds, which its file must hold, because a transform that adds
 something leaves nothing wrong to find when it stops matching (`forwardProps: ['orientation']` in
 `slider.tsx`, `compoundVariants` in `skeleton.ts`, `'PasswordInput'` in `input.ts`, the disabled rule in

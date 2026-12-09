@@ -161,8 +161,10 @@ function assignRef<T>(ref: ForwardedRef<T>, node: T | null) {
  * extension, `maxFileSize`, `maxFiles`). A drop or a pick that brings no usable file leaves `value`
  * as it is and says so under the field (`labels.refused`), in the place of `error`, until a file is
  * accepted or removed. `required` draws the asterisk and starts the zone's description with
- * `labels.required`. The ref goes to the control to focus when the field is in error: the zone, or
- * once it has gone the first row's "Replace" (or remove, with several files).
+ * `labels.required`. "Replace" is described by its file's name first, then the line under the field
+ * and the rule, so the file a pick brought is heard where focus lands. The ref goes to the control to
+ * focus when the field is in error: the zone, or once it has gone the first row's "Replace" (or
+ * remove, with several files).
  */
 export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileField(
   {
@@ -185,6 +187,8 @@ export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileFi
   const hintId = useId()
   const messageId = useId()
   const requiredId = useId()
+  // The base of each row's file name id: a row's is `${fileNameId}-${index}`.
+  const fileNameId = useId()
   const [refusal, setRefusal] = useState<string | null>(null)
   const message = refusal ?? error ?? ''
   const invalid = message !== ''
@@ -335,7 +339,7 @@ export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileFi
                       {extension ?? <FileIcon />}
                     </span>
                     <div className={meta}>
-                      <FileUpload.ItemName className={fileName} />
+                      <FileUpload.ItemName id={`${fileNameId}-${index}`} className={fileName} />
                       {/* Park's size from 1 kB ("184 kB"); below that it would say "13 byte". */}
                       <FileUpload.ItemSizeText className={fileSize}>
                         {file.size < 1000 ? `${file.size} B` : undefined}
@@ -343,10 +347,14 @@ export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileFi
                     </div>
                     <div className={actions}>
                       {maxFiles === 1 ? (
+                        // Focus lands here after a pick: the file's name comes first in its
+                        // description, so the pick is heard with "Replace".
                         <FileUpload.Trigger
                           ref={takesRef ? setRowControl : undefined}
                           asChild
-                          aria-describedby={describedBy}
+                          aria-describedby={[`${fileNameId}-${index}`, describedBy]
+                            .filter(Boolean)
+                            .join(' ')}
                         >
                           <Button variant="plain" size="xs">
                             {words.replace}

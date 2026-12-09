@@ -71,6 +71,7 @@ import type {
   ButtonProps,
   CalendarHeatmapProps,
   CareersApplyFormProps,
+  CareersApplyInput,
   CareersApplyLabels,
   CareersApplyValues,
   CareersContent,

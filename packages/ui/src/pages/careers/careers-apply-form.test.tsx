@@ -573,7 +573,7 @@ describe('CareersApplyForm labels', () => {
     expect(screen.getByRole('heading', { name: 'Application sent' })).toBeInTheDocument()
   })
 
-  it('draws the CV field’s words from labels: the zone, the hint, Replace and the refusal', async () => {
+  it('draws the CV field’s words from labels: the zone, the hint, the required word, Replace, remove and the refusal', async () => {
     const { user } = renderForm({
       labels: {
         location: 'Where do you live?',
@@ -582,6 +582,8 @@ describe('CareersApplyForm labels', () => {
         cvBrowse: 'pick one',
         cvChoose: 'Pick your CV',
         cvReplace: 'Swap',
+        cvRemove: (name) => `Take ${name} away`,
+        cvRequired: 'Needed',
         cvHint: 'PDF or Word, 5 MB at most',
         cvRefused: (names) => `Not taken: ${names.join(', ')}.`,
       },
@@ -598,10 +600,15 @@ describe('CareersApplyForm labels', () => {
     expect(within(zone()).getByText('PDF or Word, 5 MB at most')).toBeInTheDocument()
     expect(zone()).not.toHaveTextContent('browse')
     expect(zone()).not.toHaveTextContent('Choose a file')
+    expect(zone()).toHaveAccessibleDescription('Needed PDF or Word, 5 MB at most')
 
     await user.upload(hiddenInput(), cvFile())
     expect(screen.getByRole('button', { name: 'Swap' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Replace' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Take priya-raman-cv.pdf away' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Remove priya-raman-cv.pdf' }),
+    ).not.toBeInTheDocument()
 
     await pick([cvFile('portfolio.zip', 'application/zip')])
     expect(screen.getByRole('status')).toHaveTextContent('Not taken: portfolio.zip.')

@@ -208,7 +208,9 @@ function ApplyFields({ title, description, privacy, onSubmit, onSent, labels }: 
                   browse: labels.cvBrowse,
                   choose: labels.cvChoose,
                   replace: labels.cvReplace,
+                  remove: labels.cvRemove,
                   refused: labels.cvRefused,
+                  required: labels.cvRequired,
                 }}
               />
             )}

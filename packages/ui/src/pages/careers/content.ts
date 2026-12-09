@@ -71,6 +71,10 @@ export const careersApplyLabels = {
   cvChoose: 'Choose a file',
   /** The chosen file's control that opens the picker again. */
   cvReplace: 'Replace',
+  /** The chosen file's remove control: "Remove priya-raman-cv.pdf". */
+  cvRemove: (name: string) => `Remove ${name}`,
+  /** Said, not drawn: the zone's description starts with it (the CV is required). */
+  cvRequired: 'Required',
   /** Under the CV when a drop or a pick brought no usable file. */
   cvRefused: (names: string[]) =>
     names.length === 1

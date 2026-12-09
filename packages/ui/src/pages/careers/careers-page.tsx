@@ -80,8 +80,9 @@ export function CareersPage({
 
   // The typed text is the hook's own; it commits 300 ms after the last key. Controlled, the hook
   // follows `filters.q`: an echo of a search the host has not caught up with leaves the box as
-  // typed, and any other new `q` replaces it; uncontrolled, nothing outside the box writes to it. "Clear filters" empties the box through the hook too
-  // (which also drops a pending commit), and the one change it reports is the whole reset.
+  // typed, and any other new `q` replaces it; uncontrolled, nothing outside the box writes to it.
+  // "Clear filters" empties the box through the hook too (which also drops a pending commit), and
+  // the one change it reports is the whole reset.
   const searchRef = useRef<HTMLInputElement | null>(null)
   const onQueryChange = (q: string) =>
     change(resetting.current ? NO_FILTERS : { ...latest.current, q })

@@ -291,6 +291,14 @@ export const PORT_ABSENT = [
   // [data-user-invalid])`): a recipe using it would bring the early red back without the
   // pseudo-class in its text.
   condition(/\b_userInvalid\b/, '_userInvalid', 'invalidWithoutUserInvalid'),
+  // Its `outOfRange` (`&:is(:out-of-range, [data-outside-range])`) is the other preset condition
+  // that the browser alone can match and that would read as invalid: on a number or date input
+  // holding a value outside its min or max, before any Send.
+  condition(
+    /\b_outOfRange\b|:out-of-range\b/,
+    "'_outOfRange' or ':out-of-range'",
+    'invalidWithoutUserInvalid',
+  ),
 ]
 
 /**
