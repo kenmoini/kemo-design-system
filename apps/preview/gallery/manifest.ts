@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { componentGroups } from '../src/lib/component-groups'
 
 /**
@@ -73,6 +73,42 @@ const PHONE = { width: 375, height: 812 }
 
 /** The Contact page's form, inside the page's `main`. */
 const contactForm = (page: Page) => page.getByRole('main').locator('form')
+
+/** The Careers role the job page's shots are taken on. */
+const ROLE = '/careers/senior-platform-engineer'
+
+/** A CV as the apply form's picker hands it over: a PDF of 184 kB. */
+const CV_PDF = {
+  name: 'priya-raman-cv.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.alloc(184_000, 0x25),
+}
+
+/**
+ * Scrolls until the element's top sits `gap` px below the pinned bar's lower edge, as the About
+ * family's scrolled shot does.
+ */
+const scrollBelowBar = (target: Locator, gap: number) =>
+  target.evaluate((el, below) => {
+    const bar = document.querySelector('header[data-header]')!.getBoundingClientRect()
+    window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - bar.bottom - below)
+  }, gap)
+
+/** The openings page's "Open roles" section, just below the bar. */
+const showRoles = (page: Page) => scrollBelowBar(page.locator('#open-roles'), 32)
+
+/**
+ * A role's apply card, just below the bar where its summary button lands it, with the summary
+ * card pinned beside it.
+ */
+const showApplyCard = (page: Page) => scrollBelowBar(page.locator('#apply'), 24)
+
+/** The apply form, inside the role's apply card. */
+const applyForm = (page: Page) => page.locator('#apply form')
+
+/** Gives the apply form a file through its hidden input, as a pick does. */
+const pickCv = (page: Page, file: typeof CV_PDF) =>
+  applyForm(page).locator('input[type=file]').setInputFiles(file)
 
 /** What a component page's shot needs beyond its registry entry, by group id. */
 const componentShotExtras: Record<string, Pick<GalleryShot, 'note' | 'setup'>> = {
@@ -288,6 +324,129 @@ export const families: GalleryFamily[] = [
           await form.getByRole('button', { name: 'Send message' }).click()
           // The mock handler answers after 600 ms.
           await page.getByRole('heading', { level: 2, name: 'Message sent' }).waitFor()
+        },
+      },
+    ],
+  },
+  {
+    id: 'careers',
+    title: 'Careers pages',
+    description:
+      'The openings page under the overlay bar (the Nightfall hero, the stats band, how we work, the open roles under a search box and two selects, grouped by team, and the closing band) and a role’s page under the pinned bar (the role’s text, the summary card beside it and the apply card under it); each on a phone; then a filtered list, the empty result, and the apply form after an empty Send, with a CV chosen, with a file refused and once sent.',
+    guide: '../careers-pages.md',
+    shots: [
+      { id: 'openings', title: 'Open roles', route: '/careers' },
+      { id: 'job', title: 'A role', route: ROLE },
+      {
+        id: 'openings-phone',
+        title: 'Open roles: phone',
+        route: '/careers',
+        viewport: PHONE,
+        themes: ['light'],
+      },
+      {
+        id: 'job-phone',
+        title: 'A role: phone',
+        route: ROLE,
+        viewport: PHONE,
+        themes: ['light'],
+      },
+      {
+        id: 'filtered',
+        title: 'Open roles: filtered',
+        route: '/careers',
+        fullPage: false,
+        themes: ['light'],
+        note: 'Engineering chosen in the Team select: the count reads "3 of 8 roles", with "Clear filters" at the end of its row.',
+        setup: async (page) => {
+          const main = page.getByRole('main')
+          await main.getByRole('combobox', { name: 'Team', exact: true }).click()
+          await page.getByRole('option', { name: 'Engineering', exact: true }).click()
+          await page.getByRole('listbox').waitFor({ state: 'hidden' })
+          await main.getByText('3 of 8 roles', { exact: true }).first().waitFor()
+          await showRoles(page)
+        },
+      },
+      {
+        id: 'empty',
+        title: 'Open roles: no match',
+        route: '/careers?q=sales&location=africa',
+        fullPage: false,
+        themes: ['light'],
+        note: 'Opened at ?q=sales&location=africa: nothing matches, and the dashed box offers the one "Clear filters".',
+        setup: async (page) => {
+          // The prerendered page has no query: the empty result appears once the browser has read it.
+          await page.getByText('No open roles match', { exact: true }).waitFor()
+          await showRoles(page)
+        },
+      },
+      {
+        id: 'apply-errors',
+        title: 'Apply: errors',
+        route: ROLE,
+        fullPage: false,
+        themes: ['light'],
+        note: 'After Send on the empty form: each required field says what is missing, the drop zone included, and Full name has focus.',
+        setup: async (page) => {
+          await showApplyCard(page)
+          await applyForm(page).getByRole('button', { name: 'Send application' }).click()
+          await applyForm(page).getByText('Attach your CV.', { exact: true }).waitFor()
+        },
+      },
+      {
+        id: 'apply-file',
+        title: 'Apply: a CV chosen',
+        route: ROLE,
+        fullPage: false,
+        themes: ['light'],
+        note: 'A PDF chosen: its row, with "Replace" and remove, takes the drop zone’s place, and the rule stays under it.',
+        setup: async (page) => {
+          await showApplyCard(page)
+          await pickCv(page, CV_PDF)
+          await applyForm(page).getByRole('button', { name: 'Replace', exact: true }).waitFor()
+        },
+      },
+      {
+        id: 'apply-refused',
+        title: 'Apply: a file refused',
+        route: ROLE,
+        fullPage: false,
+        themes: ['light'],
+        note: 'A zip picked: the drop zone stays, in the error colour, and the line under it names the file and the rule.',
+        setup: async (page) => {
+          await showApplyCard(page)
+          await pickCv(page, {
+            name: 'portfolio.zip',
+            mimeType: 'application/zip',
+            buffer: Buffer.alloc(2048, 1),
+          })
+          await applyForm(page)
+            .getByText('portfolio.zip was not added: use one PDF or Word file up to 5 MB.', {
+              exact: true,
+            })
+            .waitFor()
+        },
+      },
+      {
+        id: 'apply-sent',
+        title: 'Apply: sent',
+        route: ROLE,
+        fullPage: false,
+        themes: ['light'],
+        note: 'After a send: the confirmation replaces the card’s heading, line and form, its heading focused.',
+        setup: async (page) => {
+          await showApplyCard(page)
+          const form = applyForm(page)
+          const field = (name: string) => form.getByRole('textbox', { name, exact: true })
+          await field('Full name').fill('Priya Raman')
+          await field('Email').fill('priya@northwind.example')
+          await field('Where are you based?').fill('Lisbon, Portugal')
+          await pickCv(page, CV_PDF)
+          await form.getByRole('button', { name: 'Send application' }).click()
+          // The mock handler answers after 600 ms.
+          await page.getByRole('heading', { level: 2, name: 'Application sent' }).waitFor()
+          // The card is shorter now: bring it back to where it was.
+          await showApplyCard(page)
         },
       },
     ],

@@ -21,6 +21,7 @@ To add a page or component, add it to `apps/preview/gallery/manifest.ts` and run
 | [Settings demo](#settings-demo) | 10 | [Settings demo](../settings-demo.md) |
 | [About page](#about-page) | 7 | [About page](../about-page.md) |
 | [Contact page](#contact-page) | 8 | [Contact page](../contact-page.md) |
+| [Careers pages](#careers-pages) | 12 | [Careers pages](../careers-pages.md) |
 | [Deployments pages](#deployments-pages) | 10 | [Deployments pages](../deployments-pages.md) |
 | [Blog pages](#blog-pages) | 12 | [Blog pages](../blog-pages.md) |
 | [Forum pages](#forum-pages) | 24 | [Forum pages](../forum-pages.md) |
@@ -207,6 +208,37 @@ The Contact page in its two layouts, in the site chrome with the pinned bar: Sid
 <tr>
 <td width="50%" valign="top"><a href="contact/errors.png"><img src="contact/errors.png" width="420" alt="Side by side: errors"></a><br><strong>Side by side: errors</strong> · <code>/contact/side-by-side</code><br>viewport only<br><em>After Send on the empty form: each required field says what is missing, and Name has focus.</em></td>
 <td width="50%" valign="top"><a href="contact/sent.png"><img src="contact/sent.png" width="420" alt="Side by side: sent"></a><br><strong>Side by side: sent</strong> · <code>/contact/side-by-side</code><br>viewport only<br><em>After a send: the confirmation replaces the form, its heading focused.</em></td>
+</tr>
+</table>
+
+## Careers pages
+
+The openings page under the overlay bar (the Nightfall hero, the stats band, how we work, the open roles under a search box and two selects, grouped by team, and the closing band) and a role’s page under the pinned bar (the role’s text, the summary card beside it and the apply card under it); each on a phone; then a filtered list, the empty result, and the apply form after an empty Send, with a CV chosen, with a file refused and once sent. Guide: [Careers pages](../careers-pages.md).
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="careers/openings.png"><img src="careers/openings.png" width="420" alt="Open roles"></a><br><strong>Open roles</strong> · <code>/careers</code></td>
+<td width="50%" valign="top"><a href="careers/openings.dark.png"><img src="careers/openings.dark.png" width="420" alt="Open roles (dark)"></a><br><strong>Open roles (dark)</strong> · <code>/careers</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="careers/job.png"><img src="careers/job.png" width="420" alt="A role"></a><br><strong>A role</strong> · <code>/careers/senior-platform-engineer</code></td>
+<td width="50%" valign="top"><a href="careers/job.dark.png"><img src="careers/job.dark.png" width="420" alt="A role (dark)"></a><br><strong>A role (dark)</strong> · <code>/careers/senior-platform-engineer</code></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="careers/openings-phone.png"><img src="careers/openings-phone.png" width="375" alt="Open roles: phone"></a><br><strong>Open roles: phone</strong> · <code>/careers</code><br>phone, 375×812</td>
+<td width="50%" valign="top"><a href="careers/job-phone.png"><img src="careers/job-phone.png" width="375" alt="A role: phone"></a><br><strong>A role: phone</strong> · <code>/careers/senior-platform-engineer</code><br>phone, 375×812</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="careers/filtered.png"><img src="careers/filtered.png" width="420" alt="Open roles: filtered"></a><br><strong>Open roles: filtered</strong> · <code>/careers</code><br>viewport only<br><em>Engineering chosen in the Team select: the count reads &quot;3 of 8 roles&quot;, with &quot;Clear filters&quot; at the end of its row.</em></td>
+<td width="50%" valign="top"><a href="careers/empty.png"><img src="careers/empty.png" width="420" alt="Open roles: no match"></a><br><strong>Open roles: no match</strong> · <code>/careers?q=sales&amp;location=africa</code><br>viewport only<br><em>Opened at ?q=sales&amp;location=africa: nothing matches, and the dashed box offers the one &quot;Clear filters&quot;.</em></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="careers/apply-errors.png"><img src="careers/apply-errors.png" width="420" alt="Apply: errors"></a><br><strong>Apply: errors</strong> · <code>/careers/senior-platform-engineer</code><br>viewport only<br><em>After Send on the empty form: each required field says what is missing, the drop zone included, and Full name has focus.</em></td>
+<td width="50%" valign="top"><a href="careers/apply-file.png"><img src="careers/apply-file.png" width="420" alt="Apply: a CV chosen"></a><br><strong>Apply: a CV chosen</strong> · <code>/careers/senior-platform-engineer</code><br>viewport only<br><em>A PDF chosen: its row, with &quot;Replace&quot; and remove, takes the drop zone’s place, and the rule stays under it.</em></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="careers/apply-refused.png"><img src="careers/apply-refused.png" width="420" alt="Apply: a file refused"></a><br><strong>Apply: a file refused</strong> · <code>/careers/senior-platform-engineer</code><br>viewport only<br><em>A zip picked: the drop zone stays, in the error colour, and the line under it names the file and the rule.</em></td>
+<td width="50%" valign="top"><a href="careers/apply-sent.png"><img src="careers/apply-sent.png" width="420" alt="Apply: sent"></a><br><strong>Apply: sent</strong> · <code>/careers/senior-platform-engineer</code><br>viewport only<br><em>After a send: the confirmation replaces the card’s heading, line and form, its heading focused.</em></td>
 </tr>
 </table>
 

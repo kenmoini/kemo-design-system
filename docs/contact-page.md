@@ -192,18 +192,19 @@ The states, in order:
   2,000" and Send shows the limit's error, keeping the text.
 - **The failure alert** is the shared `FormFailure` (`components/forms`): Park's `Alert`
   (`status="error"`, `variant="surface"`) with its own alert icon. The form sends through the
-  shared `useFormSend`, which holds the failure and the guard against a second submit. The alert is a `role="group"` named by its message, not a
-  `role="alert"`: it takes focus (it is focusable from script only, with no ring), and focus is the
-  announcement, so the message is read once. On mount it is scrolled into view (`block: 'nearest'`)
-  and then focused, because on a phone the top of the form is off screen when Send is pressed; it
-  keeps clear of the pinned bar. Each rejection draws a new alert, so a repeated message is
-  focused and read again. The alert stays until the next Send that passes validation.
-- **The confirmation** is the shared `FormConfirmation`: a tick, the `h2` "Message sent" (focusable from script, focused on mount,
-  which announces it), then three lines in a `role="status"` region: "Thanks, Priya." (the first
-  word of the name), the topic's `reply`, and "We will write to priya@northwind.example."; then a
-  summary list (Topic, the topic's label; Message, the message as sent, line breaks kept) and an
-  outline "Send another message" button. The status region holds the three lines only, not the
-  heading, the summary or the button.
+  shared `useFormSend`, which holds the failure and the guard against a second submit. The alert
+  is a `role="group"` named by its message, not a `role="alert"`: it takes focus (it is focusable
+  from script only, with no ring), and focus is the announcement, so the message is read once. On
+  mount it is scrolled into view (`block: 'nearest'`) and then focused, because on a phone the top
+  of the form is off screen when Send is pressed; it keeps clear of the pinned bar. Each rejection
+  draws a new alert, so a repeated message is focused and read again. The alert stays until the
+  next Send that passes validation.
+- **The confirmation** is the shared `FormConfirmation`: a tick, the `h2` "Message sent"
+  (focusable from script, focused on mount, which announces it), then three lines in a
+  `role="status"` region: "Thanks, Priya." (the first word of the name), the topic's `reply`, and
+  "We will write to priya@northwind.example."; then a summary list (Topic, the topic's label;
+  Message, the message as sent, line breaks kept) and an outline "Send another message" button.
+  The status region holds the three lines only, not the heading, the summary or the button.
 
 ### `labels`
 
