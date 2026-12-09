@@ -94,6 +94,15 @@ export function ratingEmptyStar(source) {
   )
 }
 
+/**
+ * The theme's `invalid` condition without `:user-invalid`: the house forms validate on Send and mark a
+ * field in error with `data-invalid` / `aria-invalid`, while the browser's pseudo-class turned a
+ * required or typed field red as soon as it was edited and left, with no message. Idempotent.
+ */
+export function invalidWithoutUserInvalid(source) {
+  return source.replace(/(\binvalid:\s*(['"])&:is\()\s*:user-invalid\s*,\s*/, '$1')
+}
+
 /** Slider thumb focus ring: `colorPalette.solid` names a group, and `ringOffsetColor` is no utility here. Idempotent. */
 export function sliderRing(source) {
   return source
@@ -227,6 +236,7 @@ export function portSource(source, filePath, uiRoot) {
   if (path.basename(filePath) === 'input.ts') out = trackPasswordInput(out)
   if (path.basename(filePath) === 'card.tsx') out = cardFooterAsDiv(out)
   if (path.basename(filePath) === 'field.ts') out = requiredIndicatorColor(out)
+  if (path.basename(filePath) === 'conditions.ts') out = invalidWithoutUserInvalid(out)
   if (path.basename(filePath) === 'accordion.ts') out = accordionFocusRing(out)
   if (path.basename(filePath) === 'radio-card-group.ts') out = radioCardSubtleBorder(out)
   if (path.basename(filePath) === 'rating-group.ts') out = ratingEmptyStar(out)
@@ -276,6 +286,7 @@ export const PORT_ABSENT = [
   condition(/--colors-bg-default\b/, '--colors-bg-default', 'colorPickerVars'),
   condition(/@\/components\/ui/, '@/components/ui', 'fileUploadFixes'),
   condition(/objectFit=\{/, 'objectFit={', 'imageInlineFit'),
+  condition(/:(?:user-)?invalid\b/, "':user-invalid' or ':invalid'", 'invalidWithoutUserInvalid'),
 ]
 
 /**
@@ -288,6 +299,16 @@ export const PORT_REQUIRED = {
       /forwardProps:\s*\[\s*(['"])orientation\1\s*\]/,
       "forwardProps: ['orientation']",
       'sliderOrientation',
+    ),
+  ],
+  // The whole condition: a change to Park's text, or the line gone (which would leave Panda's own
+  // `&:is(:invalid, [data-invalid], [aria-invalid=true])`), fails the sync instead of bringing a
+  // browser pseudo-class back.
+  'theme/conditions.ts': [
+    condition(
+      /\binvalid:\s*(['"])&:is\(\[data-invalid\], \[aria-invalid=true\]\)\1/,
+      "invalid: '&:is([data-invalid], [aria-invalid=true])'",
+      'invalidWithoutUserInvalid',
     ),
   ],
   'theme/recipes/input.ts': [

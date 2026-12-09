@@ -65,15 +65,23 @@ Park's registry targets Panda v1, so the script ports each file to the v2 API:
   looked enabled. A disabled `FileUpload` still draws no disabled drop zone (known issue K22)
 - the rating group's empty stars use `gray.8`, the palette's strong border step (Park's `gray.subtle.bg`
   is a surface tone at 6% alpha, which all but disappears on a card)
+- the theme's `invalid` condition (`theme/conditions.ts`) drops `:user-invalid`, leaving
+  `&:is([data-invalid], [aria-invalid=true])`. The house forms validate on Send and mark a field in
+  error with those attributes. The browser's `:user-invalid` turned a required or typed field (an
+  email or url input) red as soon as it was edited and left, before Send and with no message,
+  `noValidate` or not
 
 After every sync the script checks what the transforms left, from two tables in
 `scripts/park-ui/port.mjs`. `PORT_ABSENT` is Park's text that a transform rewrites, which no ported
 file may still hold (`zIndex: 'dropdown'`, `colorPalette.focusRing`, an animation naming `fadeIn`, a
-quoted `'colorPalette.solid'`, `ringOffsetColor`, `@/components/ui`, `objectFit={` and the rest).
+quoted `'colorPalette.solid'`, `ringOffsetColor`, `@/components/ui`, `objectFit={`, `:user-invalid` or
+`:invalid` and the rest).
 `PORT_REQUIRED` is the text a transform adds, which its file must hold, because a transform that adds
 something leaves nothing wrong to find when it stops matching (`forwardProps: ['orientation']` in
 `slider.tsx`, `compoundVariants` in `skeleton.ts`, `'PasswordInput'` in `input.ts`, the disabled rule in
-the three recipes above, the empty star's colour in `rating-group.ts`). A transform that stops matching after an upstream change then fails the sync
+the three recipes above, the empty star's colour in `rating-group.ts`, the whole `invalid` condition in
+`conditions.ts`, so that Park changing that line, or dropping it for Panda's own
+`&:is(:invalid, [data-invalid], [aria-invalid=true])`, fails the sync). A transform that stops matching after an upstream change then fails the sync
 with the transform's name, instead of passing every check. A new transform adds its row to one table.
 
 It also scans the incoming recipes for color palettes the theme does not ship. Park's alert recipe,

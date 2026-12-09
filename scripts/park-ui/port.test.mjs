@@ -18,6 +18,7 @@ import {
   fileUploadFixes,
   findMissingPalettes,
   imageInlineFit,
+  invalidWithoutUserInvalid,
   PORT_REQUIRED,
   pickerKeyframes,
   portSource,
@@ -536,6 +537,43 @@ test("portSource darkens the rating group's empty stars, in rating-group.ts only
   assert.equal(portSource(src, 'packages/ui/src/theme/recipes/badge.ts', UI_ROOT), src)
 })
 
+const CONDITIONS = 'packages/ui/src/theme/conditions.ts'
+const CONDITIONS_SRC = `export const conditions = {
+  extend: {
+    light: ':root &, .light &',
+    invalid: '&:is(:user-invalid, [data-invalid], [aria-invalid=true])',
+    hover: '&:not(:disabled):hover',
+  },
+} as const
+`
+
+test('portSource drops :user-invalid from the invalid condition, in conditions.ts only, once', () => {
+  const out = portSource(CONDITIONS_SRC, CONDITIONS, UI_ROOT)
+  assert.match(out, /\n {4}invalid: '&:is\(\[data-invalid\], \[aria-invalid=true\]\)',\n/)
+  assert.doesNotMatch(out, /user-invalid/)
+  assert.match(out, /light: ':root &, \.light &',\n/)
+  assert.match(out, /hover: '&:not\(:disabled\):hover',\n/)
+  assert.equal(portSource(out, CONDITIONS, UI_ROOT), out)
+  assert.equal(invalidWithoutUserInvalid(out), out)
+  assert.equal(
+    portSource(CONDITIONS_SRC, 'packages/ui/src/theme/tokens/index.ts', UI_ROOT),
+    CONDITIONS_SRC,
+  )
+})
+
+test('checkPortConditions flags an invalid condition that a browser pseudo-class can match', () => {
+  const ported = portSource(CONDITIONS_SRC, CONDITIONS, UI_ROOT)
+  assert.deepEqual(checkPortConditions(CONDITIONS, ported), [])
+  // Park's text, the transform not applied: the pseudo-class is left and the result is missing.
+  assert.equal(checkPortConditions(CONDITIONS, CONDITIONS_SRC).length, 2)
+  // Park changing the text the transform matches (here, Panda's default) fails the sync too.
+  const changed = CONDITIONS_SRC.replace(
+    "'&:is(:user-invalid, [data-invalid], [aria-invalid=true])'",
+    "'&:is(:invalid, [data-invalid], [aria-invalid=true])'",
+  )
+  assert.equal(checkPortConditions(CONDITIONS, changed).length, 2)
+})
+
 test('checkPortConditions flags text a transform should have removed, in any ported file', () => {
   const file = 'packages/ui/src/theme/recipes/menu.ts'
   assert.deepEqual(
@@ -557,6 +595,8 @@ test('checkPortConditions flags text a transform should have removed, in any por
     `boxShadow: '0 0 0 2px var(--colors-bg-default) inset'`,
     `import { Span } from '@/components/ui'`,
     `<StyledImage ref={ref} objectFit={fit} {...rest} />`,
+    `invalid: '&:is(:user-invalid, [data-invalid])'`,
+    `_invalid: { '&:invalid': { borderColor: 'error' } }`,
   ])
     assert.equal(checkPortConditions(file, leftover).length, 1, leftover)
 })

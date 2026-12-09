@@ -1,7 +1,7 @@
 export const conditions = {
   extend: {
     light: ':root &, .light &',
-    invalid: '&:is(:user-invalid, [data-invalid], [aria-invalid=true])',
+    invalid: '&:is([data-invalid], [aria-invalid=true])',
     hover: '&:not(:disabled):hover',
     active: '&:not(:disabled):active',
     checked:
