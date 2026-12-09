@@ -341,6 +341,29 @@ test.describe('About page', () => {
     await expect(page.locator('#story')).toBeFocused()
   })
 
+  test('Back from the Blog, reached after "Read our story", brings About back', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 700 })
+    await open(page, '/about')
+    await page.getByRole('link', { name: 'Read our story' }).click()
+    await expect(page).toHaveURL(/\/about#story$/)
+    await bar(page)
+      .getByRole('navigation', { name: 'Site' })
+      .getByRole('link', { name: 'Blog', exact: true })
+      .click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Notes from the platform team' }),
+    ).toBeVisible()
+
+    await page.goBack()
+
+    await expect(page).toHaveURL(/\/about#story$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'We build the console we wanted to be on call with.',
+    )
+  })
+
   test('the team shows 8 people at 1440, 6 at 800 and 4 at 375', async ({ page }) => {
     for (const [width, count] of [
       [1440, 8],

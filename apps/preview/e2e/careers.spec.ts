@@ -174,6 +174,19 @@ async function expectCount(page: Page, sentence: string) {
 
 const historyLength = (page: Page) => page.evaluate(() => window.history.length)
 
+/**
+ * Waits until Next's router has the history entry an in-page link made. The root layout hands the
+ * entry over on `hashchange` and Next writes its state onto it (marked `__NA`, in
+ * `next/dist/client/components/app-router.js`) as React commits, a moment after the jump: a
+ * person's Back comes later than that, a test's next step can come sooner.
+ */
+const routerHasEntry = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(() => (window.history.state as { __NA?: boolean } | null)?.__NA === true),
+    )
+    .toBe(true)
+
 // ---------------------------------------------------------------------------------------------
 // A role's page and its form.
 
@@ -611,6 +624,44 @@ test.describe('the openings page', () => {
     await expect(teamSelect(page)).toHaveText('Design')
     await expect(roleLinks(page)).toHaveText(['Product Designer'])
   })
+
+  test('Back from a role reached after the hero’s link brings the openings page back', async ({
+    page,
+  }) => {
+    await openList(page)
+    await main(page).getByRole('link', { name: 'See 8 open roles', exact: true }).click()
+    await expect(page).toHaveURL(/\/careers#open-roles$/)
+    await roleLinks(page).filter({ hasText: 'Product Designer' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Product Designer')
+
+    await page.goBack()
+
+    await expect(page).toHaveURL(/\/careers#open-roles$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(OPENINGS_H1)
+    await expectCount(page, '8 open roles')
+  })
+
+  test('Forward after Back from the hero’s link and a search brings the list and the address back in step', async ({
+    page,
+  }) => {
+    await openList(page)
+    await main(page).getByRole('link', { name: 'See 8 open roles', exact: true }).click()
+    await expect(page).toHaveURL(/\/careers#open-roles$/)
+    await routerHasEntry(page)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/careers$/)
+    await search(page).pressSequentially('wri')
+    // The search commits 300 ms after the last key.
+    await expect(page).toHaveURL(/\/careers\?q=wri$/)
+    await expectCount(page, '1 of 8 roles')
+
+    await page.goForward()
+
+    // The entry the hero's link made, as it was: no query, every role.
+    await expect(page).toHaveURL(/\/careers#open-roles$/)
+    await expectCount(page, '8 open roles')
+    await expect(search(page)).toHaveValue('')
+  })
 })
 
 test.describe('a role’s page', () => {
@@ -721,6 +772,25 @@ test.describe('a role’s page', () => {
       .click()
     await expect(page).toHaveURL(/\/careers$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(OPENINGS_H1)
+  })
+
+  test('Back from the openings page, reached through the crumbs after the summary button, brings the role back', async ({
+    page,
+  }) => {
+    await open(page, ROLE)
+    await applyButton(page).click()
+    await expect(page).toHaveURL(/\/careers\/senior-platform-engineer#apply$/)
+    await expect(nameField(page)).toBeFocused()
+    await main(page)
+      .getByRole('navigation', { name: /breadcrumb/i })
+      .getByRole('link', { name: 'Careers', exact: true })
+      .click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(OPENINGS_H1)
+
+    await page.goBack()
+
+    await expect(page).toHaveURL(/\/careers\/senior-platform-engineer#apply$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(ROLE_TITLE)
   })
 })
 

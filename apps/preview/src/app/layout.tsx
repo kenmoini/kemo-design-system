@@ -3,6 +3,7 @@ import { DM_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { Toaster } from '@kemo/ui'
 import { HydrationMarker } from '@/components/hydration-marker'
+import { InPageLinkHistory } from '@/components/in-page-link-history'
 import { PreviewPanel } from '@/components/preview-panel'
 import { ThemeProvider } from '@/components/theme-provider'
 import './globals.css'
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <PreviewPanel />
           <Toaster />
         </ThemeProvider>
+        <InPageLinkHistory />
         <HydrationMarker />
       </body>
     </html>
