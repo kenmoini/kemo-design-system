@@ -1,5 +1,5 @@
 'use client'
-import { type FocusEvent, useEffect, useId, useRef, useState } from 'react'
+import { type FocusEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { styled } from '../../../styled-system/jsx'
 import { LinkButton } from '../../components/link-button'
 import {
@@ -60,13 +60,15 @@ export function CareersPage({
   const shown = knownCareersFilters(filters ?? own, teams, locations)
   // The filters a change builds on: the last ones chosen here or received. A render that brings no
   // new filters (a key typed) leaves them, so a search committed before the host has echoed a
-  // select carries that select.
+  // select carries that select. Written once a render is committed, never during one, so a render
+  // React discards is never built on.
   const latest = useRef(shown)
   const received = useRef(shown)
-  if (!same(shown, received.current)) {
+  useLayoutEffect(() => {
+    if (same(shown, received.current)) return
     received.current = shown
     latest.current = shown
-  }
+  })
   const resetting = useRef(false)
 
   const change = (next: CareersFilters) => {
@@ -77,8 +79,8 @@ export function CareersPage({
   }
 
   // The typed text is the hook's own; it commits 300 ms after the last key. Controlled, the hook
-  // follows `filters.q`, and a late echo of what it committed never rewrites the box; uncontrolled,
-  // nothing outside the box ever writes to it. "Clear filters" empties the box through the hook too
+  // follows `filters.q`: an echo of a search the host has not caught up with leaves the box as
+  // typed, and any other new `q` replaces it; uncontrolled, nothing outside the box writes to it. "Clear filters" empties the box through the hook too
   // (which also drops a pending commit), and the one change it reports is the whole reset.
   const searchRef = useRef<HTMLInputElement | null>(null)
   const onQueryChange = (q: string) =>

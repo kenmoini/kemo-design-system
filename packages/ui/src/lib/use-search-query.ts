@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export interface UseSearchQueryOptions {
   query?: string
@@ -8,35 +8,46 @@ export interface UseSearchQueryOptions {
 }
 
 const DELAY = 300
+/** The most commits that wait for the host to catch up; an older one's echo is an outside change. */
+const WAITING_MAX = 32
 
 /**
  * The search query of a list page: the text in the field (`input`) and the committed `query`
- * that filters the list. Controlled exactly when `'query' in opts`. Then a new `query` prop that is
- * a value the hook committed since the last outside change, or the trimmed input, is an echo and
- * leaves the field as typed, however late it arrives; any other new `query` is an outside change
- * (a link, a back navigation): it replaces the field's text and drops a commit still waiting.
+ * that filters the list. Controlled exactly when `'query' in opts`. Then each commit waits until
+ * the host catches up with it: a new `query` prop equal to a waiting commit is its echo, which
+ * leaves the field as typed, however late it arrives, and forgets that commit and every one before
+ * it. A new `query` equal to no waiting commit, nor to the trimmed field, is an outside change (a
+ * link, a back navigation, an older echo after a newer one): it replaces the field's text, forgets
+ * the waiting commits and drops a commit still to come. At most the last 32 commits wait.
  */
 export function useSearchQuery(opts: UseSearchQueryOptions) {
   const controlled = 'query' in opts
   const [input, setInputState] = useState(opts.query ?? opts.defaultQuery ?? '')
   const [inner, setInner] = useState(() => (opts.query ?? opts.defaultQuery ?? '').trim())
-  // Controlled only: the last `query` prop seen, the values committed since the last outside
-  // change (an echo of any of them is not an outside change), and how many outside changes there
-  // have been (a commit scheduled before the latest one is dropped).
-  const [sync, setSync] = useState({ seen: opts.query, committed: [] as string[], outside: 0 })
+  // Controlled only: the last `query` prop seen; the commits the host has not caught up with yet,
+  // oldest first (a value committed twice waits twice); and how many outside changes there have
+  // been (a commit scheduled before the latest one is dropped).
+  const [sync, setSync] = useState({ seen: opts.query, waiting: [] as string[], outside: 0 })
   if (controlled && opts.query !== sync.seen) {
     const query = opts.query ?? ''
-    if (sync.committed.includes(query.trim()) || query.trim() === input.trim()) {
+    const echo = sync.waiting.indexOf(query.trim())
+    if (echo >= 0) {
+      setSync({ ...sync, seen: opts.query, waiting: sync.waiting.slice(echo + 1) })
+    } else if (query.trim() === input.trim()) {
       setSync({ ...sync, seen: opts.query })
     } else {
-      setSync({ seen: opts.query, committed: [], outside: sync.outside + 1 })
+      setSync({ seen: opts.query, waiting: [], outside: sync.outside + 1 })
       setInputState(query)
     }
   }
 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // What the callbacks read. Written once a render is committed, never during one: a render React
+  // discards must not be seen by a key typed meanwhile.
   const latest = useRef({ input, onQueryChange: opts.onQueryChange, outside: sync.outside })
-  latest.current = { input, onQueryChange: opts.onQueryChange, outside: sync.outside }
+  useLayoutEffect(() => {
+    latest.current = { input, onQueryChange: opts.onQueryChange, outside: sync.outside }
+  })
 
   const cancel = useCallback(() => {
     clearTimeout(timer.current)
@@ -48,9 +59,7 @@ export function useSearchQuery(opts: UseSearchQueryOptions) {
     (value: string) => {
       const next = value.trim()
       if (controlled) {
-        setSync((s) =>
-          s.committed.includes(next) ? s : { ...s, committed: [...s.committed, next] },
-        )
+        setSync((s) => ({ ...s, waiting: [...s.waiting, next].slice(-WAITING_MAX) }))
       } else {
         setInner(next)
       }

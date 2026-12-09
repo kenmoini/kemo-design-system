@@ -572,6 +572,26 @@ describe('CareersPage search timing', () => {
     expect(search()).toHaveFocus()
   })
 
+  it('controlled: a step back to an earlier search is followed, and a key pending then is dropped', () => {
+    const onFiltersChange = vi.fn()
+    const { rerender } = renderPage({ filters: none, onFiltersChange })
+    typeInto(search(), 'writer')
+    act(() => void vi.advanceTimersByTime(300))
+    rerender({ filters: { ...none, q: 'writer' } })
+    fireEvent.change(search(), { target: { value: 'designer' } })
+    act(() => void vi.advanceTimersByTime(300))
+    rerender({ filters: { ...none, q: 'designer' } })
+    expect(count()).toBe('2 of 8 roles')
+    typeInto(search(), 's')
+    // The host steps back to the first search (a back navigation, a link).
+    rerender({ filters: { ...none, q: 'writer' } })
+    expect(search()).toHaveValue('writer')
+    expect(count()).toBe('1 of 8 roles')
+    act(() => void vi.advanceTimersByTime(1000))
+    expect(onFiltersChange).toHaveBeenCalledTimes(2)
+    expect(search()).toHaveValue('writer')
+  })
+
   it('controlled: an outside search replaces what was typed and its pending report is dropped', () => {
     const onFiltersChange = vi.fn()
     const { rerender } = renderPage({ filters: none, onFiltersChange })
