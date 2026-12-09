@@ -147,16 +147,12 @@ A detail page is one component:
   used Park's lower-case default, "breadcrumb", before.
 - `LinkButton` uses a bare anchor when no `linkComponent` is given, because Park's `Link` classes
   would override the button's.
-- The form fields carry no native constraint, so nothing turns red before the form is sent. With
-  `required`, `TextField`, `PasswordField`, `TextareaField` and `NumberField` draw the asterisk and
-  give the control `aria-required="true"`, and they override the native `required` attribute that
-  Ark would put on it. `TextField` draws `type="email"` and `type="url"` as a text input with that
-  `inputMode`, `autoCapitalize="none"` and no spell check. The reason: once a control that fails a
-  native constraint has been edited and left, the browser matches it with `:user-invalid`, even in
-  a `noValidate` form, and the theme's `_invalid` condition includes that pseudo-class. The forms
-  check the same rules in their schema on Send. `SelectField`'s trigger is a button, which Ark makes
-  `aria-required`. `FileField`'s hidden file input keeps the native `required`, but it is visually
-  hidden and no style matches it.
+- With `required`, the form fields draw an asterisk hidden from assistive technology, and Ark's
+  field puts the native `required` on the control. `TextField` passes `type` through. A field is
+  drawn in error only when its form marks it: `error` sets `data-invalid` and `aria-invalid`. The
+  theme's `invalid` condition leaves out the browser's `:user-invalid`, so an emptied or mistyped
+  field does not turn red before Send (see the port transforms in
+  [Adding Park UI components](park-ui.md)).
 - `content="fill"` on either shell means the viewport's height, no padding and no footer, and `main`
   is a flex column: the page's root needs `flex="1" minH="0"` and its own padding and scrolling
   (`overflowY="auto"`). `content` is meant to be fixed per page, not toggled.

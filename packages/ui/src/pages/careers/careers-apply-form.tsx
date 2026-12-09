@@ -170,8 +170,8 @@ function ApplyFields({ title, description, privacy, onSubmit, onSent, labels }: 
               error={errors.location?.message}
               {...register('location')}
             />
-            {/* `TextField` draws a url type as a text input with the url keyboard, so a link
-                without a scheme is not marked before Send. */}
+            {/* A url input for the url keyboard on phones. The form is `noValidate`, so a link
+                without a scheme (`github.com/priya`) reaches the schema, which adds one. */}
             <TextField
               label={labels.link}
               type="url"

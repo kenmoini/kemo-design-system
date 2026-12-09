@@ -151,7 +151,7 @@ describe('CareersApplyForm fields', () => {
     expect(noteBox()).not.toBeRequired()
     // The zone is a button, which takes no `aria-required`: its description starts with "Required".
     expect(zone()).toHaveAccessibleDescription(`Required ${HINT}`)
-    expect(emailBox()).toHaveAttribute('inputmode', 'email')
+    expect(emailBox()).toHaveAttribute('type', 'email')
     expect(emailBox()).toHaveAttribute('placeholder', 'you@example.com')
     expect(whereBox()).toHaveAttribute('placeholder', 'City, country')
     expect(linkBox()).toHaveAttribute('placeholder', 'GitHub, LinkedIn or a portfolio')
@@ -159,10 +159,15 @@ describe('CareersApplyForm fields', () => {
     expect(sendButton()).toHaveClass('button--size_lg')
   })
 
-  it('takes a link without a scheme: the link box is not a url input, which would mark it invalid', () => {
-    renderForm()
-    expect(linkBox()).not.toHaveAttribute('type', 'url')
-    expect(linkBox()).toHaveAttribute('inputmode', 'url')
+  it('draws the link as a url input, and still takes a link without a scheme on Send', async () => {
+    const { user, onSubmit } = renderForm()
+    // The url keyboard on a phone. The form is `noValidate`, so the browser's own check of the
+    // format neither blocks the send nor (the theme has no `:user-invalid`) draws an error.
+    expect(linkBox()).toHaveAttribute('type', 'url')
+    await fill(user, { link: 'github.com/priya' })
+    await user.click(sendButton())
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]![0].link).toBe('https://github.com/priya')
   })
 
   it('draws the CV zone in the careers words, for one PDF or Word file', () => {

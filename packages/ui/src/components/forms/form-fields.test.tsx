@@ -288,7 +288,7 @@ const requiredCases = [
   {
     name: 'TextField',
     draw: (required: boolean) => <TextField label="Name" required={required} />,
-    control: () => screen.getByRole('textbox', { name: 'Name' }) as HTMLInputElement,
+    control: () => screen.getByRole('textbox', { name: 'Name' }),
   },
   {
     name: 'PasswordField',
@@ -298,68 +298,41 @@ const requiredCases = [
   {
     name: 'TextareaField',
     draw: (required: boolean) => <TextareaField label="Message" required={required} />,
-    control: () => screen.getByRole('textbox', { name: 'Message' }) as HTMLTextAreaElement,
+    control: () => screen.getByRole('textbox', { name: 'Message' }),
   },
   {
     name: 'NumberField',
     draw: (required: boolean) => (
       <NumberField label="Replicas" required={required} value={Number.NaN} onChange={() => {}} />
     ),
-    control: () => screen.getByRole('spinbutton', { name: 'Replicas' }) as HTMLInputElement,
+    control: () => screen.getByRole('spinbutton', { name: 'Replicas' }),
   },
 ]
 
 const asterisk = (container: HTMLElement) =>
   container.querySelector('label [data-part="required-indicator"]')
 
-// The browser marks a control that fails a native constraint (`required`, an email or url type)
-// `:user-invalid` once the visitor has edited and left it, `noValidate` or not, and the theme's
-// `_invalid` condition includes that pseudo-class: an emptied field would turn red before Send,
-// with no message. The forms validate on Send, so the controls carry no native constraint.
-describe('a field before its form is sent', () => {
+describe('a required field', () => {
   it.each(requiredCases)(
-    '$name with required: the asterisk and aria-required, and no native required',
+    '$name with required: the asterisk, hidden from assistive technology, and a required control',
     ({ draw, control }) => {
       const { container } = render(draw(true))
-      const box = control()
-      expect(box).not.toHaveAttribute('required')
-      expect(box).toHaveAttribute('aria-required', 'true')
-      expect(box).toBeRequired()
-      // Empty, and still valid to the browser.
-      expect(box.checkValidity()).toBe(true)
+      expect(control()).toBeRequired()
       expect(asterisk(container)).toHaveTextContent('*')
       expect(asterisk(container)).toHaveAttribute('aria-hidden', 'true')
     },
   )
 
   it.each(requiredCases)(
-    '$name without required: neither attribute and no asterisk',
+    '$name without required: no asterisk and not required',
     ({ draw, control }) => {
       const { container } = render(draw(false))
-      const box = control()
-      expect(box).not.toHaveAttribute('required')
-      expect(box).not.toHaveAttribute('aria-required')
-      expect(box).not.toBeRequired()
+      expect(control()).not.toBeRequired()
       expect(asterisk(container)).toBeNull()
     },
   )
 
-  it.each(['email', 'url'] as const)(
-    'TextField type="%s" is a text input with that keyboard, so a value the browser would refuse is not marked',
-    async (type) => {
-      const user = userEvent.setup()
-      render(<TextField label="Address" type={type} required />)
-      const box = screen.getByRole('textbox', { name: 'Address' }) as HTMLInputElement
-      expect(box).toHaveAttribute('type', 'text')
-      expect(box).toHaveAttribute('inputmode', type)
-      expect(box).toHaveAttribute('autocapitalize', 'none')
-      expect(box).toHaveAttribute('spellcheck', 'false')
-      await user.type(box, 'priya')
-      expect(box.checkValidity()).toBe(true)
-    },
-  )
-
-  it('SelectField with required: the trigger is aria-required and nothing carries native required', () => {
+  it('SelectField with required: the asterisk, and the trigger is aria-required', () => {
     const { container } = render(
       <SelectField
         label="Topic"
@@ -370,7 +343,11 @@ describe('a field before its form is sent', () => {
       />,
     )
     expect(screen.getByRole('combobox', { name: 'Topic' })).toHaveAttribute('aria-required', 'true')
-    expect(container.querySelector('[required]')).toBeNull()
     expect(asterisk(container)).toHaveTextContent('*')
+  })
+
+  it.each(['email', 'url'] as const)('TextField keeps type="%s" on its input', (type) => {
+    render(<TextField label="Address" type={type} />)
+    expect(screen.getByRole('textbox', { name: 'Address' })).toHaveAttribute('type', type)
   })
 })
