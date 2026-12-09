@@ -132,5 +132,5 @@ export const aboutContent: AboutContent = {
       { label: '2026', text: '4,200 teams, 38 people, still no office.' },
     ],
   },
-  cta: { title: 'Come build it with us', description: 'Seven open roles, all remote.' },
+  cta: { title: 'Come build it with us', description: 'Eight open roles, all remote.' },
 }

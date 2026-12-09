@@ -23,7 +23,8 @@ const jobHref = (job: CareersJob) => `${CAREERS_HREF}/${job.slug}`
  * the back button, and Next's router follows the new query without a navigation (so the page is
  * not drawn afresh and nothing scrolls). A filter that is "all" is left out. The URL is relative to
  * the address (a query alone, or the address's own path when no filter is set), so the export's
- * base path and trailing slash stay as they are.
+ * base path and trailing slash stay as they are. The hash is kept (the hero's `#open-roles`), so a
+ * reload or a shared filtered address opens at the roles.
  */
 function writeFilters({ q, team, location }: CareersFilters) {
   const params = new URLSearchParams()
@@ -31,7 +32,8 @@ function writeFilters({ q, team, location }: CareersFilters) {
   if (team) params.set('team', team)
   if (location) params.set('location', location)
   const query = params.toString()
-  window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname)
+  const { pathname, hash } = window.location
+  window.history.replaceState(null, '', query ? `?${query}${hash}` : `${pathname}${hash}`)
 }
 
 /** The openings page in the preview's site chrome, its filters those of the address. */

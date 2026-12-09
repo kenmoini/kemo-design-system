@@ -7,7 +7,7 @@ interface CareersJobRouteProps {
   params: Promise<{ job: string }>
 }
 
-// Only the mock roles have a page: any other slug is a 404 answered by the server.
+// Only the mock roles have a page: any other slug is a 404.
 export const dynamicParams = false
 
 export function generateStaticParams() {

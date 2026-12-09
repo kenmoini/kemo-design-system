@@ -10,22 +10,23 @@ import { CalendarDaysIcon, EuroIcon, PencilLineIcon } from 'lucide-react'
 
 // The Careers pages' copy, word for word from the approved playback
 // (docs/superpowers/specs/assets/2026-12-08-careers-playback.html): the openings page, the eight
-// roles' titles, lines and pay bands, and the Senior Platform Engineer's text. The other seven
-// roles' first three sections are written in the same voice; "How we hire" and "What you get" are
-// the same in every role. Nothing here talks to a server: a name containing "fail" is rejected, as
-// on Contact, and the CV never leaves the browser.
+// roles' titles, lines and pay bands, and the Senior Platform Engineer's text; the head count is
+// About's (38), not the playback's 34, so the two pages agree. The other seven roles' first three
+// sections are written in the same voice; "How we hire" and "What you get" are the same in every
+// role. Nothing here talks to a server: a name containing "fail" is rejected, as on Contact, and the
+// CV never leaves the browser.
 
 /** The openings page's words; the roles are `careersJobs`. */
 export const careersContent: CareersContent = {
   hero: {
     eyebrow: 'Careers',
     title: 'Help teams ship without holding their breath',
-    lede: 'We are thirty-four people in eleven countries building calm deployment tools. We work in writing, in daylight hours, and we publish every pay band.',
+    lede: 'We are thirty-eight people in eleven countries building calm deployment tools. We work in writing, in daylight hours, and we publish every pay band.',
   },
   stats: {
     label: 'Kemo in numbers',
     items: [
-      { value: '34', label: 'People' },
+      { value: '38', label: 'People' },
       { value: '11', label: 'Countries' },
       { value: '100%', label: 'Remote since 2019' },
       { value: '4 days', label: 'Working week' },
@@ -287,7 +288,7 @@ export const careersJobs: CareersJob[] = [
     pay: '€48k to €60k',
     posted: '24 November 2026',
     body: roleText(
-      'You will look after how thirty-four people in eleven countries are hired, paid and supported, and keep every process written down and fair.',
+      'You will look after how thirty-eight people in eleven countries are hired, paid and supported, and keep every process written down and fair.',
       [
         'Run hiring from the first call to the signed offer.',
         'Keep pay, contracts and leave right in every country we hire in.',
