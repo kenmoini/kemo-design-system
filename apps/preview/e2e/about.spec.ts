@@ -313,6 +313,19 @@ test.describe('About page', () => {
     ).toBeVisible()
   })
 
+  test('"See open roles" opens the Careers page', async ({ page }) => {
+    await open(page, '/about')
+    // The hero's link; the closing band's is the same.
+    await page.getByRole('main').getByRole('link', { name: 'See open roles' }).first().click()
+    await expect(page).toHaveURL(/\/careers$/)
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Help teams ship without holding their breath',
+      }),
+    ).toBeVisible()
+  })
+
   test('"Read our story" brings the story heading into view below the bar', async ({ page }) => {
     // A short viewport, so the heading is surely below the fold before the click.
     await page.setViewportSize({ width: 1440, height: 700 })

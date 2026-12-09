@@ -128,6 +128,49 @@ test('the Contact page reads its topic from the URL and marks Contact current', 
   await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
 })
 
+test('the Careers page applies its filters from the URL and keeps the base path as they change', async ({
+  page,
+}) => {
+  await open(page, `${BASE}/careers/?team=engineering`)
+  const main = page.getByRole('main')
+  // The count as drawn, not its copy in the hidden status line.
+  const count = main.getByText(/^\d+ of \d+ roles$/).and(page.locator(':not([role="status"])'))
+  const team = main.getByRole('combobox', { name: 'Team', exact: true })
+  const location = main.getByRole('combobox', { name: 'Location', exact: true })
+  // The prerendered page has no query: the filters apply once the browser has read it.
+  await expect(team).toHaveText('Engineering')
+  await expect(count).toHaveText('3 of 8 roles')
+
+  await location.click()
+  await page.getByRole('option', { name: 'Europe', exact: true }).click()
+  // The select hands focus back to its trigger a frame after an option is chosen.
+  await expect(location).toBeFocused()
+  await expect(page).toHaveURL(`${BASE}/careers/?team=engineering&location=europe`)
+  await expect(count).toHaveText('2 of 8 roles')
+})
+
+test('a Careers role’s page loads and marks Careers current', async ({ page }) => {
+  await open(page, `${BASE}/careers/senior-platform-engineer/`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Senior Platform Engineer')
+  // The pathname is `/careers/senior-platform-engineer/`, the nav item's href `/careers`.
+  const nav = page.getByRole('navigation', { name: 'Site' })
+  await expect(nav.getByRole('link', { name: 'Careers', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
+})
+
+test("the Site nav's Careers link leads from About to the Careers page", async ({ page }) => {
+  await open(page, `${BASE}/about/`)
+  const nav = page.getByRole('navigation', { name: 'Site' })
+  await nav.getByRole('link', { name: 'Careers', exact: true }).click()
+  await expect(page).toHaveURL(`${BASE}/careers/`)
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Help teams ship without holding their breath' }),
+  ).toBeVisible()
+})
+
 test('the forum search reads its text from the URL', async ({ page }) => {
   await open(page, `${BASE}/forum/boards/?q=crd`)
   await expect(page.getByRole('searchbox', { name: 'Search topics' })).toHaveValue('crd')
