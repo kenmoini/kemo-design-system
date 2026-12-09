@@ -1,6 +1,6 @@
 'use client'
 import { ArrowRightIcon } from 'lucide-react'
-import { type ReactNode, useMemo } from 'react'
+import { type ComponentProps, type ReactNode, useMemo } from 'react'
 import { css } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
 import { SelectField } from '../../components/forms/form-fields'
@@ -96,14 +96,33 @@ export function FilterRow({
   )
 }
 
+/** A "Clear filters" button's focus handlers: the page watches which one has focus. */
+type FocusHandlers = Pick<ComponentProps<'button'>, 'onFocus' | 'onBlur'>
+
 /** "Clear filters" at the end of the count's row: a button drawn as a text link. */
-export function ClearFilters({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+export function ClearFilters({
+  onClick,
+  children,
+  ...focus
+}: { onClick: () => void; children: ReactNode } & FocusHandlers) {
   return (
     <Link asChild textStyle="sm" color="fg.default" flex="none">
-      <button type="button" onClick={onClick}>
+      <button type="button" onClick={onClick} {...focus}>
         {children}
       </button>
     </Link>
+  )
+}
+
+/**
+ * The count for assistive technology: a hidden live region, always mounted, so each new sentence
+ * is announced once. The visible count is plain text.
+ */
+export function CountStatus({ children }: { children: string | null }) {
+  return (
+    <styled.p srOnly role="status" aria-live="polite">
+      {children}
+    </styled.p>
   )
 }
 
@@ -213,12 +232,13 @@ export function EmptyResult({
   body,
   action,
   onAction,
+  ...focus
 }: {
   title: string
   body: string
   action: string
   onAction: () => void
-}) {
+} & FocusHandlers) {
   return (
     <styled.div
       mt="5"
@@ -239,7 +259,7 @@ export function EmptyResult({
       <styled.p m="0" textStyle="sm" color="fg.muted">
         {body}
       </styled.p>
-      <Button type="button" variant="outline" size="sm" mt="3" onClick={onAction}>
+      <Button type="button" variant="outline" size="sm" mt="3" onClick={onAction} {...focus}>
         {action}
       </Button>
     </styled.div>

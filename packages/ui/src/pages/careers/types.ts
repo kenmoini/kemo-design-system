@@ -69,8 +69,10 @@ export interface CareersPageProps {
   jobHref: (job: CareersJob) => string
   /**
    * Makes the filters controlled: the selects and the committed search show these values, and a
-   * change only reaches `onFiltersChange`. The text being typed stays the page's own until it is
-   * committed. A team or location id that names none of `teams` or `locations` reads as "all".
+   * change only reaches `onFiltersChange`. The text being typed stays the page's own: a `q` that
+   * echoes a search the page reported never rewrites the box, however late it arrives, and any
+   * other new `q` replaces the box's text and drops a search still waiting to be reported. A team
+   * or location id that names none of `teams` or `locations` reads as "all".
    */
   filters?: CareersFilters
   /** Without `filters`, the page keeps its own filters, starting from these (read on mount only). */

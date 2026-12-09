@@ -100,3 +100,70 @@ describe('useSearchQuery controlled', () => {
     expect(result.current.input).toBe('zzz')
   })
 })
+
+describe('useSearchQuery controlled: echoes and outside changes', () => {
+  const controlled = (onQueryChange = vi.fn(), query = '') =>
+    renderHook((p: { query: string }) => useSearchQuery({ query: p.query, onQueryChange }), {
+      initialProps: { query },
+    })
+
+  it('a late echo of a committed value keeps what was typed since', () => {
+    const onQueryChange = vi.fn()
+    const { result, rerender } = controlled(onQueryChange)
+    act(() => result.current.setInput('writ'))
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onQueryChange).toHaveBeenLastCalledWith('writ')
+    act(() => result.current.setInput('write'))
+    rerender({ query: 'writ' })
+    expect(result.current.input).toBe('write')
+    expect(result.current.query).toBe('writ')
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onQueryChange).toHaveBeenLastCalledWith('write')
+    expect(onQueryChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('echoes of earlier commits arriving after later ones keep the text', () => {
+    const { result, rerender } = controlled()
+    for (const text of ['a', 'ab']) {
+      act(() => result.current.setInput(text))
+      act(() => void vi.advanceTimersByTime(300))
+    }
+    act(() => result.current.setInput('abc'))
+    rerender({ query: 'a' })
+    expect(result.current.input).toBe('abc')
+    rerender({ query: 'ab' })
+    expect(result.current.input).toBe('abc')
+  })
+
+  it('the empty value clear reports is an echo too', () => {
+    const { result, rerender } = controlled(vi.fn(), 'x')
+    act(() => result.current.clear())
+    act(() => result.current.setInput('d'))
+    rerender({ query: '' })
+    expect(result.current.input).toBe('d')
+  })
+
+  it('an outside change replaces the text and drops the pending commit', () => {
+    const onQueryChange = vi.fn()
+    const { result, rerender } = controlled(onQueryChange)
+    act(() => result.current.setInput('wri'))
+    rerender({ query: 'sales' })
+    expect(result.current.input).toBe('sales')
+    act(() => void vi.advanceTimersByTime(1000))
+    expect(onQueryChange).not.toHaveBeenCalled()
+    // Typing after the outside change commits as usual.
+    act(() => result.current.setInput('sales team'))
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onQueryChange).toHaveBeenCalledWith('sales team')
+  })
+
+  it('after an outside change, a value committed before it is an outside value again', () => {
+    const { result, rerender } = controlled()
+    act(() => result.current.setInput('a'))
+    act(() => void vi.advanceTimersByTime(300))
+    rerender({ query: 'zz' })
+    expect(result.current.input).toBe('zz')
+    rerender({ query: 'a' })
+    expect(result.current.input).toBe('a')
+  })
+})

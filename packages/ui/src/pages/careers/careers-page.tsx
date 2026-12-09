@@ -1,8 +1,7 @@
 'use client'
-import { useId, useRef, useState } from 'react'
+import { type FocusEvent, useEffect, useId, useRef, useState } from 'react'
 import { styled } from '../../../styled-system/jsx'
 import { LinkButton } from '../../components/link-button'
-import { ListStatus } from '../../components/list-status/list-status'
 import {
   CtaBand,
   FeatureGrid,
@@ -15,7 +14,15 @@ import { SiteLayout } from '../../layouts/site-layout'
 import { useSearchQuery } from '../../lib/use-search-query'
 import { careersLabels } from './content'
 import { filterCareersJobs, knownCareersFilters } from './filter'
-import { ClearFilters, EmptyResult, FilterRow, isPlainHref, RoleRow, TeamGroup } from './parts'
+import {
+  ClearFilters,
+  CountStatus,
+  EmptyResult,
+  FilterRow,
+  isPlainHref,
+  RoleRow,
+  TeamGroup,
+} from './parts'
 import type { CareersFilters, CareersPageProps } from './types'
 
 const NO_FILTERS: CareersFilters = { q: '', team: '', location: '' }
@@ -47,29 +54,38 @@ export function CareersPage({
   const link = chrome.linkComponent
   const headingId = useId()
 
+  const controlled = filters !== undefined
   const [own, setOwn] = useState<CareersFilters>(() => ({ ...NO_FILTERS, ...defaultFilters }))
   // What the page shows: the host's filters or its own, an id that names nothing read as "all".
   const shown = knownCareersFilters(filters ?? own, teams, locations)
-  // The filters a change builds on, kept current between renders (a search commits from a timer).
+  // The filters a change builds on: the last ones chosen here or received. A render that brings no
+  // new filters (a key typed) leaves them, so a search committed before the host has echoed a
+  // select carries that select.
   const latest = useRef(shown)
-  latest.current = shown
+  const received = useRef(shown)
+  if (!same(shown, received.current)) {
+    received.current = shown
+    latest.current = shown
+  }
   const resetting = useRef(false)
 
   const change = (next: CareersFilters) => {
     if (same(next, latest.current)) return
     latest.current = next
-    if (filters === undefined) setOwn(next)
+    if (!controlled) setOwn(next)
     onFiltersChange?.(next)
   }
 
-  // The committed search is `shown.q`, so the hook is controlled in both modes; the typed text is
-  // its own, and it commits 300 ms after the last key. "Clear filters" empties the box through the
-  // hook too (which also drops a pending commit), and the one change it reports is the whole reset.
+  // The typed text is the hook's own; it commits 300 ms after the last key. Controlled, the hook
+  // follows `filters.q`, and a late echo of what it committed never rewrites the box; uncontrolled,
+  // nothing outside the box ever writes to it. "Clear filters" empties the box through the hook too
+  // (which also drops a pending commit), and the one change it reports is the whole reset.
   const searchRef = useRef<HTMLInputElement | null>(null)
-  const { input, setInput, commit, clear } = useSearchQuery({
-    query: shown.q,
-    onQueryChange: (q) => change(resetting.current ? NO_FILTERS : { ...latest.current, q }),
-  })
+  const onQueryChange = (q: string) =>
+    change(resetting.current ? NO_FILTERS : { ...latest.current, q })
+  const { input, setInput, commit, clear } = useSearchQuery(
+    controlled ? { query: shown.q, onQueryChange } : { defaultQuery: own.q, onQueryChange },
+  )
   const clearAll = () => {
     resetting.current = true
     try {
@@ -80,6 +96,25 @@ export function CareersPage({
     // The pressed control is gone: the search box is where filtering starts again.
     searchRef.current?.focus()
   }
+
+  // A focused "Clear filters" that a commit removes (the search emptied, or the count's button
+  // swapped for the box's) hands focus to the search box rather than to the page.
+  const focusedClear = useRef<HTMLElement | null>(null)
+  const clearFocus = {
+    onFocus: (e: FocusEvent<HTMLElement>) => {
+      focusedClear.current = e.currentTarget
+    },
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      if (e.currentTarget.isConnected) focusedClear.current = null
+    },
+  }
+  useEffect(() => {
+    const button = focusedClear.current
+    if (!button || button.isConnected) return
+    focusedClear.current = null
+    const active = document.activeElement
+    if (active === null || active === document.body) searchRef.current?.focus()
+  })
 
   const total = filterCareersJobs(jobs, teams, NO_FILTERS).length
   const results = filterCareersJobs(jobs, teams, shown, locations)
@@ -148,7 +183,9 @@ export function CareersPage({
                   {sentence}
                 </styled.p>
                 {filtered && results.length > 0 ? (
-                  <ClearFilters onClick={clearAll}>{text.clear}</ClearFilters>
+                  <ClearFilters onClick={clearAll} {...clearFocus}>
+                    {text.clear}
+                  </ClearFilters>
                 ) : null}
               </styled.div>
               {results.length === 0 ? (
@@ -157,6 +194,7 @@ export function CareersPage({
                   body={text.emptyBody}
                   action={text.clear}
                   onAction={clearAll}
+                  {...clearFocus}
                 />
               ) : (
                 groups.map((group) => (
@@ -173,14 +211,7 @@ export function CareersPage({
               )}
             </>
           )}
-          {/* ListStatus words a count as "N noun"; this page's sentence comes whole from its
-              labels, so it goes in as the text for zero, which ListStatus speaks as given. Always
-              mounted, so a change of sentence is announced. */}
-          <ListStatus
-            count={sentence === null ? null : 0}
-            noun="roles"
-            empty={sentence ?? undefined}
-          />
+          <CountStatus>{sentence}</CountStatus>
         </MarketingSection>
         {closing ? (
           <CtaBand

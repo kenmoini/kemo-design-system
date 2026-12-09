@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Hero } from '../../components/marketing'
 import { CareersPage } from './careers-page'
 import { careersLabels } from './content'
 import { testChrome, testContent, testJobs, testLocations, testTeams } from './test-content'
@@ -41,8 +42,20 @@ const rowTitles = () =>
     .queryAllByRole('link')
     .map((link) => link.textContent)
 const clearButtons = () => within(roles()).queryAllByRole('button', { name: 'Clear filters' })
-const heroOf = () =>
-  screen.getByRole('heading', { level: 1 }).closest('[class*="pb_"]') as HTMLElement
+/** The hero: the child of the page's body (under `main`'s wrapper) that holds the `h1`. */
+function heroOf() {
+  const hero = screen.getByRole('heading', { level: 1 }).closest<HTMLElement>('main > div > *')
+  expect(hero).not.toBeNull()
+  return hero!
+}
+
+/** The classes `Hero` gives its root for `overlap`, from a `Hero` rendered on its own. */
+function heroClass(overlap: boolean) {
+  const { container, unmount } = render(<Hero title="x" overlap={overlap} />)
+  const className = (container.firstElementChild as HTMLElement).className
+  unmount()
+  return className
+}
 
 /** The visible count under the filters (the hidden status says the same and is left out). */
 function countLine() {
@@ -105,13 +118,23 @@ describe('CareersPage', () => {
     expect(outline()).toEqual([testContent.hero.title, 'Open roles', "Don't see your role?"])
   })
 
-  it('leaves room under the hero exactly when the stats band overlaps it', () => {
+  it('gives the hero overlap exactly when the stats band renders', () => {
+    const [overlapping, plain] = [heroClass(true), heroClass(false)]
+    expect(overlapping).not.toBe(plain)
     const view = renderPage()
-    expect(heroOf().className).toContain('pb_24')
+    expect(heroOf().className).toBe(overlapping)
     view.unmount()
-    renderPage({ content: { ...testContent, stats: { label: 'Kemo in numbers', items: [] } } })
-    expect(heroOf().className).not.toContain('pb_24')
-    expect(heroOf().className).toContain('pb_12')
+    const withoutStats = { ...testContent }
+    delete withoutStats.stats
+    for (const content of [
+      { ...testContent, stats: { label: 'Kemo in numbers', items: [] } },
+      withoutStats,
+    ]) {
+      const next = renderPage({ content })
+      expect(document.querySelector('dl')).toBeNull()
+      expect(heroOf().className).toBe(plain)
+      next.unmount()
+    }
   })
 
   it('sets the overlay header, over a chrome that sets its own', () => {
@@ -384,6 +407,22 @@ describe('CareersPage', () => {
     expect(count()).toBe('1 of 8 roles')
   })
 
+  it('controlled: a search commit carries the team last chosen or received', async () => {
+    const onFiltersChange = vi.fn()
+    const { user, rerender } = renderPage({ filters: none, onFiltersChange })
+    await choose(user, teamSelect(), 'Engineering')
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ ...none, team: 'engineering' })
+    // The host has not echoed the team; typing re-renders the page meanwhile.
+    await user.type(search(), 'staff')
+    await waitFor(() => expect(onFiltersChange).toHaveBeenCalledTimes(2))
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ ...none, q: 'staff', team: 'engineering' })
+    // A team the host sets is what the next search carries.
+    rerender({ filters: { q: 'staff', team: 'design', location: '' } })
+    await user.type(search(), 'x')
+    await waitFor(() => expect(onFiltersChange).toHaveBeenCalledTimes(3))
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ q: 'staffx', team: 'design', location: '' })
+  })
+
   it('controlled: Clear filters reports the reset once and waits for the prop', async () => {
     const onFiltersChange = vi.fn()
     const { user } = renderPage({
@@ -449,14 +488,14 @@ describe('CareersPage search timing', () => {
   afterEach(() => vi.useRealTimers())
 
   /**
-   * Types into the focused box one key at a time. Not user-event: Testing Library's async wrapper
-   * waits on a real `setTimeout` after each call, which fake timers never fire.
+   * Types into the focused box one key at a time, each key added to what the box holds at that
+   * moment, so a rewrite of the box shows. Not user-event: Testing Library's async wrapper waits on
+   * a real `setTimeout` after each call, which fake timers never fire.
    */
   function typeInto(input: HTMLElement, text: string) {
     act(() => input.focus())
-    const start = (input as HTMLInputElement).value
-    for (let i = 1; i <= text.length; i++) {
-      fireEvent.change(input, { target: { value: start + text.slice(0, i) } })
+    for (const key of text) {
+      fireEvent.change(input, { target: { value: (input as HTMLInputElement).value + key } })
     }
   }
 
@@ -513,5 +552,87 @@ describe('CareersPage search timing', () => {
     expect(onFiltersChange).toHaveBeenCalledTimes(1)
     expect(search()).toHaveValue('')
     expect(count()).toBe('8 open roles')
+  })
+
+  it('controlled: a late echo of a committed search keeps what was typed since', () => {
+    const onFiltersChange = vi.fn()
+    const { rerender } = renderPage({ filters: none, onFiltersChange })
+    typeInto(search(), 'writ')
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ ...none, q: 'writ' })
+    // The visitor types on before the host's echo arrives.
+    typeInto(search(), 'e')
+    rerender({ filters: { ...none, q: 'writ' } })
+    expect(search()).toHaveValue('write')
+    expect(count()).toBe('1 of 8 roles')
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onFiltersChange).toHaveBeenCalledTimes(2)
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ ...none, q: 'write' })
+    expect(search()).toHaveValue('write')
+    expect(search()).toHaveFocus()
+  })
+
+  it('controlled: an outside search replaces what was typed and its pending report is dropped', () => {
+    const onFiltersChange = vi.fn()
+    const { rerender } = renderPage({ filters: none, onFiltersChange })
+    typeInto(search(), 'wri')
+    act(() => void vi.advanceTimersByTime(200))
+    rerender({ filters: { ...none, q: 'sales' } })
+    expect(search()).toHaveValue('sales')
+    act(() => void vi.advanceTimersByTime(1000))
+    expect(onFiltersChange).not.toHaveBeenCalled()
+    expect(search()).toHaveValue('sales')
+    expect(count()).toBe('0 of 8 roles')
+  })
+
+  it('uncontrolled: a key typed while a search commits is kept', () => {
+    const onFiltersChange = vi.fn((filters: CareersFilters) => {
+      // A key lands after the commit's timer has fired and before React renders its result.
+      if (filters.q === 'writ') fireEvent.change(search(), { target: { value: 'write' } })
+    })
+    renderPage({ onFiltersChange })
+    typeInto(search(), 'writ')
+    act(() => void vi.advanceTimersByTime(300))
+    expect(search()).toHaveValue('write')
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onFiltersChange).toHaveBeenCalledTimes(2)
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ ...none, q: 'write' })
+    expect(search()).toHaveValue('write')
+    expect(count()).toBe('1 of 8 roles')
+  })
+
+  it('a commit that removes a focused Clear filters puts focus in the search box', () => {
+    renderPage({ defaultFilters: { q: 'writer' } })
+    act(() => search().focus())
+    fireEvent.change(search(), { target: { value: '' } })
+    const [clear] = clearButtons()
+    act(() => clear!.focus())
+    act(() => void vi.advanceTimersByTime(300))
+    expect(count()).toBe('8 open roles')
+    expect(clearButtons()).toHaveLength(0)
+    expect(search()).toHaveFocus()
+  })
+
+  it('a commit that swaps the count’s Clear filters for the box’s puts focus in the search box', () => {
+    renderPage({ defaultFilters: { team: 'design' } })
+    typeInto(search(), 'sales')
+    const [inRow] = clearButtons()
+    act(() => inRow!.focus())
+    act(() => void vi.advanceTimersByTime(300))
+    expect(count()).toBe('0 of 8 roles')
+    expect(clearButtons()).toHaveLength(1)
+    expect(clearButtons()[0]).not.toBe(inRow)
+    expect(search()).toHaveFocus()
+  })
+
+  it('a focused Clear filters that a commit keeps keeps focus', () => {
+    renderPage({ defaultFilters: { team: 'design' } })
+    typeInto(search(), 'brand')
+    const [clear] = clearButtons()
+    act(() => clear!.focus())
+    act(() => void vi.advanceTimersByTime(300))
+    expect(count()).toBe('1 of 8 roles')
+    expect(clearButtons()).toEqual([clear])
+    expect(clear).toHaveFocus()
   })
 })
