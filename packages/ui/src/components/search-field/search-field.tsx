@@ -21,6 +21,7 @@ export interface SearchFieldProps {
   /**
    * A clear button inside the field's end, shown while the input holds text: it is named `label`,
    * calls `onClear` and leaves focus in the input. The browser's own clear glyph is hidden.
+   * Only at `md`: at `sm` and `lg` it is ignored and the field renders as without it.
    */
   clear?: { label: string; onClear: () => void }
 }
@@ -29,7 +30,11 @@ export interface SearchFieldProps {
 const noNativeClear = css({
   '&::-webkit-search-cancel-button': { appearance: 'none', display: 'none' },
 })
-const decorative = css({ pointerEvents: 'none' })
+// The end padding the group adds only while the clear button is there, kept always so the text
+// does not shift when the first character appears.
+const roomForClear = css({ paddingInlineEnd: '9!' })
+// The magnifier's wrapper sits over the input's start: a click through it reaches the input.
+const clicksPassStart = css({ '& > [data-slot=element]:first-child': { pointerEvents: 'none' } })
 
 /**
  * A search form. `sm` is 14rem wide; `lg` fills its container and a Search button follows the
@@ -47,6 +52,7 @@ export function SearchField({ binding, placeholder, size = 'sm', label, clear }:
     },
     [inputRef],
   )
+  const clearing = size === 'md' ? clear : undefined
   const input = (
     <Input
       type="search"
@@ -57,7 +63,7 @@ export function SearchField({ binding, placeholder, size = 'sm', label, clear }:
       value={binding.value}
       onChange={(e) => binding.onChange(e.target.value)}
       ref={setRef}
-      className={clear ? noNativeClear : undefined}
+      className={clearing ? `${noNativeClear} ${roomForClear}` : undefined}
     />
   )
   return (
@@ -73,16 +79,17 @@ export function SearchField({ binding, placeholder, size = 'sm', label, clear }:
       {size === 'md' ? (
         <InputGroup
           size="md"
-          startElement={<SearchIcon aria-hidden="true" className={decorative} />}
+          className={clicksPassStart}
+          startElement={<SearchIcon aria-hidden="true" />}
           endElement={
-            clear && binding.value ? (
+            clearing && binding.value ? (
               <IconButton
                 type="button"
                 variant="plain"
                 size="xs"
-                aria-label={clear.label}
+                aria-label={clearing.label}
                 onClick={() => {
-                  clear.onClear()
+                  clearing.onClear()
                   own.current?.focus()
                 }}
               >

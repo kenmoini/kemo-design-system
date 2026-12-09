@@ -157,7 +157,7 @@ describe('SelectField and MultiSelectField', () => {
       expect(label?.className).toMatch(/\bsr_true\b/)
     })
 
-    it('leaves the default rendering as it was', () => {
+    it('renders hideLabel={false} as the default', () => {
       const plain = renderField()
       // Generated ids differ between two renders; the markup and classes must not.
       const markup = (el: HTMLElement) => el.innerHTML.replace(/_r_[0-9a-z]+_|:r[0-9a-z]+:/g, 'ID')
@@ -179,6 +179,7 @@ describe('SelectField and MultiSelectField', () => {
         />,
       )
       expect(screen.getByRole('combobox', { name: 'Teams' })).toBeInTheDocument()
+      expect(screen.getByText('Teams', { selector: 'label' }).className).toMatch(/\bsr_true\b/)
     })
   })
 

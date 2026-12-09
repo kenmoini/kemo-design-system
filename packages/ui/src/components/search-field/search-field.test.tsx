@@ -96,7 +96,7 @@ describe('SearchField', () => {
       expect(screen.getByRole('searchbox')).toHaveFocus()
     })
 
-    it("also focuses the caller's inputRef input", async () => {
+    it('leaves focus in the input when the host supplies inputRef', async () => {
       const inputRef = { current: null as HTMLInputElement | null }
       render(
         <SearchField
@@ -107,6 +107,43 @@ describe('SearchField', () => {
         />,
       )
       expect(inputRef.current).toBe(screen.getByRole('searchbox'))
+      await userEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+      expect(document.activeElement).toBe(inputRef.current)
+    })
+
+    it('is ignored at sm and lg: no button and the native glyph stays', () => {
+      for (const size of ['sm', 'lg'] as const) {
+        const { unmount } = render(
+          <SearchField
+            placeholder="Search jobs"
+            size={size}
+            clear={clear()}
+            binding={binding({ value: 'eng' })}
+          />,
+        )
+        expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument()
+        expect(screen.getByRole('searchbox').className).not.toMatch(/webkit-search-cancel-button/)
+        unmount()
+      }
+    })
+
+    it('keeps the end padding with or without text, and the start wrapper lets clicks pass', () => {
+      const { container, rerender } = render(
+        <SearchField placeholder="Search jobs" size="md" clear={clear()} binding={binding()} />,
+      )
+      const pad = (el: HTMLElement) => el.className.match(/\bpe_9\S*/)?.[0]
+      const empty = pad(screen.getByRole('searchbox'))
+      expect(empty).toBeTruthy()
+      rerender(
+        <SearchField
+          placeholder="Search jobs"
+          size="md"
+          clear={clear()}
+          binding={binding({ value: 'x' })}
+        />,
+      )
+      expect(pad(screen.getByRole('searchbox'))).toBe(empty)
+      expect(container.querySelector('[data-slot=root]')?.className).toMatch(/data-slot=element/)
     })
 
     it('hides the browser glyph only when given', () => {
