@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { guardErrors, hydrated, open } from './helpers'
+import { guardErrors, hydrated, open, settledBorderColor } from './helpers'
 
 const errors = guardErrors(test)
 
@@ -97,6 +97,18 @@ async function expectUnderOrAboveBar(page: Page, target: Locator) {
   expect(box.top, 'the element starts hidden under the bar or above the screen').toBeLessThan(
     barBottom,
   )
+}
+
+/**
+ * Fails unless the element's bottom is at or above the bar's lower edge: wholly hidden, before the
+ * step. (A field partly in sight below the bar is one the browser may leave where it is.)
+ */
+async function expectWhollyUnderOrAboveBar(page: Page, target: Locator) {
+  const [barBottom, box] = await edges(page, target)
+  expect(
+    box.bottom,
+    'the element starts wholly hidden under the bar or above the screen',
+  ).toBeLessThanOrEqual(barBottom)
 }
 
 /** Waits until the element's top is at or below the bar's lower edge. */
@@ -368,6 +380,11 @@ test.describe('the openings page', () => {
     // Filtering rewrites the query and leaves the hash, so the address still opens at the roles.
     await choose(page, teamSelect(page), 'Engineering')
     await expect(page).toHaveURL(/\/careers\?team=engineering#open-roles$/)
+    // With no filter left the address is the page's path, and the hash still stays.
+    await choose(page, teamSelect(page), 'All teams')
+    await expect(page).toHaveURL(/\/careers#open-roles$/)
+    await choose(page, teamSelect(page), 'Engineering')
+    await expect(page).toHaveURL(/\/careers\?team=engineering#open-roles$/)
     const address = page.url()
     await page.goto('about:blank')
     await openList(page, address)
@@ -589,6 +606,20 @@ test.describe('the openings page', () => {
     await expect(page).toHaveURL(/\/careers$/)
   })
 
+  test('the closing band’s "Write to us" opens Contact with "Something else" chosen', async ({
+    page,
+  }) => {
+    await openList(page)
+    await main(page).getByRole('link', { name: 'Write to us', exact: true }).click()
+    await expect(page).toHaveURL(/\/contact\/side-by-side\?topic=other$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Talk to the people who build Kemo' }),
+    ).toBeVisible()
+    await expect(
+      main(page).getByRole('radio', { name: 'Something else', exact: true }),
+    ).toBeChecked()
+  })
+
   test('a row leads to its role’s page', async ({ page }) => {
     await openList(page)
     await roleLinks(page).filter({ hasText: 'Product Designer' }).click()
@@ -733,12 +764,13 @@ test.describe('a role’s page', () => {
       }) => {
         await page.setViewportSize({ width, height: 800 })
         await open(page, ROLE)
-        // Full name starts under the bar (at 1440, where the page stops scrolling, partly), so
-        // the step proves where the page puts it and not where the browser would centre a field
-        // it has to bring in from off screen.
+        // Full name starts under the bar (at 1440, where the page stops scrolling, partly; at 375
+        // wholly), so the step proves where the page puts it and not where the browser would
+        // centre a field it has to bring in from off screen.
         await scrollToTop(nameField(page), 8)
         await expect(nameField(page)).toBeInViewport()
-        await expectUnderOrAboveBar(page, nameField(page))
+        if (width === 375) await expectWhollyUnderOrAboveBar(page, nameField(page))
+        else await expectUnderOrAboveBar(page, nameField(page))
 
         if (how === 'Enter') {
           // Focus without scrolling, as when the reader's cursor reaches it.
@@ -746,12 +778,11 @@ test.describe('a role’s page', () => {
             (el as HTMLElement).focus({ preventScroll: true }),
           )
           await page.keyboard.press('Enter')
-        } else if (width === 1440) {
-          // The card is pinned beside the text, so the button is on screen.
-          await expect(applyButton(page)).toBeInViewport({ ratio: 1 })
-          await applyButton(page).click()
         } else {
-          // On a phone the button is pages above: a tap with the page where it is.
+          // A click with the page where it is. On a phone the button is pages above; at 1440 the
+          // card, pinned beside the text, leaves with its column this near the page's foot (known
+          // issue C2), so a pointer click would depend on the window's height. The summary
+          // button's pointer clicks are the crumbs' Back test and the after-a-send test.
           await applyButton(page).dispatchEvent('click')
         }
 
@@ -805,10 +836,10 @@ test.describe('the apply form', () => {
     }) => {
       await page.setViewportSize({ width, height })
       await open(page, ROLE)
-      // Full name hidden under the bar, Send in sight.
+      // Full name wholly hidden under the bar, Send in sight.
       await scrollToTop(nameField(page), 8)
       await expect(nameField(page)).toBeInViewport()
-      await expectUnderOrAboveBar(page, nameField(page))
+      await expectWhollyUnderOrAboveBar(page, nameField(page))
       await expect(send(page)).toBeInViewport({ ratio: 1 })
       // Nothing is validated before Send.
       await expect(form(page).getByText('Enter your name.')).toHaveCount(0)
@@ -833,6 +864,22 @@ test.describe('the apply form', () => {
       await expectWhollyBelowBar(page, nameField(page))
     })
   }
+
+  test('no red before Send: an emptied Full name keeps the border of a field not yet touched', async ({
+    page,
+  }) => {
+    await open(page, ROLE)
+    const untouched = await settledBorderColor(basedField(page))
+    await nameField(page).pressSequentially('Priya')
+    await nameField(page).press('ControlOrMeta+a')
+    await nameField(page).press('Backspace')
+    await expect(nameField(page)).toHaveValue('')
+    await nameField(page).press('Tab')
+    await expect(nameField(page)).not.toBeFocused()
+
+    expect(await settledBorderColor(nameField(page))).toBe(untouched)
+    await expect(form(page).getByText('Enter your name.')).toHaveCount(0)
+  })
 
   test('a PDF chosen through the picker shows its row in place of the zone', async ({ page }) => {
     await open(page, ROLE)

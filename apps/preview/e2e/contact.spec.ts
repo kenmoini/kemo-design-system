@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { guardErrors, hydrated, open } from './helpers'
+import { guardErrors, hydrated, open, settledBorderColor } from './helpers'
 
 const errors = guardErrors(test)
 
@@ -143,6 +143,18 @@ async function expectUnderOrAboveBar(page: Page, target: Locator) {
   expect(box.top, 'the element starts hidden under the bar or above the screen').toBeLessThan(
     barBottom,
   )
+}
+
+/**
+ * Fails unless the element's bottom is at or above the bar's lower edge: wholly hidden, before the
+ * step. (A field partly in sight below the bar is one the browser may leave where it is.)
+ */
+async function expectWhollyUnderOrAboveBar(page: Page, target: Locator) {
+  const [barBottom, box] = await edges(page, target)
+  expect(
+    box.bottom,
+    'the element starts wholly hidden under the bar or above the screen',
+  ).toBeLessThanOrEqual(barBottom)
 }
 
 /** Waits until the element lies wholly in the viewport, its top at or below the bar's lower edge. */
@@ -353,7 +365,7 @@ test.describe('Contact page', () => {
         await open(page, route)
         await scrollToTop(page, nameField(page), 8)
         await expect(nameField(page)).toBeInViewport()
-        await expectUnderOrAboveBar(page, nameField(page))
+        await expectWhollyUnderOrAboveBar(page, nameField(page))
         await expect(send(page)).toBeInViewport({ ratio: 1 })
         // Nothing is validated before Send.
         await expect(form(page).getByText('Enter your name.')).toHaveCount(0)
@@ -398,6 +410,30 @@ test.describe('Contact page', () => {
         await messageField(page).fill(VALUES.message)
         await expect(messageError).toHaveCount(0)
         await expect(form(page).locator('[aria-invalid="true"]')).toHaveCount(0)
+      })
+
+      test('no red before Send: an emptied Name and an unfinished Work email keep an untouched field’s border', async ({
+        page,
+      }) => {
+        await open(page, route)
+        // A required field nobody has touched yet.
+        const untouched = await settledBorderColor(emailField(page))
+
+        await nameField(page).pressSequentially('Priya')
+        await nameField(page).press('ControlOrMeta+a')
+        await nameField(page).press('Backspace')
+        await expect(nameField(page)).toHaveValue('')
+        await nameField(page).press('Tab')
+        await expect(nameField(page)).not.toBeFocused()
+        expect(await settledBorderColor(nameField(page))).toBe(untouched)
+
+        await emailField(page).pressSequentially('priya')
+        await emailField(page).press('Tab')
+        await expect(emailField(page)).not.toBeFocused()
+        expect(await settledBorderColor(emailField(page))).toBe(untouched)
+        // Nothing is validated before Send.
+        await expect(form(page).getByText('Enter your name.')).toHaveCount(0)
+        await expect(form(page).getByText('Enter a valid email address.')).toHaveCount(0)
       })
 
       for (const [width, height] of [
@@ -470,16 +506,33 @@ test.describe('Contact page', () => {
       test('a good send at 375 px focuses the confirmation heading below the bar', async ({
         page,
       }) => {
-        await page.setViewportSize({ width: 375, height: 800 })
+        // A phone tall enough to show Send with the form's top 50 px above the screen.
+        await page.setViewportSize({ width: 375, height: 844 })
         await open(page, route)
         await fillForm(page, VALUES)
-        await scrollSendUnderBar(page)
-        // The top of the form, where the heading will be, is out of sight when Send is pressed.
-        await expectUnderOrAboveBar(page, form(page))
+        // The form's top 50 px above the screen, Send in sight: the confirmation's heading, drawn
+        // near the form's top in its place, appears wholly under the bar. (A heading that appears
+        // above the screen is centred by Chrome whatever the page does.)
+        await scrollToTop(page, form(page), -50)
+        await expect(send(page)).toBeInViewport({ ratio: 1 })
+        const scrolled = await page.evaluate(() => window.scrollY)
 
         await send(page).click()
 
         await expect(sentHeading(page)).toBeFocused()
+        // Where the heading appeared, before its focus moved the page: wholly under the bar. The
+        // shorter page still reaches the scroll Send was pressed at, so nothing else moved it.
+        const appeared = await sentHeading(page).evaluate((el, before) => {
+          const box = el.getBoundingClientRect()
+          const shift = window.scrollY - before
+          const reach = document.documentElement.scrollHeight - window.innerHeight
+          return { top: box.top + shift, bottom: box.bottom + shift, reach, before }
+        }, scrolled)
+        expect(appeared.reach).toBeGreaterThanOrEqual(appeared.before)
+        expect(appeared.top).toBeGreaterThanOrEqual(0)
+        expect(appeared.bottom).toBeLessThanOrEqual(
+          await bar(page).evaluate((el) => el.getBoundingClientRect().bottom),
+        )
         await expect(sentHeading(page)).toBeInViewport()
         await expectWhollyBelowBar(page, sentHeading(page))
       })

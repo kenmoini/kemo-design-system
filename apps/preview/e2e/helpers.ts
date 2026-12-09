@@ -1,4 +1,4 @@
-import { expect, type Page, type test } from '@playwright/test'
+import { expect, type Locator, type Page, type test } from '@playwright/test'
 
 /**
  * Resolves once React has hydrated the page (the root layout sets `<html data-hydrated>`). A click or
@@ -11,6 +11,15 @@ export const hydrated = (page: Page): Promise<void> =>
 export const open = async (page: Page, path: string): Promise<void> => {
   await page.goto(path)
   await hydrated(page)
+}
+
+/**
+ * The element's computed border colour once its transitions have run: a colour still changing
+ * reads as its starting value at first.
+ */
+export const settledBorderColor = async (target: Locator): Promise<string> => {
+  await expect.poll(() => target.evaluate((el) => el.getAnimations().length)).toBe(0)
+  return target.evaluate((el) => getComputedStyle(el).borderColor)
 }
 
 /** Collects the page's console errors and uncaught errors; read the returned array after acting. */

@@ -147,6 +147,13 @@ test('the Careers page applies its filters from the URL and keeps the base path 
   await expect(location).toBeFocused()
   await expect(page).toHaveURL(`${BASE}/careers/?team=engineering&location=europe`)
   await expect(count).toHaveText('2 of 8 roles')
+
+  // With no filter left the address is the page's own path, base path and trailing slash kept.
+  await main.getByRole('button', { name: 'Clear filters', exact: true }).click()
+  await expect(page).toHaveURL(`${BASE}/careers/`)
+  await expect(
+    main.getByText('8 open roles', { exact: true }).and(page.locator(':not([role="status"])')),
+  ).toBeVisible()
 })
 
 test('a Careers role’s page loads and marks Careers current', async ({ page }) => {
