@@ -28,6 +28,8 @@ export interface FileFieldLabels {
   remove: (name: string) => string
   /** The sentence under the field when a drop or a pick brought no usable file. */
   refused: (names: string[]) => string
+  /** Said, not drawn: the zone's description starts with it when the field is `required`. */
+  required: string
 }
 
 /** The field's default words; `zone` defaults to the field's `label`. */
@@ -39,6 +41,7 @@ export const fileFieldLabels: Omit<FileFieldLabels, 'zone'> = {
   remove: (name) => `Remove ${name}`,
   refused: (names) =>
     names.length === 1 ? `${names[0]} was not added.` : `${names.length} files were not added.`,
+  required: 'Required',
 }
 
 export interface FileFieldProps {
@@ -51,7 +54,10 @@ export interface FileFieldProps {
   accept: Record<string, string[]>
   /** In bytes. */
   maxFileSize: number
-  /** Default 1: a chosen file is replaced. With more, files are added up to the limit. */
+  /**
+   * Default 1: an accepted file replaces the chosen one. With more, accepted files are added, and a
+   * drop or a pick that would pass the limit is refused whole.
+   */
   maxFiles?: number
   /** The rule, drawn in the zone and under the chosen files. */
   hint?: ReactNode
@@ -59,7 +65,11 @@ export interface FileFieldProps {
   error?: string
   required?: boolean
   labels?: Partial<FileFieldLabels>
-  /** Goes to the hidden file input, so the field can take part in a native form. */
+  /**
+   * Put on the hidden file input. `value` is the source of truth: the input's own files can differ
+   * from it (after a refused or a cancelled pick), so a host sends `value` rather than relying on a
+   * native form submission.
+   */
   name?: string
 }
 
@@ -95,6 +105,8 @@ const linkWords = css({
   textUnderlineOffset: '2px',
 })
 const zoneHint = css({ textStyle: 'sm', color: 'fg.muted', mt: '0.5' })
+// Absolutely positioned, so the zone's layout does not change.
+const said = css({ srOnly: true })
 
 const rows = css({ gap: '2' })
 const row = css({
@@ -148,8 +160,9 @@ function assignRef<T>(ref: ForwardedRef<T>, node: T | null) {
  * with react-hook-form's `Controller`. Park's rules decide what is taken (`accept` by media type or
  * extension, `maxFileSize`, `maxFiles`). A drop or a pick that brings no usable file leaves `value`
  * as it is and says so under the field (`labels.refused`), in the place of `error`, until a file is
- * accepted or removed. The ref goes to the control to focus when the field is in error: the zone,
- * or once it has gone the first row's "Replace" (or remove, with several files).
+ * accepted or removed. `required` draws the asterisk and starts the zone's description with
+ * `labels.required`. The ref goes to the control to focus when the field is in error: the zone, or
+ * once it has gone the first row's "Replace" (or remove, with several files).
  */
 export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileField(
   {
@@ -171,14 +184,20 @@ export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileFi
   const inputId = useId()
   const hintId = useId()
   const messageId = useId()
+  const requiredId = useId()
   const [refusal, setRefusal] = useState<string | null>(null)
   const message = refusal ?? error ?? ''
   const invalid = message !== ''
   const zoneShown = value.length < maxFiles
   const describedBy =
     [invalid ? messageId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined
+  // A `role="button"` takes no `aria-required`, and the asterisk and the hidden input are hidden from
+  // assistive technology: the zone's description starts with `labels.required` instead.
+  const zoneDescribedBy =
+    [required ? requiredId : null, describedBy].filter(Boolean).join(' ') || undefined
 
   const zoneRef = useRef<HTMLDivElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const rowControlRef = useRef<HTMLButtonElement | null>(null)
   const setZone = useCallback(
     (node: HTMLDivElement | null) => {
@@ -195,14 +214,15 @@ export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileFi
     [ref],
   )
 
-  // Where focus goes once the parent has drawn the next `value`: back to the zone after a removal,
-  // or to the chosen file's row when an accepted file took away the zone that had focus.
-  const focusNext = useRef<'zone' | 'row' | null>(null)
+  // The control that holds the field's focus: the zone while it shows, else the first row's.
+  const focusField = () => (zoneRef.current ?? rowControlRef.current)?.focus()
+  // Set when the next `value` must move focus once the parent has drawn it: after a removal (back to
+  // the zone), or when a pick from the zone or the label took away or hid what had focus.
+  const refocus = useRef(false)
   useLayoutEffect(() => {
-    const target = focusNext.current
-    focusNext.current = null
-    if (target === 'zone') zoneRef.current?.focus()
-    else if (target === 'row' && !zoneRef.current) rowControlRef.current?.focus()
+    if (!refocus.current) return
+    refocus.current = false
+    focusField()
   }, [value])
 
   // Zag reports one drop or pick through up to two calls in a row, in the same task: the next
@@ -216,12 +236,17 @@ export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileFi
     // Zag reports its refused list only when it changes: emptying it lets the next drop of the
     // same file be reported again.
     upload.clearRejectedFiles()
+    // A pick started from the label leaves focus on the hidden input, which is hidden from assistive
+    // technology: it is treated as a pick started from the zone.
+    const active = document.activeElement
+    const fromInput = active !== null && active === inputRef.current
     if (settled.next) {
-      if (zoneRef.current && zoneRef.current === document.activeElement) focusNext.current = 'row'
+      if (fromInput || (active !== null && active === zoneRef.current)) refocus.current = true
       setRefusal(null)
       onChange(settled.next)
       return
     }
+    if (fromInput) focusField()
     // A file already chosen comes back as FILE_EXISTS: picking it again is not a refusal.
     const names = settled.refused
       .filter((rejection) => !rejection.errors.includes('FILE_EXISTS'))
@@ -274,14 +299,19 @@ export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileFi
             upload.setClipboardFiles(event.dataTransfer)
           }}
         >
-          <FileUpload.HiddenInput />
+          <FileUpload.HiddenInput ref={inputRef} />
           {zoneShown ? (
             <FileUpload.Dropzone
               ref={setZone}
               className={zone}
               aria-invalid={invalid || undefined}
-              aria-describedby={describedBy}
+              aria-describedby={zoneDescribedBy}
             >
+              {required ? (
+                <span id={requiredId} className={said}>
+                  {words.required}
+                </span>
+              ) : null}
               <span className={wideWords}>
                 {words.drop} <span className={linkWords}>{words.browse}</span>
               </span>
@@ -328,7 +358,7 @@ export const FileField = forwardRef<HTMLElement, FileFieldProps>(function FileFi
                         asChild
                         aria-describedby={maxFiles > 1 ? describedBy : undefined}
                         onClick={() => {
-                          focusNext.current = 'zone'
+                          refocus.current = true
                         }}
                       >
                         <IconButton variant="plain" size="xs" className={remove}>

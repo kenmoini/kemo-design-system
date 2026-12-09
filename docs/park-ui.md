@@ -121,9 +121,9 @@ settle once in a microtask, as the Settings picture field does, then call `clear
 the same refused file is reported next time. At `maxFiles` 1 an accepted file replaces the chosen one,
 two or more usable files at once are all refused as `TOO_MANY_FILES`, and a file equal to a chosen one
 (name, size and type) comes back as `FILE_EXISTS`, which is no refusal to a visitor; with more than 1,
-a drop that would pass the limit is refused whole. Zag takes drops only on the `Dropzone`, and its
-document guard lets a drop inside the root through, so the browser would open a file dropped on a
-chosen file's row: the root handles `dragover` and `drop` and passes the drop's `dataTransfer` to
+a drop or a pick that would pass the limit is refused whole. Zag takes drops only on the `Dropzone`,
+and its document guard lets a drop inside the root through, so the browser would open a file dropped
+on a chosen file's row: the root handles `dragover` and `drop` and passes the drop's `dataTransfer` to
 `setClipboardFiles()`, which sends the same event as the picker. The recipe's zone has a large
 `minHeight` and a 2px border; a utility border colour on it beats the recipe's dragging colour, so
 that is restated. `ItemSizeText` says "184 kB" but "13 byte" below 1 kB, so the field writes "13 B"

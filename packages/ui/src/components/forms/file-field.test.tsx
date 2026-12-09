@@ -1,6 +1,6 @@
 import { act, createEvent, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createRef, useState } from 'react'
+import { createRef, type Ref, useState } from 'react'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { FileField, type FileFieldProps } from './file-field'
 
@@ -26,13 +26,15 @@ type HarnessProps = Omit<
 > & {
   initial?: File[]
   onChange?: (files: File[]) => void
+  fieldRef?: Ref<HTMLElement>
 }
 
 /** The field as a form holds it: `value` lives in the parent and changes only through `onChange`. */
-function Harness({ initial = [], onChange = () => {}, ...rest }: HarnessProps) {
+function Harness({ initial = [], onChange = () => {}, fieldRef, ...rest }: HarnessProps) {
   const [value, setValue] = useState<File[]>(initial)
   return (
     <FileField
+      ref={fieldRef}
       label="CV"
       accept={ACCEPT}
       maxFileSize={MAX}
@@ -107,7 +109,7 @@ describe('FileField', () => {
     expect(narrow.className).not.toContain('mdDown')
   })
 
-  it('takes its words and its name from labels', () => {
+  it('takes its words and its name from labels', async () => {
     render(
       <Harness
         labels={{
@@ -118,11 +120,38 @@ describe('FileField', () => {
           replace: 'Swap',
           remove: (name) => `Take away ${name}`,
         }}
-        initial={[makeFile('a.pdf')]}
       />,
     )
+    const named = screen.getByRole('button', { name: 'Your CV' })
+    expect(within(named).getByText('Drop your CV here or', { exact: false })).toHaveTextContent(
+      'Drop your CV here or pick one',
+    )
+    expect(within(named).getByText('pick one')).toBeInTheDocument()
+    expect(within(named).getByText('Choose your CV')).toBeInTheDocument()
+    expect(named).not.toHaveTextContent('Drop a file here or')
+    expect(named).not.toHaveTextContent('Choose a file')
+    expect(queryZone()).not.toBeInTheDocument()
+
+    await userEvent.setup().upload(hiddenInput(), makeFile('a.pdf'))
     expect(screen.getByRole('button', { name: 'Swap' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Take away a.pdf' })).toBeInTheDocument()
+  })
+
+  it('tells assistive technology the field is required, in the zone’s description', () => {
+    const { unmount } = render(<Harness required />)
+    expect(zone()).toHaveAccessibleDescription(`Required ${HINT}`)
+    // Said, not drawn: the word is visually hidden inside the zone.
+    expect(within(zone()).getByText('Required').className).toContain('sr_true')
+    unmount()
+
+    render(<Harness required labels={{ required: 'Must have' }} error="Attach your CV." />)
+    expect(zone()).toHaveAccessibleDescription(`Must have Attach your CV. ${HINT}`)
+  })
+
+  it('says nothing of requiredness when the field is optional', () => {
+    render(<Harness />)
+    expect(zone()).toHaveAccessibleDescription(HINT)
+    expect(within(zone()).queryByText('Required')).not.toBeInTheDocument()
   })
 
   it("names the zone with labels.zone over the field's label", () => {
@@ -223,6 +252,30 @@ describe('FileField', () => {
     await pick([makeFile('cv.pdf')])
     expect(screen.getByRole('button', { name: 'Replace' })).toHaveFocus()
   })
+
+  it('moves focus from the hidden input to Replace when a pick started from the label is taken', async () => {
+    render(<Harness />)
+    // A click on the label focuses the hidden input it is for, then opens the picker.
+    await userEvent.setup().click(screen.getByText('CV', { selector: 'label' }))
+    expect(hiddenInput()).toHaveFocus()
+    await pick([makeFile('cv.pdf')])
+    expect(screen.getByRole('button', { name: 'Replace' })).toHaveFocus()
+  })
+
+  it.each([
+    ['the zone', [] as File[], () => zone()],
+    ['Replace', [makeFile('cv.pdf')], () => screen.getByRole('button', { name: 'Replace' })],
+  ])(
+    'moves focus from the hidden input to %s when a pick started from the label is refused',
+    async (_, initial, target) => {
+      render(<Harness initial={initial} />)
+      await userEvent.setup().click(screen.getByText('CV', { selector: 'label' }))
+      expect(hiddenInput()).toHaveFocus()
+      await pick([makeFile('portfolio.zip', 'application/zip')])
+      expect(status()).toHaveTextContent('portfolio.zip was not added.')
+      expect(target()).toHaveFocus()
+    },
+  )
 
   describe('refusals', () => {
     it('refuses a file of the wrong kind: no onChange, the sentence in a live region', async () => {
@@ -410,6 +463,26 @@ describe('FileField', () => {
       expect(ref.current).toBe(zone())
       rerender(<FileField ref={ref} {...props} value={[makeFile('cv.pdf')]} />)
       expect(ref.current).toBe(screen.getByRole('button', { name: 'Replace' }))
+    })
+
+    it('puts the ref back on the zone after a removal', async () => {
+      const ref = createRef<HTMLElement>()
+      render(<Harness fieldRef={ref} initial={[makeFile('cv.pdf')]} />)
+      expect(ref.current).toBe(screen.getByRole('button', { name: 'Replace' }))
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Remove cv.pdf' }))
+      expect(ref.current).toBe(zone())
+    })
+
+    it('puts the ref on the first row’s remove control at the limit of several files', () => {
+      const ref = createRef<HTMLElement>()
+      const files = [makeFile('a.pdf'), makeFile('b.pdf'), makeFile('c.pdf')]
+      const { unmount } = render(
+        <Harness fieldRef={ref} maxFiles={3} initial={files.slice(0, 2)} />,
+      )
+      expect(ref.current).toBe(zone())
+      unmount()
+      render(<Harness fieldRef={ref} maxFiles={3} initial={files} />)
+      expect(ref.current).toBe(screen.getByRole('button', { name: 'Remove a.pdf' }))
     })
 
     it('puts name on the hidden input', () => {
