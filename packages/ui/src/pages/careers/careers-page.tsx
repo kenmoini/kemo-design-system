@@ -136,6 +136,7 @@ export function CareersPage({
           eyebrow={hero.eyebrow}
           title={hero.title}
           lede={hero.lede}
+          align="start"
           overlap={hasStats}
           actions={
             total > 0 ? (

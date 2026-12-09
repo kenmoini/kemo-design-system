@@ -1,8 +1,9 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CareersJobPage } from './careers-job-page'
+import { applyFocusTarget } from './parts'
 import { testApply, testChrome, testContact, testJobs, testTeams } from './test-content'
 import type { CareersJob, CareersJobPageProps } from './types'
 
@@ -197,13 +198,24 @@ describe('CareersJobPage apply button', () => {
   // Chrome's part of following the link: the card is not focusable, so the jump to `#apply` clears
   // focus once the click's listeners have run. jsdom does not; this listener on the document (after
   // React's, on the root) stands in for it, so focus moved during the click would be lost here too.
+  // A click with a modifier key opens the link elsewhere and leaves this page alone.
   const clearFocusOnJump = (event: MouseEvent) => {
     if (event.defaultPrevented) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if (!(event.target as Element).closest('a[href^="#"]')) return
     ;(document.activeElement as HTMLElement | null)?.blur()
   }
   beforeEach(() => document.addEventListener('click', clearFocusOnJump))
   afterEach(() => document.removeEventListener('click', clearFocusOnJump))
+
+  /** Resolves after two animation frames: past the one the button's focus move waits for. */
+  const twoFrames = () =>
+    act(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    )
 
   it('is a link to #apply, the card holding the form', () => {
     renderPage()
@@ -235,6 +247,105 @@ describe('CareersJobPage apply button', () => {
     await user.click(applyButton())
     await waitFor(() => expect(heading).toHaveFocus())
     expect(applyCard()).toContainElement(heading)
+  })
+
+  it.each([
+    ['meta', { metaKey: true }],
+    ['ctrl', { ctrlKey: true }],
+    ['shift', { shiftKey: true }],
+    ['alt', { altKey: true }],
+  ])('a click with the %s key leaves focus where it was', async (_key, modifier) => {
+    renderPage()
+    act(() => applyButton().focus())
+    fireEvent.click(applyButton(), modifier)
+    await twoFrames()
+    expect(applyButton()).toHaveFocus()
+    expect(nameBox()).not.toHaveFocus()
+  })
+
+  describe('the frame the focus move waits for', () => {
+    // Frames are held, never run, so a test sees which are still waiting.
+    let waiting: Map<number, FrameRequestCallback>
+    beforeEach(() => {
+      waiting = new Map()
+      let next = 0
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+        next += 1
+        waiting.set(next, callback)
+        return next
+      })
+      vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+        waiting.delete(id)
+      })
+    })
+    afterEach(() => vi.restoreAllMocks())
+
+    /** Presses the button; returns the frame that press asked for. */
+    const press = () => {
+      const before = new Set(waiting.keys())
+      fireEvent.click(applyButton())
+      const asked = [...waiting.keys()].filter((id) => !before.has(id))
+      expect(asked).toHaveLength(1)
+      return asked[0]!
+    }
+
+    it('is cancelled when the page unmounts first', () => {
+      const { unmount } = renderPage()
+      const frame = press()
+      unmount()
+      expect(waiting.has(frame)).toBe(false)
+    })
+
+    it('is cancelled by a second press before it runs, which asks for its own', () => {
+      renderPage()
+      const first = press()
+      const second = press()
+      expect(waiting.has(first)).toBe(false)
+      expect(waiting.has(second)).toBe(true)
+      // The one left focuses Full name, once.
+      act(() => waiting.get(second)!(0))
+      expect(nameBox()).toHaveFocus()
+    })
+  })
+})
+
+describe('applyFocusTarget', () => {
+  /** A card from markup, as the page's apply card holds it. */
+  const card = (html: string) => {
+    const element = document.createElement('div')
+    element.innerHTML = html
+    return element
+  }
+
+  it('is the form’s first input that is neither a file input nor disabled', () => {
+    const target = applyFocusTarget(
+      card(`<form>
+        <input type="file" name="cv" />
+        <input name="off" disabled />
+        <fieldset disabled><input name="inside" /></fieldset>
+        <input name="name" />
+        <input name="email" />
+      </form>`),
+    )
+    expect(target).toHaveAttribute('name', 'name')
+  })
+
+  it('is the confirmation’s heading once the form has gone', () => {
+    const target = applyFocusTarget(
+      card(`<h2>Not focusable</h2><h2 tabindex="-1">Application sent</h2>`),
+    )
+    expect(target).toHaveTextContent('Application sent')
+  })
+
+  it('is the heading, not a file input, when a form holds nothing else to focus', () => {
+    const target = applyFocusTarget(
+      card(`<form><input type="file" /></form><h2 tabindex="-1">Application sent</h2>`),
+    )
+    expect(target?.tagName).toBe('H2')
+  })
+
+  it('is nothing in a card with neither', () => {
+    expect(applyFocusTarget(card('<p>Closed</p>'))).toBeNull()
   })
 })
 

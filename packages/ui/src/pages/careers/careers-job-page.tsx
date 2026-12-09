@@ -1,5 +1,5 @@
 'use client'
-import { type MouseEvent, useRef } from 'react'
+import { type MouseEvent, useEffect, useRef } from 'react'
 import { css } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
 import { Crumbs } from '../../components/crumbs'
@@ -10,7 +10,7 @@ import { Card, Heading } from '../../components/ui'
 import { SiteLayout } from '../../layouts/site-layout'
 import { CareersApplyForm } from './careers-apply-form'
 import { careersLabels } from './content'
-import { JobSummary, JobTags } from './parts'
+import { applyFocusTarget, JobSummary, JobTags } from './parts'
 import type { CareersJobPageProps } from './types'
 
 /** The apply card's id: the summary card's button is a link to it. */
@@ -27,15 +27,6 @@ const summaryPlace = css({
     top: 'calc({sizes.14} + {spacing.6})',
   },
 })
-
-/**
- * What the summary's button focuses in the apply card: the form's first field (Full name) while the
- * form shows; once the confirmation has replaced the form, its heading, the card's one element
- * focusable from script.
- */
-const applyTarget = (card: HTMLElement) =>
-  card.querySelector<HTMLElement>('form input') ??
-  card.querySelector<HTMLElement>('h2[tabindex="-1"]')
 
 /**
  * A role's page inside the site layout, under the pinned bar: crumbs back to the openings page, the
@@ -73,13 +64,22 @@ export function CareersJobPage({
   // The summary's button is a real link to the card, so the browser scrolls it into view below the
   // bar (the theme's scroll padding), with or without script. Its jump runs after this handler and,
   // the card not being focusable, clears focus (Chrome does), so focus moves on the next frame: by
-  // then the target is on screen and focusing it scrolls nothing.
+  // then the target is on screen and focusing it scrolls nothing. A frame still waiting is
+  // cancelled by the next press, which asks for its own, and when the page goes.
+  const frame = useRef<number | undefined>(undefined)
+  const cancelFrame = () => {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current)
+    frame.current = undefined
+  }
+  useEffect(() => cancelFrame, [])
   const focusApply = (event: MouseEvent<HTMLElement>) => {
     // A modified click opens the link elsewhere; this page stays as it is.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    requestAnimationFrame(() => {
+    cancelFrame()
+    frame.current = requestAnimationFrame(() => {
+      frame.current = undefined
       const card = applyRef.current
-      if (card) applyTarget(card)?.focus()
+      if (card) applyFocusTarget(card)?.focus()
     })
   }
 

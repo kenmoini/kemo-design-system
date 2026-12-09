@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { css } from '../../../styled-system/css'
 import { Hero } from '../../components/marketing'
 import { CareersPage } from './careers-page'
 import { careersLabels } from './content'
@@ -53,6 +54,14 @@ function heroOf() {
 function heroClass(overlap: boolean) {
   const { container, unmount } = render(<Hero title="x" overlap={overlap} />)
   const className = (container.firstElementChild as HTMLElement).className
+  unmount()
+  return className
+}
+
+/** The classes of the stack holding a `Hero`'s `h1` for `align`, from a `Hero` rendered on its own. */
+function heroStackClass(align: 'center' | 'start') {
+  const { unmount } = render(<Hero title="x" align={align} />)
+  const className = screen.getByRole('heading', { level: 1 }).parentElement!.className
   unmount()
   return className
 }
@@ -116,6 +125,13 @@ describe('CareersPage', () => {
       },
     })
     expect(outline()).toEqual([testContent.hero.title, 'Open roles', "Don't see your role?"])
+  })
+
+  it('draws the hero’s words and link at the start, as the playback does', () => {
+    const [start, center] = [heroStackClass('start'), heroStackClass('center')]
+    expect(start).not.toBe(center)
+    renderPage()
+    expect(screen.getByRole('heading', { level: 1 }).parentElement!.className).toBe(start)
   })
 
   it('gives the hero overlap exactly when the stats band renders', () => {
@@ -348,6 +364,13 @@ describe('CareersPage', () => {
     expect(search()).toHaveFocus()
     expect(within(roles()).queryByText('No open roles match')).not.toBeInTheDocument()
     expect(groups()).toHaveLength(4)
+  })
+
+  it('draws the dashed box in the inputs’ border colour, as the playback does, not the dividers’', () => {
+    renderPage({ defaultFilters: { q: 'sales' } })
+    const box = within(roles()).getByText('No open roles match').parentElement!
+    expect(box).toHaveClass(css({ borderStyle: 'dashed', borderColor: 'gray.outline.border' }))
+    expect(box).not.toHaveClass(css({ borderColor: 'border' }))
   })
 
   it('with no roles at all: no hero link, no filters, no count, and the section says so', () => {

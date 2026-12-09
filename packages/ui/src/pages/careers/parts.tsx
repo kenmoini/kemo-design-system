@@ -17,6 +17,16 @@ import type { CareersJob, CareersJobPageProps, CareersLocation, CareersTeam } fr
 /** `mailto:`, `tel:` and absolute URLs are plain anchors; any other href is a site path. */
 export const isPlainHref = (href: string) => /^(mailto:|tel:|https?:)/i.test(href)
 
+/**
+ * What a role's summary button focuses in the apply card: the form's first input that can take
+ * typing (not the CV's hidden file input, not a disabled one), which is Full name while the form
+ * shows; once the confirmation has replaced the form, its heading, the card's one element focusable
+ * from script. `null` when the card holds neither.
+ */
+export const applyFocusTarget = (card: HTMLElement) =>
+  card.querySelector<HTMLElement>('form input:not([type="file"]):not(:disabled)') ??
+  card.querySelector<HTMLElement>('h2[tabindex="-1"]')
+
 // The selects' "all" option. A select shows an empty value as its faint placeholder; "All teams" is
 // a chosen option drawn as text, so it needs a value of its own (no team or location id may be "*").
 const ALL = '*'
@@ -227,7 +237,11 @@ export function RoleRow({
   )
 }
 
-/** In place of the groups when nothing matches: a dashed box with the way back. */
+/**
+ * In place of the groups when nothing matches: a dashed box with the way back. Its dashes are the
+ * inputs' border colour, as the playback draws them: the dividers' colour leaves a dashed line too
+ * faint to see on the canvas, in either theme.
+ */
 export function EmptyResult({
   title,
   body,
@@ -251,7 +265,7 @@ export function EmptyResult({
       textAlign="center"
       borderWidth="1px"
       borderStyle="dashed"
-      borderColor="border"
+      borderColor="gray.outline.border"
       borderRadius="l3"
     >
       <styled.p m="0" textStyle="md" fontWeight="semibold">
