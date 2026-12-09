@@ -274,11 +274,26 @@ describe('CareersApplyForm validation', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it('moves focus to the link when it is the first field in error, and says what it takes', async () => {
+  it('focuses the drop zone, not the note, when both are in error: the first error on screen', async () => {
+    const { user, onSubmit } = renderForm()
+    await fill(user, { cv: null })
+    await pasteNote(user, 'a'.repeat(2001))
+    await user.click(sendButton())
+    await waitFor(() => expect(zone()).toHaveFocus())
+    expect(screen.getByRole('status')).toHaveTextContent('Attach your CV.')
+    expect(noteBox()).toHaveAccessibleDescription(
+      'Keep the note under 2,000 characters. 2,001 of 2,000',
+    )
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('moves focus to the link when it is the only field in error, and says what it takes', async () => {
     const { user, onSubmit } = renderForm()
     await fill(user, { link: 'not a link' })
     await user.click(sendButton())
     await waitFor(() => expect(linkBox()).toHaveFocus())
+    const invalid = document.querySelectorAll('[aria-invalid="true"]')
+    expect(Array.from(invalid)).toEqual([linkBox()])
     expect(linkBox()).toHaveAccessibleDescription(
       'Enter a web address, such as https://github.com/you.',
     )
@@ -502,8 +517,10 @@ describe('CareersApplyForm sending', () => {
     ['resolves', (send: ReturnType<typeof deferred>) => send.resolve()],
     ['rejects', (send: ReturnType<typeof deferred>) => send.reject(new Error('Too late'))],
   ])(
-    // What this proves: no console error (the shared setup fails the test on one) and nothing thrown.
-    'logs no error when a send %s after the form has unmounted',
+    // A smoke test: React 19 drops a state update on an unmounted tree silently, so the send's
+    // guard cannot be observed here; this proves only that nothing throws or logs (the shared
+    // setup fails a test on any console error).
+    'smoke: a send that %s after the form has unmounted settles without throwing or logging',
     async (_, settle) => {
       const send = deferred()
       const onSubmit = vi.fn(() => send.promise)
@@ -546,5 +563,39 @@ describe('CareersApplyForm labels', () => {
     await user.click(screen.getByRole('button', { name: 'Send it' }))
     expect(await screen.findByText('Cheers, Priya!')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Application sent' })).toBeInTheDocument()
+  })
+
+  it('draws the CV field’s words from labels: the zone, the hint, Replace and the refusal', async () => {
+    const { user } = renderForm({
+      labels: {
+        location: 'Where do you live?',
+        locationPlaceholder: 'Town',
+        cvDrop: 'Drag a CV here or',
+        cvBrowse: 'pick one',
+        cvChoose: 'Pick your CV',
+        cvReplace: 'Swap',
+        cvHint: 'PDF or Word, 5 MB at most',
+        cvRefused: (names) => `Not taken: ${names.join(', ')}.`,
+      },
+    })
+    expect(screen.getByRole('textbox', { name: 'Where do you live?' })).toHaveAttribute(
+      'placeholder',
+      'Town',
+    )
+    expect(within(zone()).getByText('Drag a CV here or', { exact: false })).toHaveTextContent(
+      'Drag a CV here or pick one',
+    )
+    expect(within(zone()).getByText('pick one')).toBeInTheDocument()
+    expect(within(zone()).getByText('Pick your CV')).toBeInTheDocument()
+    expect(within(zone()).getByText('PDF or Word, 5 MB at most')).toBeInTheDocument()
+    expect(zone()).not.toHaveTextContent('browse')
+    expect(zone()).not.toHaveTextContent('Choose a file')
+
+    await user.upload(hiddenInput(), cvFile())
+    expect(screen.getByRole('button', { name: 'Swap' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Replace' })).not.toBeInTheDocument()
+
+    await pick([cvFile('portfolio.zip', 'application/zip')])
+    expect(screen.getByRole('status')).toHaveTextContent('Not taken: portfolio.zip.')
   })
 })

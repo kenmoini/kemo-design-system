@@ -1,13 +1,7 @@
 'use client'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId, useState } from 'react'
-import {
-  type Control,
-  Controller,
-  type UseFormRegisterReturn,
-  useForm,
-  useWatch,
-} from 'react-hook-form'
+import { type Control, Controller, type UseFormRegister, useForm, useWatch } from 'react-hook-form'
 import { css } from '../../../styled-system/css'
 import { Stack, styled } from '../../../styled-system/jsx'
 import { FileField } from '../../components/forms/file-field'
@@ -170,25 +164,26 @@ function ApplyFields({ title, description, privacy, onSubmit, onSent, labels }: 
           </div>
           <div className={pair}>
             <TextField
-              label={labels.where}
+              label={labels.location}
               required
-              placeholder={labels.wherePlaceholder}
+              placeholder={labels.locationPlaceholder}
               error={errors.location?.message}
               {...register('location')}
             />
-            {/* Not `type="url"`: a link without a scheme is taken, and a url input would mark
-                it invalid in the browser. */}
+            {/* `TextField` draws a url type as a text input with the url keyboard, so a link
+                without a scheme is not marked before Send. */}
             <TextField
               label={labels.link}
-              inputMode="url"
+              type="url"
               autoComplete="url"
-              autoCapitalize="none"
-              spellCheck={false}
               placeholder={labels.linkPlaceholder}
               error={errors.link?.message}
               {...register('link')}
             />
           </div>
+          {/* react-hook-form focuses the first field in error in the order the fields registered:
+              the text fields above registered in this render, the CV registers as the Controller
+              renders, and the note after it, in `NoteField`'s own render: the order on screen. */}
           <Controller
             control={control}
             name="cv"
@@ -217,7 +212,7 @@ function ApplyFields({ title, description, privacy, onSubmit, onSent, labels }: 
           />
           <NoteField
             control={control}
-            registration={register('note')}
+            register={register}
             labels={labels}
             error={errors.note?.message}
           />
@@ -246,16 +241,16 @@ function ApplyFields({ title, description, privacy, onSubmit, onSent, labels }: 
 /**
  * The note, with its count from `COUNT_FROM` characters. The count is the field's helper, so it is
  * read with the field rather than announced on every keystroke. Watching here keeps the typing from
- * re-rendering the whole form.
+ * re-rendering the whole form. It registers the note itself, so the note registers after the CV.
  */
 function NoteField({
   control,
-  registration,
+  register,
   labels,
   error,
 }: {
   control: Control<CareersApplyInput, unknown, CareersApplyValues>
-  registration: UseFormRegisterReturn<'note'>
+  register: UseFormRegister<CareersApplyInput>
   labels: CareersApplyLabels
   error?: string
 }) {
@@ -266,7 +261,7 @@ function NoteField({
       placeholder={labels.notePlaceholder}
       error={error}
       helper={length >= COUNT_FROM ? labels.count(length, CAREERS_NOTE_MAX) : undefined}
-      {...registration}
+      {...register('note')}
     />
   )
 }

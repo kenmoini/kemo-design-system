@@ -37,15 +37,14 @@ const CV_RULE = 'use one PDF or Word file up to 5 MB'
 
 /**
  * The apply form's words. Where a value is inserted the label is a function. The validation
- * messages belong to `careersApplySchema` and are not here. (`where` is the location field's
- * label: `location` is the openings page's select.)
+ * messages belong to `careersApplySchema` and are not here.
  */
 export const careersApplyLabels = {
   name: 'Full name',
   email: 'Email',
   emailPlaceholder: 'you@example.com',
-  where: 'Where are you based?',
-  wherePlaceholder: 'City, country',
+  location: 'Where are you based?',
+  locationPlaceholder: 'City, country',
   link: 'Link (optional)',
   linkPlaceholder: 'GitHub, LinkedIn or a portfolio',
   cv: 'CV',

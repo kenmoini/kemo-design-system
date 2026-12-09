@@ -82,6 +82,16 @@ describe('careersApplySchema', () => {
     expect(linkOf('priya.dev')).toBe('https://priya.dev')
   })
 
+  it('drops leading slashes before it puts the scheme in front', () => {
+    expect(linkOf('//github.com/priya')).toBe('https://github.com/priya')
+    expect(linkOf('/github.com/priya')).toBe('https://github.com/priya')
+  })
+
+  it('writes the scheme of a link that has one in lower case, and keeps the rest as typed', () => {
+    expect(linkOf('HTTPS://GitHub.com/priya')).toBe('https://GitHub.com/priya')
+    expect(linkOf('Http://Example.com')).toBe('http://Example.com')
+  })
+
   it('keeps a link that starts with http:// or https://', () => {
     expect(linkOf('http://example.com')).toBe('http://example.com')
     expect(linkOf('https://github.com/priya')).toBe('https://github.com/priya')
@@ -99,6 +109,10 @@ describe('careersApplySchema', () => {
     'priya@northwind.example',
     'mailto:priya@northwind.example',
     'javascript:alert(1)',
+    '///',
+    // A space inside is not part of an address, though a browser would encode it.
+    'github.com/priya raman',
+    'https://github.com/priya raman',
   ])('refuses %j as a link', (link) => {
     expect(errorsOf({ link })).toEqual({ link: LINK_MESSAGE })
   })

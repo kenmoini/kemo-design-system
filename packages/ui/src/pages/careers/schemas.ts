@@ -8,14 +8,28 @@ export const CAREERS_CV_MAX_BYTES = 5 * 1024 * 1024
 /** The longest note the apply form sends, in characters, counted without surrounding spaces. */
 export const CAREERS_NOTE_MAX = 2000
 
-/** A scheme and `//` ("https://", "ftp://"): a link that starts with one is checked as typed. */
-const startsWithScheme = (value: string) => /^[a-z][a-z\d+.-]*:\/\//i.test(value)
+/** A scheme and `//` at the start of a link ("https://", "FTP://"). */
+const SCHEME = /^[a-z][a-z\d+.-]*:\/\//i
 
 /**
- * An http or https address whose host has a dot with something on each side, and no user name or
- * password (an email address typed in the link field would otherwise read as one).
+ * The link as it is checked and sent: empty stays empty; a scheme is written in lower case and the
+ * rest kept as typed; without one, leading slashes go and `https://` is put in front.
+ */
+function withScheme(value: string) {
+  if (value === '') return value
+  const scheme = SCHEME.exec(value)?.[0]
+  if (scheme) return scheme.toLowerCase() + value.slice(scheme.length)
+  return `https://${value.replace(/^\/+/, '')}`
+}
+
+/**
+ * An http or https address with no space in it, whose host has a dot with something on each side,
+ * and with no user name or password (an email address typed in the link field would otherwise read
+ * as one).
  */
 function isWebAddress(value: string) {
+  // The URL parser would encode a space inside the path; an address the visitor typed has none.
+  if (/\s/.test(value)) return false
   let url: URL
   try {
     url = new URL(value)
@@ -32,9 +46,9 @@ function isWebAddress(value: string) {
 
 /**
  * The apply form's rules. Every text is trimmed first, so a field of spaces is empty and the parsed
- * values are the trimmed ones. The link may be empty; otherwise a link without a scheme gets
- * `https://` in front before it is checked, and what is sent is that address. The form holds the
- * CV as a list of files (its file field's value) and the parsed values carry the one file. The
+ * values are the trimmed ones. The link may be empty; otherwise it is normalised by `withScheme`
+ * before it is checked, and what is sent is that address. The form holds the CV as a list of files
+ * (its file field's value); only the first is sent, as `cv` (the field holds at most one). The
  * file's kind and size are the file field's to judge. The messages are fixed here, not in
  * `careersApplyLabels`.
  */
@@ -45,7 +59,7 @@ export const careersApplySchema = z.object({
   link: z
     .string()
     .trim()
-    .overwrite((value) => (value === '' || startsWithScheme(value) ? value : `https://${value}`))
+    .overwrite(withScheme)
     .refine(
       (value) => value === '' || isWebAddress(value),
       'Enter a web address, such as https://github.com/you.',

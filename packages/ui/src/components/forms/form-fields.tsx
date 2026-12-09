@@ -113,7 +113,7 @@ function requiredProps(required: boolean | undefined) {
 
 /**
  * The input's type and keyboard: an email or url type becomes a text input with that keyboard, no
- * capitalisation and no spell check, so the browser does not judge the format (see `requiredProps`).
+ * capitalisation and no spell check, so the browser does not judge the format (`requiredProps`).
  */
 function typeProps(
   type: InputProps['type'],
