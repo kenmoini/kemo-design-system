@@ -1,0 +1,378 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  .pb { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; margin-bottom: 34px; }
+  .pb * { box-sizing: border-box; }
+  .lb { font-size: 12px; font-weight: 600; color: #4b4855; margin: 0 0 8px; }
+  .lb small { font-weight: 400; color: #7a7785; }
+  .pg { --canvas:#fcfcfc; --card:#fff; --ink:#202020; --body:#3a3a3a; --muted:#646464; --line:#e8e8e8; --sub:#f0f0f0; --in:#d9d9d9; --solid:#000; --solidfg:#fff; --ph:#9a9a9a; --err:#ce2c31; --errbg:#fff5f5; --errline:#f3c4c6; --ok:#1f7a4d; --okbg:#eef8f2;
+        background: var(--canvas); color: var(--ink); font-size: 10px; line-height: 1.5; text-align: left; position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.16); }
+  .pg.dk { --canvas:#111; --card:#191919; --ink:#eee; --body:#c9c9c9; --muted:#b4b4b4; --line:#2a2a2a; --sub:#222; --in:#3a3a3a; --solid:#fff; --solidfg:#000; --ph:#6e6e6e; --err:#ff9592; --errbg:#291415; --errline:#5c2023; --ok:#63c78f; --okbg:#12261b; }
+  .pg p, .pg h4, .pg h5, .pg h6, .pg ul, .pg ol, .pg dl, .pg dd { margin: 0; }
+  .desk { width: 700px; } .phone { width: 236px; border: 6px solid #1d1d1f; border-radius: 22px; } .state { width: 330px; }
+  .night { background: linear-gradient(115deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 28%), linear-gradient(135deg, #4a0f26 0%, #5d1f7e 48%, #140b2a 100%); color: #f3eef6; }
+  .top { height: 36px; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .top.clear { background: transparent; border-bottom-color: transparent; color: #fff; position: absolute; left: 0; right: 0; top: 0; z-index: 2; }
+  .pg .brand { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11px; flex: none; color: inherit; }
+  .brand i { width: 15px; height: 15px; border-radius: 3px; background: var(--solid); color: var(--solidfg); display: grid; place-items: center; font-size: 8.5px; font-style: normal; font-weight: 700; flex: none; }
+  .top.clear .brand i, .foot .brand i { background: #fff; color: #1b1023; }
+  .links { display: flex; gap: 12px; color: var(--muted); font-size: 9.5px; }
+  .links b { color: var(--ink); font-weight: 500; }
+  .top.clear .links { color: rgba(255,255,255,.75); } .top.clear .links b { color: #fff; }
+  .sp { flex: 1; }
+  .burger { width: 22px; height: 22px; border: 1px solid var(--in); border-radius: 2px; display: grid; place-items: center; font-size: 10px; }
+  .top.clear .burger { border-color: rgba(255,255,255,.4); }
+  .btn { height: 22px; padding: 0 9px; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 9.5px; font-weight: 500; border: 1px solid var(--in); background: var(--card); color: var(--ink); white-space: nowrap; }
+  .btn.solid { background: var(--solid); color: var(--solidfg); border-color: var(--solid); }
+  .btn.lg { height: 26px; padding: 0 12px; font-size: 10px; }
+  .btn.wide { width: 100%; }
+  .btn.white { background: #fff; color: #1b1023; border-color: #fff; }
+  .btn.busy { opacity: .6; }
+  .spin { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; border-right-color: transparent; display: inline-block; }
+  .top.clear .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  .eyebrow { font-size: 8.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .night .eyebrow { color: rgba(255,255,255,.75); }
+  .h { font-weight: 600; letter-spacing: -.02em; line-height: 1.12; }
+  .foot { margin-top: 26px; padding: 16px 20px 12px; background: #130c1f; color: rgba(255,255,255,.62); font-size: 8.5px; }
+  .foot .cols { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 14px; }
+  .foot h6 { font-size: 8.5px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .foot .cols div > span { display: block; line-height: 1.75; }
+  .foot .base { margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; }
+  .pg .foot .brand { color: #fff; margin-bottom: 4px; }
+  .lab { font-size: 9.5px; font-weight: 500; margin-bottom: 3px; display: block; }
+  .lab small { font-weight: 400; color: var(--muted); font-size: 9px; }
+  .in { height: 26px; border: 1px solid var(--in); border-radius: 2px; background: var(--card); padding: 0 8px; display: flex; align-items: center; gap: 6px; color: var(--ph); font-size: 9.5px; }
+  .in.v { color: var(--ink); } .in.bad { border-color: var(--err); } .in.sel { justify-content: space-between; color: var(--ink); }
+  .ta { height: 54px; align-items: flex-start; padding-top: 6px; }
+  .errt { color: var(--err); font-size: 8.5px; margin-top: 3px; display: block; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form { display: flex; flex-direction: column; gap: 10px; }
+  .drop { border: 1px dashed #b5b5b5; border-radius: 3px; background: var(--card); padding: 12px; text-align: center; font-size: 9.5px; color: var(--body); }
+  .drop.bad { border-color: var(--err); }
+  .drop u { text-underline-offset: 2px; font-weight: 500; color: var(--ink); }
+  .drop small { display: block; color: var(--muted); font-size: 8.5px; margin-top: 2px; }
+  .file { border: 1px solid var(--in); border-radius: 3px; background: var(--card); padding: 6px 8px; display: flex; align-items: center; gap: 7px; font-size: 9.5px; }
+  .file i { width: 18px; height: 18px; border-radius: 3px; background: var(--sub); display: grid; place-items: center; font-style: normal; font-size: 7px; font-weight: 600; color: var(--muted); flex: none; }
+  .file small { color: var(--muted); font-size: 8.5px; display: block; }
+  .file .x { margin-left: auto; color: var(--muted); }
+  .cardb { background: var(--card); border: 1px solid var(--line); border-radius: 5px; }
+  .hint { font-size: 8.5px; color: var(--muted); }
+  .hint u { color: var(--ink); text-underline-offset: 2px; }
+  .tag { height: 16px; padding: 0 6px; border-radius: 3px; background: var(--sub); font-size: 8.5px; display: inline-flex; align-items: center; color: var(--body); }
+  .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .alert { border: 1px solid var(--errline); background: var(--errbg); color: var(--err); border-radius: 3px; padding: 7px 9px; font-size: 9.5px; display: flex; gap: 6px; }
+  .sent { padding: 18px 16px; }
+  .sent .tick { width: 26px; height: 26px; border-radius: 50%; background: var(--okbg); color: var(--ok); display: grid; place-items: center; font-size: 13px; margin-bottom: 10px; }
+  .sent h5 { font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  .sent p { color: var(--muted); font-size: 10px; margin-top: 3px; }
+  .sent dl { margin: 12px 0; border-top: 1px solid var(--line); }
+  .sent dl div { display: grid; grid-template-columns: 70px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 9.5px; }
+  .sent dt { color: var(--muted); }
+
+  /* openings */
+  .hero { padding: 62px 22px 58px; }
+  .hero .h { font-size: 27px; margin-top: 6px; max-width: 13em; }
+  .hero p { color: rgba(255,255,255,.82); font-size: 11px; max-width: 36em; margin: 8px 0 14px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: -24px 22px 0; position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 5px; box-shadow: 0 6px 18px rgba(20,11,42,.08); }
+  .stats div { padding: 11px 12px; border-left: 1px solid var(--line); }
+  .stats div:first-child { border-left: 0; }
+  .stats b { display: block; font-size: 15px; letter-spacing: -.02em; }
+  .stats span { color: var(--muted); font-size: 8.5px; }
+  .sec { padding: 24px 22px 0; }
+  .sec > h5 { font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  .sec > p { color: var(--muted); font-size: 10px; margin-top: 3px; }
+  .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .feat i { width: 22px; height: 22px; border-radius: 3px; background: var(--sub); display: grid; place-items: center; font-size: 11px; font-style: normal; }
+  .feat b { display: block; font-size: 10.5px; margin-top: 6px; }
+  .feat span { color: var(--muted); font-size: 9px; line-height: 1.4; display: block; }
+  .fbar { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .cnt { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; font-size: 9px; color: var(--muted); }
+  .cnt u { color: var(--ink); text-underline-offset: 2px; }
+  .team { margin-top: 14px; }
+  .team h6 { font-size: 10.5px; font-weight: 600; display: flex; gap: 6px; align-items: baseline; padding-bottom: 5px; }
+  .team h6 small { font-weight: 400; color: var(--muted); font-size: 9px; }
+  .team .role:last-child { border-bottom: 1px solid var(--line); }
+  .role { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .role b { font-size: 10.5px; font-weight: 500; display: block; }
+  .role .m { color: var(--muted); font-size: 9px; }
+  .role i { font-style: normal; color: var(--muted); font-size: 11px; }
+  .cta { margin: 22px 22px 0; border-radius: 6px; padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cta b { font-size: 13px; letter-spacing: -.015em; display: block; }
+  .cta span { font-size: 9.5px; color: rgba(255,255,255,.8); }
+  .empty { border: 1px dashed var(--in); border-radius: 5px; padding: 18px; text-align: center; margin-top: 12px; }
+  .empty b { display: block; font-size: 11px; }
+  .empty p { color: var(--muted); font-size: 9.5px; margin: 2px 0 9px; }
+
+  /* job page */
+  .crumbs { padding: 14px 22px 0; font-size: 9px; color: var(--muted); }
+  .crumbs b { color: var(--ink); font-weight: 500; }
+  .jhead { padding: 10px 22px 0; }
+  .jhead .h { font-size: 22px; margin-top: 4px; }
+  .jhead .tags { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+  .jw { display: grid; grid-template-columns: 1fr 150px; gap: 22px; padding: 16px 22px 0; align-items: start; }
+  .prose h5 { font-size: 12px; font-weight: 600; letter-spacing: -.01em; margin: 14px 0 4px; }
+  .prose h5:first-child { margin-top: 0; }
+  .prose p, .prose li { font-size: 10px; color: var(--body); line-height: 1.55; }
+  .prose ul, .prose ol { padding-left: 14px; }
+  .side { padding: 12px; }
+  .side dl { margin-top: 10px; display: grid; gap: 7px; }
+  .side dt { font-size: 8.5px; color: var(--muted); }
+  .side dd { font-size: 9.5px; font-weight: 500; }
+  .apply { padding: 14px; margin-top: 18px; }
+  .apply > h5 { font-size: 13px; font-weight: 600; letter-spacing: -.015em; }
+  .apply > p { margin: 2px 0 10px; }
+  .state .apply { margin: 0; border: 0; border-radius: 0; }
+
+  /* phone */
+  .phone .top { padding: 0 12px; }
+  .phone .hero { padding: 56px 12px 46px; } .phone .hero .h { font-size: 22px; }
+  .phone .stats { grid-template-columns: 1fr 1fr; margin: -22px 12px 0; }
+  .phone .stats div:nth-child(3) { border-left: 0; } .phone .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .phone .sec { padding: 20px 12px 0; }
+  .phone .feat { grid-template-columns: 1fr; }
+  .phone .fbar { grid-template-columns: 1fr 1fr; } .phone .fbar > :first-child { grid-column: 1 / -1; }
+  .phone .role { align-items: flex-start; } .phone .role .pay { display: none; } .phone .role .m2 { display: block; }
+  .role .m2 { display: none; }
+  .phone .cta { margin: 20px 12px 0; flex-direction: column; align-items: stretch; text-align: left; }
+  .phone .crumbs, .phone .jhead { padding-left: 12px; padding-right: 12px; }
+  .phone .jhead .h { font-size: 20px; }
+  .phone .jw { grid-template-columns: 1fr; padding: 14px 12px 0; gap: 16px; }
+  .phone .jw .side { order: -1; }
+  .phone .side dl { grid-template-columns: 1fr 1fr; }
+  .phone .two { grid-template-columns: 1fr; }
+  .phone .foot-row { flex-direction: column; align-items: stretch; } .phone .foot-row .btn { width: 100%; }
+  .phone .foot { padding: 16px 12px 12px; }
+  .phone .foot .cols { grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+  .phone .foot .cols > div:first-child { grid-column: 1 / -1; }
+  .phone .foot .base { flex-direction: column; gap: 2px; }
+  .notes { font-size: 13.5px; color: #55525e; line-height: 1.55; max-width: 84ch; padding-left: 18px; }
+  .notes li { margin-bottom: 5px; } .notes b { color: #2b2932; }
+  h3.sect { font-size: 1.05rem; font-weight: 600; margin: 8px 0 12px; }
+</style>
+
+<h2>Careers, played back</h2>
+<p class="subtitle">The openings page and the job page with its apply form, at desktop and phone width, then the filter and form states and the dark theme. Does this look right?</p>
+
+<h3 class="sect">1. The openings page <small style="font-weight:400;color:#7a7785">/careers</small></h3>
+<div class="pb">
+  <div>
+    <p class="lb">Desktop <small>light theme</small></p>
+    <div class="pg desk" id="m-list-desk">
+      <div class="top clear" data-top="clear"></div>
+      <div class="hero night"><div class="eyebrow">Careers</div><h4 class="h">Help teams ship without holding their breath</h4><p>We are thirty-four people in eleven countries building calm deployment tools. We work in writing, in daylight hours, and we publish every pay band.</p><span class="btn white lg">See 8 open roles</span></div>
+      <div class="stats"><div><b>34</b><span>People</span></div><div><b>11</b><span>Countries</span></div><div><b>100%</b><span>Remote since 2019</span></div><div><b>4 days</b><span>Working week</span></div></div>
+      <div class="sec"><h5>How we work</h5><p>What you can count on, whatever the role.</p>
+        <div class="feat">
+          <div><i>✎</i><b>Writing first</b><span>Decisions live in documents, not in meetings you had to be awake for.</span></div>
+          <div><i>◔</i><b>Four-day week</b><span>Thirty-two hours, Monday to Thursday, at full pay.</span></div>
+          <div><i>€</i><b>Open pay bands</b><span>Every role lists its band. Same band wherever you live.</span></div>
+        </div>
+      </div>
+      <div class="sec" id="roles-desk"><h5>Open roles</h5>
+        <div class="fbar"><div class="in">⌕ Search roles</div><div class="in sel"><span>All teams</span><span>▾</span></div><div class="in sel"><span>All locations</span><span>▾</span></div></div>
+        <div class="cnt"><span>8 open roles</span></div>
+        <div class="team"><h6>Engineering <small>3 roles</small></h6>
+          <div class="role"><p><b>Senior Platform Engineer</b><span class="m">Remote, Europe · Full-time</span><span class="m m2">€95k to €120k</span></p><span class="sp"></span><span class="m pay">€95k to €120k</span><i>→</i></div>
+          <div class="role"><p><b>Staff Engineer, Deploy Pipeline</b><span class="m">Remote, anywhere · Full-time</span><span class="m m2">€120k to €150k</span></p><span class="sp"></span><span class="m pay">€120k to €150k</span><i>→</i></div>
+          <div class="role"><p><b>Site Reliability Engineer</b><span class="m">Remote, Asia-Pacific · Full-time</span><span class="m m2">€90k to €115k</span></p><span class="sp"></span><span class="m pay">€90k to €115k</span><i>→</i></div>
+        </div>
+        <div class="team"><h6>Design <small>1 role</small></h6>
+          <div class="role"><p><b>Product Designer</b><span class="m">Remote, Europe or Africa · Full-time</span><span class="m m2">€80k to €100k</span></p><span class="sp"></span><span class="m pay">€80k to €100k</span><i>→</i></div>
+        </div>
+        <div class="team"><h6>Community <small>1 role</small></h6>
+          <div class="role"><p><b>Developer Advocate</b><span class="m">Remote, anywhere · Full-time</span><span class="m m2">€75k to €95k</span></p><span class="sp"></span><span class="m pay">€75k to €95k</span><i>→</i></div>
+        </div>
+        <div class="team"><h6>Customers <small>1 role</small></h6>
+          <div class="role"><p><b>Support Engineer</b><span class="m">Remote, Africa · Full-time</span><span class="m m2">€60k to €78k</span></p><span class="sp"></span><span class="m pay">€60k to €78k</span><i>→</i></div>
+        </div>
+        <div class="team"><h6>Product <small>1 role</small></h6>
+          <div class="role"><p><b>Technical Writer</b><span class="m">Remote, anywhere · Contract</span><span class="m m2">€400 a day</span></p><span class="sp"></span><span class="m pay">€400 a day</span><i>→</i></div>
+        </div>
+        <div class="team"><h6>Operations <small>1 role</small></h6>
+          <div class="role"><p><b>People Operations Lead</b><span class="m">Remote, Europe · Part-time</span><span class="m m2">€48k to €60k</span></p><span class="sp"></span><span class="m pay">€48k to €60k</span><i>→</i></div>
+        </div>
+      </div>
+      <div class="cta night"><p><b>Don't see your role?</b><span>Tell us what you would do here. We read every note.</span></p><span class="btn white">Write to us</span></div>
+      <div class="foot" data-foot></div>
+    </div>
+  </div>
+  <div>
+    <p class="lb">Phone <small>375 px wide</small></p>
+    <div class="pg phone" id="m-list-phone">
+      <div class="top clear" data-top="clear-phone"></div>
+      <div class="hero night"><div class="eyebrow">Careers</div><h4 class="h">Help teams ship without holding their breath</h4><p>We are thirty-four people in eleven countries building calm deployment tools.</p><span class="btn white lg">See 8 open roles</span></div>
+      <div class="stats"><div><b>34</b><span>People</span></div><div><b>11</b><span>Countries</span></div><div><b>100%</b><span>Remote since 2019</span></div><div><b>4 days</b><span>Working week</span></div></div>
+      <div class="sec"><h5>How we work</h5><p>What you can count on, whatever the role.</p>
+        <div class="feat"><div><i>✎</i><b>Writing first</b><span>Decisions live in documents, not in meetings you had to be awake for.</span></div><div><i>◔</i><b>Four-day week</b><span>Thirty-two hours, Monday to Thursday, at full pay.</span></div></div>
+        <p class="hint" style="margin-top:8px">(the third point follows)</p>
+      </div>
+      <div class="sec"><h5>Open roles</h5>
+        <div class="fbar"><div class="in">⌕ Search roles</div><div class="in sel"><span>All teams</span><span>▾</span></div><div class="in sel"><span>All locations</span><span>▾</span></div></div>
+        <div class="cnt"><span>8 open roles</span></div>
+        <div class="team"><h6>Engineering <small>3 roles</small></h6>
+          <div class="role"><p><b>Senior Platform Engineer</b><span class="m">Remote, Europe · Full-time</span><span class="m m2">€95k to €120k</span></p><span class="sp"></span><i>→</i></div>
+          <div class="role"><p><b>Staff Engineer, Deploy Pipeline</b><span class="m">Remote, anywhere · Full-time</span><span class="m m2">€120k to €150k</span></p><span class="sp"></span><i>→</i></div>
+          <div class="role"><p><b>Site Reliability Engineer</b><span class="m">Remote, Asia-Pacific · Full-time</span><span class="m m2">€90k to €115k</span></p><span class="sp"></span><i>→</i></div>
+        </div>
+        <div class="team"><h6>Design <small>1 role</small></h6>
+          <div class="role"><p><b>Product Designer</b><span class="m">Remote, Europe or Africa · Full-time</span><span class="m m2">€80k to €100k</span></p><span class="sp"></span><i>→</i></div>
+        </div>
+        <p class="hint" style="margin-top:8px">(four more teams follow)</p>
+      </div>
+      <div class="cta night"><p><b>Don't see your role?</b><span>Tell us what you would do here.</span></p><span class="btn white">Write to us</span></div>
+      <div class="foot" data-foot></div>
+    </div>
+  </div>
+</div>
+
+<h3 class="sect">2. Filtering the roles <small style="font-weight:400;color:#7a7785">(the "Open roles" section only)</small></h3>
+<div class="pb">
+  <div><p class="lb">A team chosen <small>only that team's group shows</small></p><div class="pg state"><div class="sec" style="padding-bottom:18px"><h5>Open roles</h5>
+    <div class="fbar" style="grid-template-columns:1fr 1fr"><div class="in" style="grid-column:1/-1">⌕ Search roles</div><div class="in sel"><span>Engineering</span><span>▾</span></div><div class="in sel"><span>Europe</span><span>▾</span></div></div>
+    <div class="cnt"><span>2 of 8 roles</span><u>Clear filters</u></div>
+    <div class="team"><h6>Engineering <small>2 roles</small></h6>
+      <div class="role"><p><b>Senior Platform Engineer</b><span class="m">Remote, Europe · Full-time</span></p><span class="sp"></span><span class="m">€95k to €120k</span><i>→</i></div>
+      <div class="role"><p><b>Staff Engineer, Deploy Pipeline</b><span class="m">Remote, anywhere · Full-time</span></p><span class="sp"></span><span class="m">€120k to €150k</span><i>→</i></div>
+    </div>
+  </div></div></div>
+  <div><p class="lb">A search <small>matches titles and teams as you type</small></p><div class="pg state"><div class="sec" style="padding-bottom:18px"><h5>Open roles</h5>
+    <div class="fbar" style="grid-template-columns:1fr 1fr"><div class="in v" style="grid-column:1/-1">⌕ writer <span class="sp"></span>✕</div><div class="in sel"><span>All teams</span><span>▾</span></div><div class="in sel"><span>All locations</span><span>▾</span></div></div>
+    <div class="cnt"><span>1 of 8 roles</span><u>Clear filters</u></div>
+    <div class="team"><h6>Product <small>1 role</small></h6>
+      <div class="role"><p><b>Technical Writer</b><span class="m">Remote, anywhere · Contract</span></p><span class="sp"></span><span class="m">€400 a day</span><i>→</i></div>
+    </div>
+  </div></div></div>
+  <div><p class="lb">Nothing matches <small>a way back, and a way to write in</small></p><div class="pg state"><div class="sec" style="padding-bottom:18px"><h5>Open roles</h5>
+    <div class="fbar" style="grid-template-columns:1fr 1fr"><div class="in v" style="grid-column:1/-1">⌕ sales <span class="sp"></span>✕</div><div class="in sel"><span>All teams</span><span>▾</span></div><div class="in sel"><span>Africa</span><span>▾</span></div></div>
+    <div class="cnt"><span>0 of 8 roles</span></div>
+    <div class="empty"><b>No open roles match</b><p>Try another search, or clear the filters to see all eight.</p><span class="btn">Clear filters</span></div>
+  </div></div></div>
+</div>
+
+<h3 class="sect">3. The job page <small style="font-weight:400;color:#7a7785">/careers/senior-platform-engineer</small></h3>
+<div class="pb">
+  <div>
+    <p class="lb">Desktop <small>the summary card stays in view while the text scrolls</small></p>
+    <div class="pg desk" id="m-job-desk">
+      <div class="top" data-top="solid"></div>
+      <div class="crumbs">Careers / <b>Senior Platform Engineer</b></div>
+      <div class="jhead"><div class="eyebrow">Engineering</div><h4 class="h">Senior Platform Engineer</h4><div class="tags"><span class="tag">Remote, Europe</span><span class="tag">Full-time</span><span class="tag">€95k to €120k</span></div></div>
+      <div class="jw">
+        <div>
+          <div class="prose">
+            <h5>The role</h5><p>You will own the control plane that schedules a hundred thousand rollouts a day, and make it boring: predictable, observable, and easy to change.</p>
+            <h5>What you will do</h5><ul><li>Design and run the scheduler and its queues.</li><li>Cut the time from merge to first healthy pod.</li><li>Write the decisions down so the next person can disagree well.</li></ul>
+            <h5>What we look for</h5><ul><li>You have run a scheduler or a queue in production.</li><li>You write clearly and enjoy being edited.</li><li>You would rather delete code than add a flag.</li></ul>
+            <h5>How we hire</h5><ol><li>A 30-minute call with the hiring manager.</li><li>A paid exercise: four hours, €300.</li><li>Two conversations with the team.</li><li>An offer within a week.</li></ol>
+            <h5>What you get</h5><p>A four-day week at full pay, the same band wherever you live, and a yearly budget for your desk and your learning.</p>
+          </div>
+          <div class="cardb apply"><h5>Apply for this role</h5><p class="hint">We reply to every application within five working days.</p><div class="form">
+            <div class="two"><div><span class="lab">Full name</span><div class="in"></div></div><div><span class="lab">Email</span><div class="in">you@example.com</div></div></div>
+            <div class="two"><div><span class="lab">Where are you based?</span><div class="in">City, country</div></div><div><span class="lab">Link <small>(optional)</small></span><div class="in">GitHub, LinkedIn or a portfolio</div></div></div>
+            <div><span class="lab">CV</span><div class="drop">Drop your CV here or <u>browse</u><small>One PDF or Word file, up to 5 MB</small></div></div>
+            <div><span class="lab">Anything else? <small>(optional)</small></span><div class="in ta">Why this role, or what we should know</div></div>
+            <div class="foot-row"><span class="hint">We use what you send only to consider you for this role.</span><span class="btn solid lg">Send application</span></div>
+          </div></div>
+        </div>
+        <div class="cardb side"><span class="btn solid wide">Apply for this role ↓</span><dl><div><dt>Team</dt><dd>Engineering</dd></div><div><dt>Location</dt><dd>Remote, Europe</dd></div><div><dt>Type</dt><dd>Full-time</dd></div><div><dt>Pay band</dt><dd>€95k to €120k</dd></div><div><dt>Posted</dt><dd>2 December 2026</dd></div></dl><p class="hint" style="margin-top:10px">Questions? <u>careers@kemo.example</u></p></div>
+      </div>
+      <div class="foot" data-foot></div>
+    </div>
+  </div>
+  <div>
+    <p class="lb">Phone <small>the summary card comes first, then the text, then the form</small></p>
+    <div class="pg phone" id="m-job-phone">
+      <div class="top" data-top="solid-phone"></div>
+      <div class="crumbs">Careers / <b>Senior Platform Engineer</b></div>
+      <div class="jhead"><div class="eyebrow">Engineering</div><h4 class="h">Senior Platform Engineer</h4><div class="tags"><span class="tag">Remote, Europe</span><span class="tag">Full-time</span><span class="tag">€95k to €120k</span></div></div>
+      <div class="jw">
+        <div>
+          <div class="prose">
+            <h5>The role</h5><p>You will own the control plane that schedules a hundred thousand rollouts a day, and make it boring: predictable, observable, and easy to change.</p>
+            <h5>What you will do</h5><ul><li>Design and run the scheduler and its queues.</li><li>Cut the time from merge to first healthy pod.</li></ul>
+            <p class="hint" style="margin-top:8px">(the rest of the text follows)</p>
+          </div>
+          <div class="cardb apply"><h5>Apply for this role</h5><p class="hint">We reply to every application within five working days.</p><div class="form">
+            <div><span class="lab">Full name</span><div class="in"></div></div>
+            <div><span class="lab">Email</span><div class="in">you@example.com</div></div>
+            <div><span class="lab">Where are you based?</span><div class="in">City, country</div></div>
+            <div><span class="lab">Link <small>(optional)</small></span><div class="in">GitHub, LinkedIn or a portfolio</div></div>
+            <div><span class="lab">CV</span><div class="drop"><u>Choose a file</u><small>One PDF or Word file, up to 5 MB</small></div></div>
+            <div><span class="lab">Anything else? <small>(optional)</small></span><div class="in ta">Why this role</div></div>
+            <div class="foot-row"><span class="hint">We use what you send only to consider you for this role.</span><span class="btn solid lg">Send application</span></div>
+          </div></div>
+        </div>
+        <div class="cardb side"><span class="btn solid wide">Apply for this role ↓</span><dl><div><dt>Team</dt><dd>Engineering</dd></div><div><dt>Location</dt><dd>Remote, Europe</dd></div><div><dt>Type</dt><dd>Full-time</dd></div><div><dt>Pay band</dt><dd>€95k to €120k</dd></div></dl></div>
+      </div>
+      <div class="foot" data-foot></div>
+    </div>
+  </div>
+</div>
+
+<h3 class="sect">4. The apply form's states</h3>
+<div class="pb">
+  <div><p class="lb">1. Sent empty <small>each field says what is missing</small></p><div class="pg state"><div class="apply"><div class="form">
+    <div class="two"><div><span class="lab">Full name</span><div class="in bad"></div><span class="errt">Enter your name.</span></div><div><span class="lab">Email</span><div class="in bad v">priya@kemo</div><span class="errt">Enter a valid email address.</span></div></div>
+    <div class="two"><div><span class="lab">Where are you based?</span><div class="in bad"></div><span class="errt">Say where you are based.</span></div><div><span class="lab">Link <small>(optional)</small></span><div class="in">GitHub, LinkedIn or a portfolio</div></div></div>
+    <div><span class="lab">CV</span><div class="drop bad">Drop your CV here or <u>browse</u><small>One PDF or Word file, up to 5 MB</small></div><span class="errt">Attach your CV.</span></div>
+    <div class="foot-row"><span class="hint">We use what you send only to consider you for this role.</span><span class="btn solid lg">Send application</span></div>
+  </div></div></div></div>
+  <div><p class="lb">2. A CV chosen <small>its name and size, and a way to remove it</small></p><div class="pg state"><div class="apply"><div class="form">
+    <div><span class="lab">CV</span><div class="file"><i>PDF</i><p>priya-raman-cv.pdf<small>184 kB</small></p><span class="x">✕</span></div><span class="hint" style="display:block;margin-top:3px">One PDF or Word file, up to 5 MB. Choosing another replaces this one.</span></div>
+    <div><span class="lab">Anything else? <small>(optional)</small></span><div class="in ta v">I ran the job scheduler at Northwind for three years.</div></div>
+    <div class="foot-row"><span class="hint">We use what you send only to consider you for this role.</span><span class="btn solid lg">Send application</span></div>
+  </div></div></div></div>
+  <div><p class="lb">3. A file refused <small>too large, the wrong kind, or more than one</small></p><div class="pg state"><div class="apply"><div class="form">
+    <div><span class="lab">CV</span><div class="drop bad">Drop your CV here or <u>browse</u><small>One PDF or Word file, up to 5 MB</small></div><span class="errt">portfolio.zip was not added: use one PDF or Word file up to 5 MB.</span></div>
+    <div><span class="lab">Anything else? <small>(optional)</small></span><div class="in ta">Why this role, or what we should know</div></div>
+    <div class="foot-row"><span class="hint">We use what you send only to consider you for this role.</span><span class="btn solid lg">Send application</span></div>
+  </div></div></div></div>
+  <div><p class="lb">4. Sending <small>the button waits; everything stays as typed</small></p><div class="pg state"><div class="apply"><div class="form">
+    <div class="two"><div><span class="lab">Full name</span><div class="in v">Priya Raman</div></div><div><span class="lab">Email</span><div class="in v">priya@northwind.example</div></div></div>
+    <div><span class="lab">CV</span><div class="file"><i>PDF</i><p>priya-raman-cv.pdf<small>184 kB</small></p><span class="x">✕</span></div></div>
+    <div class="foot-row"><span class="hint">We use what you send only to consider you for this role.</span><span class="btn solid lg busy"><i class="spin"></i>Sending</span></div>
+  </div></div></div></div>
+  <div><p class="lb">5. It failed <small>nothing is lost, the CV included</small></p><div class="pg state"><div class="apply"><div class="form">
+    <div class="alert"><span>!</span><span>We could not send your application. Nothing was lost: try again, or write to careers@kemo.example.</span></div>
+    <div class="two"><div><span class="lab">Full name</span><div class="in v">Priya Raman</div></div><div><span class="lab">Email</span><div class="in v">priya@northwind.example</div></div></div>
+    <div><span class="lab">CV</span><div class="file"><i>PDF</i><p>priya-raman-cv.pdf<small>184 kB</small></p><span class="x">✕</span></div></div>
+    <div class="foot-row"><span class="hint">We use what you send only to consider you for this role.</span><span class="btn solid lg">Send application</span></div>
+  </div></div></div></div>
+  <div><p class="lb">6. Sent <small>the card becomes the confirmation; focus moves to its heading</small></p><div class="pg state"><div class="sent">
+    <div class="tick">✓</div><h5>Application sent</h5><p>Thanks, Priya.</p><p>We reply to every application within five working days.</p><p>We will write to priya@northwind.example.</p>
+    <dl><div><dt>Role</dt><dd>Senior Platform Engineer</dd></div><div><dt>CV</dt><dd>priya-raman-cv.pdf</dd></div></dl>
+    <span class="btn">See all open roles</span>
+  </div></div></div>
+</div>
+
+<h3 class="sect">5. Dark theme</h3>
+<div class="pb"><div><p class="lb">The job page <small>dark</small></p><div id="job-dark"></div></div><div><p class="lb">The roles <small>dark</small></p><div id="roles-dark"></div></div></div>
+
+<ul class="notes">
+  <li><b>One layout, two addresses:</b> <code>/careers</code> and <code>/careers/&lt;role&gt;</code>, as About has one. An unknown role is the 404 page.</li>
+  <li><b>The filter row:</b> a search box (matches a role's title and team as you type), a team select and a location select. A role that is "Remote, anywhere" shows under every location. The roles stay grouped by team; a team with no match disappears. The choice lives in the address (<code>/careers?team=engineering&amp;location=europe</code>) so a filtered list can be shared, and the count is announced to screen readers. No pager: the groups already break up the list.</li>
+  <li><b>The hero's button</b> ("See 8 open roles") jumps to the list. About's and the phone menu's "See open roles" now lead here, and Careers joins the bar and the footer's Company column.</li>
+  <li><b>"Don't see your role?"</b> leads to the Contact page with "Something else" chosen.</li>
+  <li><b>The job page:</b> the plain solid bar, pinned. The summary card stays in view on desktop and its button jumps to the form and puts the cursor in the first field. On phones the card comes before the text.</li>
+  <li><b>The form:</b> name, email, where you are based and a CV are required; the link and the note are optional. Required fields carry an asterisk and "(optional)" is part of the label, as on Contact. The link must look like a web address if given; the note takes up to 2,000 characters.</li>
+  <li><b>The CV:</b> one file, PDF or Word (.pdf, .doc, .docx), up to 5 MB, by drag and drop or the file picker (on phones, the picker only). A refused file says why and leaves any file already chosen in place. This becomes a shared form field (<code>FileField</code>) for later families.</li>
+  <li><b>Sending:</b> as on Contact. Errors show on Send and clear as each is fixed; a failure keeps everything, the CV included, and says so at the top of the form; success replaces the form with the confirmation, which links back to the roles. In the preview nothing is uploaded anywhere: the file never leaves the browser, and a name containing "fail" shows the failure.</li>
+  <li><b>Not included:</b> closed or expired roles, saving a half-filled application, sign-in, several files, and any step after sending (scheduling, status).</li>
+</ul>
+
+<script>
+(function () {
+  var nav = '<div class="brand"><i>K</i>Kemo</div><div class="links"><span>About</span><span>Blog</span><span>Community</span><span>Contact</span><b>Careers</b></div><div class="sp"></div><span class="btn">Sign in</span>';
+  var navPhone = '<div class="brand"><i>K</i>Kemo</div><div class="sp"></div><span class="burger">☰</span>';
+  var foot = '<div class="cols"><div><div class="brand"><i>K</i>Kemo</div><span>Calm deployments for teams that run their own services.</span></div><div><h6>Product</h6><span>Console</span><span>Components</span></div><div><h6>Company</h6><span>About</span><span>Blog</span><span>Careers</span></div><div><h6>Support</h6><span>Contact</span><span>FAQ</span><span>Community</span></div></div><div class="base"><span>© 2026 Kemo</span><span>Privacy · Terms</span></div>';
+  document.querySelectorAll('[data-top]').forEach(function (el) { el.innerHTML = el.dataset.top.indexOf('phone') > -1 ? navPhone : nav; });
+  document.querySelectorAll('[data-foot]').forEach(function (el) { el.innerHTML = foot; });
+  var job = document.getElementById('m-job-desk').cloneNode(true); job.id = 'm-job-dark'; job.classList.add('dk');
+  document.getElementById('job-dark').appendChild(job);
+  var roles = document.createElement('div'); roles.className = 'pg state dk'; roles.id = 'm-roles-dark';
+  var sec = document.getElementById('roles-desk').cloneNode(true); sec.removeAttribute('id'); sec.style.paddingBottom = '18px';
+  Array.prototype.slice.call(sec.querySelectorAll('.team')).slice(2).forEach(function (t) { t.remove(); });
+  sec.querySelector('.fbar').style.gridTemplateColumns = '1fr 1fr'; sec.querySelector('.fbar .in').style.gridColumn = '1 / -1';
+  roles.appendChild(sec); document.getElementById('roles-dark').appendChild(roles);
+})();
+</script>
