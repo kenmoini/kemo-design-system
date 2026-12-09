@@ -159,11 +159,14 @@ describe('CareersApplyForm fields', () => {
     expect(sendButton()).toHaveClass('button--size_lg')
   })
 
-  it('draws the link as a url input, and still takes a link without a scheme on Send', async () => {
+  it('draws the link as a text input with the url keyboard, and takes a link without a scheme on Send', async () => {
     const { user, onSubmit } = renderForm()
-    // The url keyboard on a phone. The form is `noValidate`, so the browser's own check of the
-    // format neither blocks the send nor (the theme has no `:user-invalid`) draws an error.
-    expect(linkBox()).toHaveAttribute('type', 'url')
+    // Not a url input: the browser would find `github.com/priya` invalid and tell a screen reader so
+    // ("invalid entry"), though the form takes it. `inputMode` brings the same phone keyboard.
+    expect(linkBox()).not.toHaveAttribute('type', 'url')
+    expect(linkBox()).toHaveAttribute('inputmode', 'url')
+    expect(linkBox()).toHaveAttribute('autocapitalize', 'none')
+    expect(linkBox()).toHaveAttribute('spellcheck', 'false')
     await fill(user, { link: 'github.com/priya' })
     await user.click(sendButton())
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))

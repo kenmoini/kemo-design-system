@@ -287,6 +287,10 @@ export const PORT_ABSENT = [
   condition(/@\/components\/ui/, '@/components/ui', 'fileUploadFixes'),
   condition(/objectFit=\{/, 'objectFit={', 'imageInlineFit'),
   condition(/:(?:user-)?invalid\b/, "':user-invalid' or ':invalid'", 'invalidWithoutUserInvalid'),
+  // Panda's base preset has its own `userInvalid` condition (`&:is(:user-invalid,
+  // [data-user-invalid])`): a recipe using it would bring the early red back without the
+  // pseudo-class in its text.
+  condition(/\b_userInvalid\b/, '_userInvalid', 'invalidWithoutUserInvalid'),
 ]
 
 /**

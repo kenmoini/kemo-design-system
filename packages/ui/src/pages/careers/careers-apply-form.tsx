@@ -170,12 +170,15 @@ function ApplyFields({ title, description, privacy, onSubmit, onSent, labels }: 
               error={errors.location?.message}
               {...register('location')}
             />
-            {/* A url input for the url keyboard on phones. The form is `noValidate`, so a link
-                without a scheme (`github.com/priya`) reaches the schema, which adds one. */}
+            {/* A text input with the url keyboard, not `type="url"`: the browser would find a link
+                without a scheme (`github.com/priya`) invalid and tell a screen reader so, though
+                the schema takes it and adds the scheme. */}
             <TextField
               label={labels.link}
-              type="url"
+              inputMode="url"
               autoComplete="url"
+              autoCapitalize="none"
+              spellCheck={false}
               placeholder={labels.linkPlaceholder}
               error={errors.link?.message}
               {...register('link')}

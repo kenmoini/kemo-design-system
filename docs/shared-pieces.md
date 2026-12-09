@@ -147,12 +147,16 @@ A detail page is one component:
   used Park's lower-case default, "breadcrumb", before.
 - `LinkButton` uses a bare anchor when no `linkComponent` is given, because Park's `Link` classes
   would override the button's.
-- With `required`, the form fields draw an asterisk hidden from assistive technology, and Ark's
-  field puts the native `required` on the control. `TextField` passes `type` through. A field is
-  drawn in error only when its form marks it: `error` sets `data-invalid` and `aria-invalid`. The
-  theme's `invalid` condition leaves out the browser's `:user-invalid`, so an emptied or mistyped
-  field does not turn red before Send (see the port transforms in
-  [Adding Park UI components](park-ui.md)).
+- With `required`, every form field draws an asterisk hidden from assistive technology, and says
+  "required" in its own way. On `TextField`, `PasswordField`, `TextareaField` and `NumberField`,
+  Ark's field puts the native `required` on the control. `SelectField` and `MultiSelectField` put
+  `aria-required` on their trigger, which is a button. `CheckboxListField` draws its own asterisk
+  and has no native `required`. `FileField` has the native `required` only on its hidden file
+  input; its zone's description starts with `labels.required`. `TextField` passes `type` through.
+  A field is drawn in error only when its form passes `error`, which marks it `data-invalid` or
+  `aria-invalid`. The theme's `invalid` condition matches those two and leaves out the browser's
+  `:user-invalid`, so an emptied or mistyped field does not turn red before Send (see the port
+  transforms in [Adding Park UI components](park-ui.md)).
 - `content="fill"` on either shell means the viewport's height, no padding and no footer, and `main`
   is a flex column: the page's root needs `flex="1" minH="0"` and its own padding and scrolling
   (`overflowY="auto"`). `content` is meant to be fixed per page, not toggled.

@@ -82,6 +82,13 @@ describe('careersApplySchema', () => {
     expect(linkOf('priya.dev')).toBe('https://priya.dev')
   })
 
+  it('takes a host whose last label has a letter, however many labels it has', () => {
+    expect(linkOf('github.com')).toBe('https://github.com')
+    expect(linkOf('example.co.uk/priya')).toBe('https://example.co.uk/priya')
+    expect(linkOf('sub.example.io')).toBe('https://sub.example.io')
+    expect(linkOf('https://123.example.com')).toBe('https://123.example.com')
+  })
+
   it('drops leading slashes before it puts the scheme in front', () => {
     expect(linkOf('//github.com/priya')).toBe('https://github.com/priya')
     expect(linkOf('/github.com/priya')).toBe('https://github.com/priya')
@@ -113,6 +120,15 @@ describe('careersApplySchema', () => {
     // A space inside is not part of an address, though a browser would encode it.
     'github.com/priya raman',
     'https://github.com/priya raman',
+    // A host that ends in a number is an IPv4 address to the URL parser (`1.2` is 1.0.0.2).
+    '1.2',
+    '1.2.3',
+    '999',
+    '10.0.0.1',
+    'https://1.2',
+    'http://10.0.0.1/cv',
+    // Letters in the typed last label, and still a number to the parser.
+    '1.0xff',
   ])('refuses %j as a link', (link) => {
     expect(errorsOf({ link })).toEqual({ link: LINK_MESSAGE })
   })

@@ -23,9 +23,19 @@ function withScheme(value: string) {
 }
 
 /**
- * An http or https address with no space in it, whose host has a dot with something on each side,
- * and with no user name or password (an email address typed in the link field would otherwise read
- * as one).
+ * A domain name: two labels or more, none empty, the last with a letter in it. The URL parser reads
+ * a host that ends in a number as an IPv4 address (`1.2` is `1.0.0.2`, `999` is `0.0.3.231`, and
+ * `1.0xff` is `1.0.0.255`), so the parsed host is checked: its last label is then all digits.
+ */
+function isDomain(hostname: string) {
+  const labels = hostname.split('.')
+  const last = labels[labels.length - 1] ?? ''
+  return labels.length > 1 && labels.every((label) => label !== '') && /[a-z]/i.test(last)
+}
+
+/**
+ * An http or https address with no space in it, whose host is a domain name (`isDomain`), and with
+ * no user name or password (an email address typed in the link field would otherwise read as one).
  */
 function isWebAddress(value: string) {
   // The URL parser would encode a space inside the path; an address the visitor typed has none.
@@ -38,7 +48,7 @@ function isWebAddress(value: string) {
   }
   return (
     (url.protocol === 'https:' || url.protocol === 'http:') &&
-    /[^.]\.[^.]/.test(url.hostname) &&
+    isDomain(url.hostname) &&
     url.username === '' &&
     url.password === ''
   )

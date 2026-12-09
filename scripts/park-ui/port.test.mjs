@@ -597,6 +597,7 @@ test('checkPortConditions flags text a transform should have removed, in any por
     `<StyledImage ref={ref} objectFit={fit} {...rest} />`,
     `invalid: '&:is(:user-invalid, [data-invalid])'`,
     `_invalid: { '&:invalid': { borderColor: 'error' } }`,
+    `input: { _userInvalid: { borderColor: 'error' } }`,
   ])
     assert.equal(checkPortConditions(file, leftover).length, 1, leftover)
 })
