@@ -111,3 +111,22 @@ inline `style`.
 so a host's state (`useState<Color>`, a `DateValue[]`) needs nothing from `@ark-ui/react`. Ark reads
 the real clock for the calendar's "today" marker with no override, so give a date picker a value when
 a page must not depend on the day.
+
+**`FileUpload` as a form field.** `FileField` (`components/forms/file-field.tsx`) composes it over
+Ark's `useFileUpload` and Park's `RootProvider`, with `acceptedFiles` controlled by the field's
+`value`, and learned what the parts do not say. Zag judges a drop or a pick against that list and
+reports it through two callbacks in the same task, `onFileAccept` with the next list (only when it
+changed) and `onFileReject` with the refused files (only when that list changed): gather both and
+settle once in a microtask, as the Settings picture field does, then call `clearRejectedFiles()` so
+the same refused file is reported next time. At `maxFiles` 1 an accepted file replaces the chosen one,
+two or more usable files at once are all refused as `TOO_MANY_FILES`, and a file equal to a chosen one
+(name, size and type) comes back as `FILE_EXISTS`, which is no refusal to a visitor; with more than 1,
+a drop that would pass the limit is refused whole. Zag takes drops only on the `Dropzone`, and its
+document guard lets a drop inside the root through, so the browser would open a file dropped on a
+chosen file's row: the root handles `dragover` and `drop` and passes the drop's `dataTransfer` to
+`setClipboardFiles()`, which sends the same event as the picker. The recipe's zone has a large
+`minHeight` and a 2px border; a utility border colour on it beats the recipe's dragging colour, so
+that is restated. `ItemSizeText` says "184 kB" but "13 byte" below 1 kB, so the field writes "13 B"
+there. In Chromium a scripted `DataTransfer` item has no file-system entry, and the `Dropzone` reads
+entries, so a scripted drop on the zone brings no file (a scripted drop on a row does): test the zone
+through the hidden input.

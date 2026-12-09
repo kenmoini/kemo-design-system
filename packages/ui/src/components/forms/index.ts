@@ -25,6 +25,7 @@ export {
   type TextFieldProps,
   useFormSubmit,
 } from './form-fields'
+export { FileField, type FileFieldLabels, type FileFieldProps, fileFieldLabels } from './file-field'
 export { FormConfirmation, type FormConfirmationProps } from './form-confirmation'
 export { FormFailure, type FormFailureProps } from './form-failure'
 export { type FormFailureState, type UseFormSendOptions, useFormSend } from './use-form-send'

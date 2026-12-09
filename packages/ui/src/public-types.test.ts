@@ -130,6 +130,8 @@ import type {
   FaqTopic,
   FeatureGridItem,
   FeatureGridProps,
+  FileFieldLabels,
+  FileFieldProps,
   FilterChipsProps,
   ForgotPasswordPageProps,
   ForgotPasswordValues,

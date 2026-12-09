@@ -64,6 +64,25 @@ describe('FormConfirmation', () => {
     expect(screen.getByRole('link', { name: 'cv.pdf' })).toBeInTheDocument()
   })
 
+  it('draws two rows that share a label, each with its own value', () => {
+    // A key from the label alone would collide here, and React's duplicate-key warning would fail
+    // the test through the shared setup.
+    render(
+      <FormConfirmation
+        title="Sent"
+        summary={[
+          { label: 'File', value: 'cv.pdf' },
+          { label: 'File', value: 'letter.pdf' },
+        ]}
+      />,
+    )
+    expect(screen.getAllByRole('term').map((t) => t.textContent)).toEqual(['File', 'File'])
+    expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual([
+      'cv.pdf',
+      'letter.pdf',
+    ])
+  })
+
   it.each([
     ['absent', undefined],
     ['empty', []],

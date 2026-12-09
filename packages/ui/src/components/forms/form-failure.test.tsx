@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { FormFailure } from './form-failure'
 
 describe('FormFailure', () => {
@@ -24,6 +24,8 @@ describe('FormFailure', () => {
       value: scrollIntoView,
     })
     const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    // Restored whatever the assertions below do, so the spy never leaks into a later test.
+    onTestFinished(() => focus.mockRestore())
     render(<FormFailure message="Down" />)
     const group = screen.getByRole('group', { name: 'Down' })
     expect(group).toHaveFocus()
@@ -33,7 +35,6 @@ describe('FormFailure', () => {
     expect(scrollIntoView.mock.invocationCallOrder[0]).toBeLessThan(
       focus.mock.invocationCallOrder[0]!,
     )
-    focus.mockRestore()
     expect(scrollIntoView.mock.contexts[0]).toBe(group)
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
   })
