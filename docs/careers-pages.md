@@ -520,6 +520,7 @@ schema.
   `history.replaceState(history.state, '', location.href)`, and Next's patched `replaceState` has
   the router write its own state onto the entry. The preview does this for every page, once, in its
   root layout (`InPageLinkHistory`, `apps/preview/src/components/in-page-link-history.tsx`).
+  The hand-over has limits of its own (known issue C23).
 
 Not included: other layouts, a pager, sorting or a "type" filter, closed or expired roles, saved
 drafts, sign-in, an application status page, several files in one application, uploading (no

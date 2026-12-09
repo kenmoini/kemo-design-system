@@ -285,6 +285,7 @@ host hands the entry to the router when the jump is made: on `hashchange`, when 
 `history.replaceState(history.state, '', location.href)`, and Next's patched `replaceState` has the
 router write its own state onto the entry. The preview does this for every page, once, in its root
 layout (`InPageLinkHistory`, `apps/preview/src/components/in-page-link-history.tsx`).
+The hand-over has limits of its own (known issue C23).
 
 Not included: a second layout, Markdown or a CMS for the copy, scroll-triggered animation, video,
 autoplay, and a careers list or a contact form (those pages are their own families).

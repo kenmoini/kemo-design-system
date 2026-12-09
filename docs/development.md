@@ -35,7 +35,7 @@ would change the address and leave that page on screen. On `hashchange`, when `h
 patched call has the router write its own state onto the entry, as it does for the Careers filters'
 own `replaceState` calls. The jump's scrolling and focus stay the browser's. Any Next host of the
 library's pages needs the same (see the Limits of [Careers pages](careers-pages.md) and
-[About page](about-page.md)).
+[About page](about-page.md)). What the hand-over does not cover is known issue C23.
 
 `next dev` and `next build` download DM Sans through `next/font/google`, so they need outbound
 network access.

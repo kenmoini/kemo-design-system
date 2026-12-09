@@ -476,3 +476,61 @@ Phase 2 (Contact) landed on 2026-12-07 and 2026-12-08 (commits `268cdd9..70ebdb3
     `make pages-e2e` (T9).
   - A subagent that starts a long suite in the background and hands back early leaves the port busy; the
     controller waits for it before running anything on the same port.
+
+## Changes made during the Phase 3 build (they override the text above)
+
+Phase 3 (Careers) landed on 2026-12-08 and 2026-12-09 (commits `3a9dfc9..5c381eb`, then this section; spec
+`docs/superpowers/specs/2026-12-08-careers-pages-design.md`, plan
+`docs/superpowers/plans/2026-12-08-careers-pages.md`). The pages are at `/careers` and `/careers/[job]`,
+the guide is `docs/careers-pages.md`, and the leftovers are known-issues rows C1 to C23.
+
+- **Careers has one layout** (the owner's choice: the "culture first" page with the job board's filter
+  row), so its routes have no variant segment. The apply form sits at the foot of the job page.
+- **A public form's send is shared.** `useFormSend` (one send at a time, the host's own failure sentence, a
+  callback when it has sent), `FormFailure` (the focused alert) and `FormConfirmation` (the focused
+  confirmation, with a heading level) live in `components/forms`; Contact and Careers both use them.
+  `useFormSubmit` and `FormAlert` stay for dialogs and short forms. A real screen-reader pass on the
+  focused alert is still owed (N12), now for two forms.
+- **`FileField` is the file upload as a form field**, over Park's `FileUpload`: `value: File[]`,
+  `maxFiles` (1 by default, with a "Replace" control), refusals announced and never replacing a chosen
+  file, a drop anywhere on the field handled. Later families that take several files use it as it is.
+- **A field is never drawn invalid before its form says so.** The theme's `invalid` condition no longer
+  includes `:user-invalid` (a port transform, guarded on every sync), because a required or email field
+  turned red on blur with no message, on every form in the system. The invalid look comes from
+  `data-invalid` / `aria-invalid` only. The announcement half remains for email fields (C14).
+- **A list page's filters can be controlled from the address.** `CareersPage` takes `filters` and reports
+  through `onFiltersChange`; the preview reads them with `useSearchParams` and writes them with
+  `history.replaceState`. `useSearchQuery` tells a host's echo of its own commit from an outside change
+  (a queue of commits the host has not caught up with), so a late echo never rewrites what is being typed
+  and a step back to an earlier search is followed. A host must pass back exactly what it was given.
+- **`SearchField` has a third size** (`md`: fills its row, a magnifier, an optional clear button) and the
+  select fields can hide their label; both are what a filter row of three controls needs.
+- **The preview's site chrome links only to pages that exist, and all of them now do.** The `SiteLink`
+  wrapper, the unbuilt set and row M1 are gone. About's and Careers' numbers agree (38 people, eight roles).
+- **Back works after an in-page link, in the preview.** A plain `<a href="#…">` makes a history entry
+  that Next's router ignores, so Back onto it changed the address and left the other page on screen
+  (live on About since Phase 1). The preview's root layout hands Next each such entry
+  (`InPageLinkHistory`). The library's in-page links stay plain anchors, and a Next host needs the same
+  (the guides' Limits; the hand-over's own limits are C23).
+- **Lessons for every later phase:**
+  - Check a behaviour in a real browser before choosing its fix. Stripping the native `required` attribute
+    looked like the fix for the early red border until a browser showed `type="email"` did the same; the
+    cause was one line of the theme.
+  - react-hook-form focuses the first error in registration order, and a `Controller` registers after the
+    fields registered in its parent's render. Register in screen order.
+  - A browser `type="url"` or `type="email"` input reports its own format failure to assistive technology
+    even in a `noValidate` form. A field that accepts looser input than the browser's rule is a text input
+    with an `inputMode`.
+  - A controlled input fed from a router must tell its own echo from an outside change, and must forget an
+    echo once it has arrived. Test the late echo and the step back, with a typing helper that appends.
+  - Chromium clears focus on a hash navigation: move focus one animation frame after the click, not in the
+    handler. jsdom does neither.
+  - A scripted drop on a Zag drop zone carries no file in Chromium; tests give files through the input or
+    the file chooser.
+  - A unit test cannot see sticky positioning, equal heights, or which of two controls is page-wide: pin
+    them with geometry in the e2e suite, at a viewport that is not within a few pixels of a layout change.
+  - A "lands below the bar" test must start with the target hidden, and assert that it does; a test that
+    starts with the target off screen passes on the browser's own centring.
+  - When a mockup's copy states a number another page already states, check the other page first.
+  - The focused-test command is `pnpm --filter @kemo/ui exec vitest run <name>`; `test -- <name>` runs the
+    whole suite. user-event hangs under Vitest's fake timers: use `fireEvent` there.
