@@ -23,10 +23,17 @@ describe('FormFailure', () => {
       writable: true,
       value: scrollIntoView,
     })
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
     render(<FormFailure message="Down" />)
     const group = screen.getByRole('group', { name: 'Down' })
     expect(group).toHaveFocus()
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(focus).toHaveBeenCalledTimes(1)
+    // Scrolled first, so the focus does not move the page a second time.
+    expect(scrollIntoView.mock.invocationCallOrder[0]).toBeLessThan(
+      focus.mock.invocationCallOrder[0]!,
+    )
+    focus.mockRestore()
     expect(scrollIntoView.mock.contexts[0]).toBe(group)
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
   })

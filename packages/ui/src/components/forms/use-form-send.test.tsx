@@ -71,6 +71,19 @@ describe('useFormSend', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2))
   })
 
+  it('calls onSubmit once for two submits fired before the first one has validated', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve())
+    render(<SendForm onSubmit={onSubmit} />)
+    const form = screen.getByRole('form', { name: 'Send' })
+    // Both land in the same tick: validation is async, so the host has not been called yet and the
+    // guard must already be held.
+    fireEvent.submit(form)
+    fireEvent.submit(form)
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
   it.each([
     ['an Error', new Error('Down for now.'), 'Down for now.'],
     ['a string', 'Offline until Monday.', 'Offline until Monday.'],

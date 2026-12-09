@@ -190,14 +190,15 @@ The states, in order:
   message, "1,843 of 2,000". It is the field's helper text, so it is read with the field rather than
   announced on every keystroke. Typing past the limit is not blocked: the count reads "2,001 of
   2,000" and Send shows the limit's error, keeping the text.
-- **The failure alert** is Park's `Alert` (`status="error"`, `variant="surface"`) with its own
-  alert icon, private to the page. It is a `role="group"` named by its message, not a
+- **The failure alert** is the shared `FormFailure` (`components/forms`): Park's `Alert`
+  (`status="error"`, `variant="surface"`) with its own alert icon. The form sends through the
+  shared `useFormSend`, which holds the failure and the guard against a second submit. The alert is a `role="group"` named by its message, not a
   `role="alert"`: it takes focus (it is focusable from script only, with no ring), and focus is the
   announcement, so the message is read once. On mount it is scrolled into view (`block: 'nearest'`)
   and then focused, because on a phone the top of the form is off screen when Send is pressed; it
   keeps clear of the pinned bar. Each rejection draws a new alert, so a repeated message is
   focused and read again. The alert stays until the next Send that passes validation.
-- **The confirmation** is a tick, the `h2` "Message sent" (focusable from script, focused on mount,
+- **The confirmation** is the shared `FormConfirmation`: a tick, the `h2` "Message sent" (focusable from script, focused on mount,
   which announces it), then three lines in a `role="status"` region: "Thanks, Priya." (the first
   word of the name), the topic's `reply`, and "We will write to priya@northwind.example."; then a
   summary list (Topic, the topic's label; Message, the message as sent, line breaks kept) and an
@@ -304,8 +305,8 @@ It is a client component (`'use client'`).
 - A host with a server should read the topic from the page's `searchParams` on the server and pass
   it as `defaultTopic`. The preview's `Suspense` arrangement (below) exists for the static export,
   which has no server: its fallback shows the first topic until the browser has read the URL.
-- The confirmation's heading is an `h2` and `FaqAccordion`'s questions are `h3`s; neither level can
-  be changed yet.
+- The confirmation's heading is an `h2`: `FormConfirmation` takes a `headingLevel`, but `ContactForm`
+  does not pass one. `FaqAccordion`'s questions are fixed `h3`s and take no level.
 - With the radio cards, a screen-reader user reading line by line after picking a topic meets its
   note twice: under the cards, then in the visually hidden live region after them.
 - In Self-service first without a FAQ, the form keeps its `1.2fr` column from `lg` and the FAQ's

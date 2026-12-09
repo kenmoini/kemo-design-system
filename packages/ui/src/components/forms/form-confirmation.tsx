@@ -79,8 +79,9 @@ export function FormConfirmation({
       </Stack>
       {summary && summary.length > 0 ? (
         <styled.dl my="5" borderTopWidth="1px" borderColor="border">
-          {summary.map((row) => (
-            <div key={row.label} className={summaryRow}>
+          {summary.map((row, index) => (
+            // Two rows may share a label, so the position is part of the key.
+            <div key={`${index}-${row.label}`} className={summaryRow}>
               <styled.dt color="fg.muted">{row.label}</styled.dt>
               <styled.dd m="0" whiteSpace="pre-wrap" overflowWrap="anywhere">
                 {row.value}

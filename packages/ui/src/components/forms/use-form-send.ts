@@ -11,14 +11,17 @@ export interface FormFailureState {
 export interface UseFormSendOptions<V> {
   /**
    * react-hook-form's `handleSubmit` for the form. `V` is what its callback receives: the
-   * resolver's output, which can differ from the form's input type.
+   * resolver's output type, which can differ from the form's input type.
    */
   handleSubmit: (
     onValid: (values: V) => unknown,
   ) => (event?: BaseSyntheticEvent) => Promise<unknown>
   /** The host's send; a rejection becomes `failure`. */
   onSubmit: (values: V) => void | Promise<void>
-  /** Called with the values once `onSubmit` resolved, unless the form has gone by then. */
+  /**
+   * Called once `onSubmit` resolved, unless the form has gone by then, with the values
+   * `handleSubmit` produced: not what `onSubmit` was called with, if a caller wraps it.
+   */
   onSent?: (values: V) => void
   /** Shown when a rejection has no message of its own (not an `Error` with one, not a string). */
   failed: string
