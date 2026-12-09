@@ -34,11 +34,17 @@ import {
 import type { Option } from '../../widgets'
 import { FormAlert } from './form-alert'
 
-/** The message a rejected submit shows; non-`Error` rejections get a generic one. */
-export function errorMessage(cause: unknown): string {
+/**
+ * The message a rejected submit shows; a rejection without one (not an `Error` with a message, not a
+ * string) gets `fallback`, by default a generic sentence.
+ */
+export function errorMessage(
+  cause: unknown,
+  fallback = 'Something went wrong. Try again.',
+): string {
   if (cause instanceof Error && cause.message) return cause.message
   if (typeof cause === 'string' && cause) return cause
-  return 'Something went wrong. Try again.'
+  return fallback
 }
 
 /**

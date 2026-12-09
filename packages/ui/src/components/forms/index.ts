@@ -25,4 +25,7 @@ export {
   type TextFieldProps,
   useFormSubmit,
 } from './form-fields'
+export { FormConfirmation, type FormConfirmationProps } from './form-confirmation'
+export { FormFailure, type FormFailureProps } from './form-failure'
+export { type FormFailureState, type UseFormSendOptions, useFormSend } from './use-form-send'
 export { RadioCardField, type RadioCardFieldProps, type RadioCardOption } from './radio-card-field'
