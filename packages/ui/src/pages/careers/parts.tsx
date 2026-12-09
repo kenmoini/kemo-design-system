@@ -333,9 +333,9 @@ export interface JobSummaryProps {
 }
 
 /**
- * A role's summary card, an `aside` named by `label`: a full-width button down to the apply card,
- * the facts (two across, one per row from `lg`, where the card has a narrow column), and the
- * "Questions?" line when there is an address.
+ * A role's summary card, an `aside` named by `label`: a button down to the apply card (the card's
+ * width below `md` and from `lg`, its own between), the facts (two across, one per row from `lg`,
+ * where the card has a narrow column), and the "Questions?" line when there is an address.
  */
 export function JobSummary({
   label,
@@ -351,7 +351,17 @@ export function JobSummary({
   return (
     <Card.Root asChild variant="outline" p="5" className={className}>
       <aside aria-label={label}>
-        <LinkButton href={actionHref} variant="solid" size="md" w="full" onClick={onAction}>
+        {/* Full width on a phone and in the narrow column from `lg`; between, where the card runs
+            the page's width, it keeps its own width rather than becoming a page-wide bar (the card
+            is a flex column, so the button is kept from stretching too). */}
+        <LinkButton
+          href={actionHref}
+          variant="solid"
+          size="md"
+          w={{ base: 'full', md: 'auto', lg: 'full' }}
+          alignSelf="flex-start"
+          onClick={onAction}
+        >
           {action}
           <ArrowDownIcon aria-hidden="true" />
         </LinkButton>
