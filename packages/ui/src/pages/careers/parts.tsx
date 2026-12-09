@@ -1,0 +1,247 @@
+'use client'
+import { ArrowRightIcon } from 'lucide-react'
+import { type ReactNode, useMemo } from 'react'
+import { css } from '../../../styled-system/css'
+import { styled } from '../../../styled-system/jsx'
+import { SelectField } from '../../components/forms/form-fields'
+import { HostLink } from '../../components/host-link/host-link'
+import { type SearchBinding, SearchField } from '../../components/search-field/search-field'
+import { Button, Heading, Link } from '../../components/ui'
+import type { LinkComponent } from '../../lib/link-component'
+import type { CareersLabels } from './content'
+import type { CareersJob, CareersLocation, CareersTeam } from './types'
+
+/** The openings page's parts, private to the family. */
+
+/** `mailto:`, `tel:` and absolute URLs are plain anchors; any other href is a site path. */
+export const isPlainHref = (href: string) => /^(mailto:|tel:|https?:)/i.test(href)
+
+// The selects' "all" option. A select shows an empty value as its faint placeholder; "All teams" is
+// a chosen option drawn as text, so it needs a value of its own (no team or location id may be "*").
+const ALL = '*'
+
+const withAll = (all: string, items: { id: string; label: string }[]) => [
+  { value: ALL, label: all },
+  ...items.map((item) => ({ value: item.id, label: item.label })),
+]
+
+export interface FilterRowProps {
+  search: SearchBinding
+  onClearSearch: () => void
+  teams: CareersTeam[]
+  locations: CareersLocation[]
+  /** The chosen team's id; `''` is "all". */
+  team: string
+  /** The chosen location's id; `''` is "all". */
+  location: string
+  onTeamChange: (id: string) => void
+  onLocationChange: (id: string) => void
+  labels: CareersLabels
+}
+
+/**
+ * The search box and the two selects, one height: in a row from `md`, the search box the widest;
+ * below `md` the search box on a row of its own above the selects side by side. The selects are
+ * named by their hidden labels.
+ */
+export function FilterRow({
+  search,
+  onClearSearch,
+  teams,
+  locations,
+  team,
+  location,
+  onTeamChange,
+  onLocationChange,
+  labels,
+}: FilterRowProps) {
+  const teamOptions = useMemo(() => withAll(labels.allTeams, teams), [labels.allTeams, teams])
+  const locationOptions = useMemo(
+    () => withAll(labels.allLocations, locations),
+    [labels.allLocations, locations],
+  )
+  return (
+    <styled.div
+      display="grid"
+      gridTemplateColumns={{ base: '1fr 1fr', md: '1.3fr 1fr 1fr' }}
+      gap="3"
+    >
+      <styled.div gridColumn={{ base: '1 / -1', md: 'auto' }} minW="0">
+        <SearchField
+          size="md"
+          binding={search}
+          placeholder={labels.search}
+          clear={{ label: labels.clearSearch, onClear: onClearSearch }}
+        />
+      </styled.div>
+      <styled.div minW="0">
+        <SelectField
+          label={labels.team}
+          hideLabel
+          options={teamOptions}
+          value={team || ALL}
+          onChange={(id) => onTeamChange(id === ALL ? '' : id)}
+        />
+      </styled.div>
+      <styled.div minW="0">
+        <SelectField
+          label={labels.location}
+          hideLabel
+          options={locationOptions}
+          value={location || ALL}
+          onChange={(id) => onLocationChange(id === ALL ? '' : id)}
+        />
+      </styled.div>
+    </styled.div>
+  )
+}
+
+/** "Clear filters" at the end of the count's row: a button drawn as a text link. */
+export function ClearFilters({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <Link asChild textStyle="sm" color="fg.default" flex="none">
+      <button type="button" onClick={onClick}>
+        {children}
+      </button>
+    </Link>
+  )
+}
+
+/** A team's `h3`, with the number of its roles shown, over its rows. */
+export function TeamGroup({
+  title,
+  count,
+  children,
+}: {
+  title: string
+  count: string
+  children: ReactNode
+}) {
+  return (
+    <styled.div mt="6">
+      <Heading as="h3" textStyle="md" fontWeight="semibold" m="0" pb="2">
+        {title}{' '}
+        <styled.span ms="1" textStyle="sm" fontWeight="normal" color="fg.muted">
+          {count}
+        </styled.span>
+      </Heading>
+      <styled.ul
+        role="list"
+        listStyle="none"
+        m="0"
+        p="0"
+        borderBottomWidth="1px"
+        borderColor="border"
+      >
+        {children}
+      </styled.ul>
+    </styled.div>
+  )
+}
+
+// The title's link covers its whole row (the `li` is `position: relative`), so the row is one
+// target named by the title alone; the line and the pay band are text after it.
+const rowLink = css({
+  display: 'block',
+  textStyle: 'md',
+  fontWeight: 'medium',
+  color: 'fg.default',
+  textDecoration: 'none',
+  _after: { content: '""', position: 'absolute', inset: '0', borderRadius: 'l2' },
+  _hover: { textDecoration: 'underline', textUnderlineOffset: '2px' },
+  _focusVisible: { outline: 'none', _after: { outline: '2px solid', outlineOffset: '2px' } },
+})
+// On phones the row aligns to the top, so the arrow is nudged level with the title's first line.
+const arrow = css({ boxSize: '4', flex: 'none', color: 'fg.muted', mt: { base: '1', md: '0' } })
+
+/**
+ * A role: the title (the link), a line with its location and type, the pay band and an arrow. The
+ * pay band is at the row's end from `md` and under the line below it; the copy not in use is
+ * `display: none`, so it is hidden from everyone.
+ */
+export function RoleRow({
+  job,
+  href,
+  linkComponent,
+}: {
+  job: CareersJob
+  href: string
+  linkComponent?: LinkComponent
+}) {
+  return (
+    <styled.li
+      position="relative"
+      display="flex"
+      alignItems={{ base: 'flex-start', md: 'center' }}
+      gap="4"
+      py="4"
+      borderTopWidth="1px"
+      borderColor="border"
+    >
+      <styled.div flex="1" minW="0">
+        <HostLink as={linkComponent} href={href} className={rowLink}>
+          {job.title}
+        </HostLink>
+        <styled.span display="block" textStyle="sm" color="fg.muted" mt="0.5">
+          {`${job.location} · ${job.type}`}
+        </styled.span>
+        {job.pay ? (
+          <styled.span display={{ base: 'block', md: 'none' }} textStyle="sm" color="fg.muted">
+            {job.pay}
+          </styled.span>
+        ) : null}
+      </styled.div>
+      {job.pay ? (
+        <styled.span
+          display={{ mdDown: 'none' }}
+          flex="none"
+          textStyle="sm"
+          color="fg.muted"
+          whiteSpace="nowrap"
+        >
+          {job.pay}
+        </styled.span>
+      ) : null}
+      <ArrowRightIcon aria-hidden="true" className={arrow} />
+    </styled.li>
+  )
+}
+
+/** In place of the groups when nothing matches: a dashed box with the way back. */
+export function EmptyResult({
+  title,
+  body,
+  action,
+  onAction,
+}: {
+  title: string
+  body: string
+  action: string
+  onAction: () => void
+}) {
+  return (
+    <styled.div
+      mt="5"
+      display="flex"
+      flexDirection="column"
+      alignItems="center"
+      gap="1"
+      p={{ base: '6', md: '8' }}
+      textAlign="center"
+      borderWidth="1px"
+      borderStyle="dashed"
+      borderColor="border"
+      borderRadius="l3"
+    >
+      <styled.p m="0" textStyle="md" fontWeight="semibold">
+        {title}
+      </styled.p>
+      <styled.p m="0" textStyle="sm" color="fg.muted">
+        {body}
+      </styled.p>
+      <Button type="button" variant="outline" size="sm" mt="3" onClick={onAction}>
+        {action}
+      </Button>
+    </styled.div>
+  )
+}

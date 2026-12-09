@@ -1,0 +1,84 @@
+import type { FeatureGridItem, StatsBandItem } from '../../components/marketing'
+import type { SiteChrome } from '../../layouts/site-layout'
+import type { ProseBlock } from '../../lib/prose-types'
+import type { CareersLabels } from './content'
+
+/** A team the roles are grouped under, in the order the host gives. */
+export interface CareersTeam {
+  id: string
+  label: string
+}
+
+/** A place a role can be open to; the location select lists these. */
+export interface CareersLocation {
+  id: string
+  label: string
+}
+
+/** One open role. */
+export interface CareersJob {
+  /** The role's address segment; the host builds the href from it through `jobHref`. */
+  slug: string
+  title: string
+  /** A team's id. A role whose team names none of the page's teams is not listed. */
+  team: string
+  /** The words shown for where the role is open ("Remote, Europe"). */
+  location: string
+  /** The location ids the role matches; a role open anywhere lists them all. */
+  locations: string[]
+  /** "Full-time", "Contract" and the like. */
+  type: string
+  /** The pay band, as shown ("€95k to €120k"). */
+  pay?: string
+  /** When the role was posted, as shown: the host's string, never computed from the clock. */
+  posted?: string
+  /** The role's text, drawn on its own page. */
+  body: ProseBlock[]
+}
+
+/** The three filters of the openings page. An empty string is "all". */
+export interface CareersFilters {
+  /** The committed search, matched against a role's title and its team's label. */
+  q: string
+  /** A team's id. */
+  team: string
+  /** A location's id. */
+  location: string
+}
+
+/** Everything the openings page says. `stats`, `values` and `closing` are optional; absent, they are omitted. */
+export interface CareersContent {
+  hero: { eyebrow?: string; title: string; lede?: string }
+  stats?: { label: string; items: StatsBandItem[] }
+  values?: { title: string; description?: string; items: FeatureGridItem[] }
+  roles: { title: string }
+  /**
+   * The closing band. A site path in `action.href` goes through the chrome's link component;
+   * `mailto:`, `tel:` and absolute URLs are plain anchors.
+   */
+  closing?: { title: string; description?: string; action: { label: string; href: string } }
+}
+
+export interface CareersPageProps {
+  chrome: SiteChrome
+  content: CareersContent
+  teams: CareersTeam[]
+  locations: CareersLocation[]
+  jobs: CareersJob[]
+  /** Where a role's row leads. */
+  jobHref: (job: CareersJob) => string
+  /**
+   * Makes the filters controlled: the selects and the committed search show these values, and a
+   * change only reaches `onFiltersChange`. The text being typed stays the page's own until it is
+   * committed. A team or location id that names none of `teams` or `locations` reads as "all".
+   */
+  filters?: CareersFilters
+  /** Without `filters`, the page keeps its own filters, starting from these (read on mount only). */
+  defaultFilters?: Partial<CareersFilters>
+  /**
+   * Called with all three filters each time a committed value changes: a select at once, the
+   * search 300 ms after the last key (or on Enter), "Clear filters" once.
+   */
+  onFiltersChange?: (filters: CareersFilters) => void
+  labels?: Partial<CareersLabels>
+}
