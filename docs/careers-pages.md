@@ -16,11 +16,11 @@ Exports from `@kemo/ui`: `CareersPage`, `CareersJobPage`, `CareersApplyForm`, `f
 `careersLabels`, `careersApplyLabels`, `careersApplySchema`, `CAREERS_CV_MAX_BYTES` (5 MB, that is
 5 × 1024 × 1024 bytes) and `CAREERS_NOTE_MAX` (2000), and the types `CareersPageProps`,
 `CareersJobPageProps`, `CareersApplyFormProps`, `CareersContent`, `CareersTeam`, `CareersLocation`,
-`CareersJob`, `CareersFilters`, `CareersLabels`, `CareersApplyLabels` and `CareersApplyValues`. The
-family brought four shared pieces, `FileField`, `useFormSend`, `FormFailure` and `FormConfirmation`
-(the last three lifted from Contact's form, which now uses them), and two opt-in props on shared
-fields, `SearchField`'s `size="md"` with `clear` and `SelectField`'s `hideLabel`; see
-[Shared pieces](shared-pieces.md).
+`CareersJob`, `CareersFilters`, `CareersLabels`, `CareersApplyLabels`, `CareersApplyInput` and
+`CareersApplyValues`. The family brought four shared pieces, `FileField`, `useFormSend`,
+`FormFailure` and `FormConfirmation` (the last three lifted from Contact's form, which now uses
+them), and two opt-in props on shared fields, `SearchField`'s `size="md"` with `clear` and
+`SelectField`'s `hideLabel`; see [Shared pieces](shared-pieces.md).
 
 All three components are client components: `careers-page.tsx`, `careers-job-page.tsx` and
 `careers-apply-form.tsx` start with `'use client'`.
@@ -286,6 +286,12 @@ empty):
 | CV                   | A file chosen                                                 | "Attach your CV."                                      |
 | Anything else?       | At most `CAREERS_NOTE_MAX` (2,000) characters                 | "Keep the note under 2,000 characters."                |
 
+The schema's input, `CareersApplyInput`, is what the form holds, the CV as its file field's list
+(`cv: File[]`); its output, `CareersApplyValues`, is what `onSubmit` receives, the first file of
+that list (`cv: File`). The schema checks only that a file was chosen, not its kind or its size:
+those are the file field's to judge (below). A host that reuses `careersApplySchema` on a server
+must check the file's kind and size itself.
+
 **The link.** An empty link stays empty. A link with a scheme (`https://`, `FTP://`) has the scheme
 written in lower case and the rest kept as typed; a link without one loses any leading slashes and
 gets `https://` in front, so `github.com/priya` becomes `https://github.com/priya`. That address is
@@ -306,13 +312,15 @@ shown as "5.24 MB".
   picker, as a click does), named "CV" (the field's label). From `md` it reads "Drop your CV here
   or browse"; below `md`, where nothing is dropped, "Choose a file"; the rule, "One PDF or Word
   file, up to 5 MB" (`labels.cvHint`), sits under the words. Its description starts with
-  "Required", then the line under the field when there is one, then the rule. A click on the label
-  opens the picker too.
+  "Required" (`labels.cvRequired`, said, not drawn), then the line under the field when there is
+  one, then the rule. A click on the label opens the picker too.
 - **A chosen file** replaces the zone with a row: a tile with the extension ("PDF"), the name, the
   size ("184 kB"; below 1 kB, "13 B"), "Replace" (`labels.cvReplace`), which opens the picker, and
-  a remove button ("Remove priya-raman-cv.pdf"). The rule stays under the row. A file picked through
-  "Replace" takes the chosen one's place. A pick made from the focused zone (or started from the
-  label) leaves focus on "Replace"; remove brings the zone back with focus on it.
+  a remove button ("Remove priya-raman-cv.pdf", `labels.cvRemove`). The rule stays under the row. A
+  file picked through "Replace" takes the chosen one's place. A pick made from the focused zone (or
+  started from the label) leaves focus on "Replace", which is described by the file's name, then
+  the line under the field when there is one, then the rule, so the file is read out there; remove
+  brings the zone back with focus on it.
 - **A refusal.** A drop or a pick that brings no usable file (the wrong kind, too large, or two
   usable files at once) changes nothing, a chosen file included, and puts a sentence in the line
   under the field: "portfolio.zip was not added: use one PDF or Word file up to 5 MB."
@@ -392,37 +400,36 @@ one.
 
 `careersApplyLabels`:
 
-| Key                   | Default                                                                          | Where                                           |
-| --------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `name`                | "Full name"                                                                      | Field label                                     |
-| `email`               | "Email"                                                                          | Field label                                     |
-| `emailPlaceholder`    | "you@example.com"                                                                | Placeholder                                     |
-| `location`            | "Where are you based?"                                                           | Field label                                     |
-| `locationPlaceholder` | "City, country"                                                                  | Placeholder                                     |
-| `link`                | "Link (optional)"                                                                | Field label                                     |
-| `linkPlaceholder`     | "GitHub, LinkedIn or a portfolio"                                                | Placeholder                                     |
-| `cv`                  | "CV"                                                                             | Field label, and the zone's accessible name     |
-| `cvHint`              | "One PDF or Word file, up to 5 MB"                                               | In the zone and under a chosen file             |
-| `cvDrop`              | "Drop your CV here or"                                                           | The zone from `md`, before `cvBrowse`           |
-| `cvBrowse`            | "browse"                                                                         | The zone from `md`                              |
-| `cvChoose`            | "Choose a file"                                                                  | The zone below `md`                             |
-| `cvReplace`           | "Replace"                                                                        | The chosen file's control that opens the picker |
-| `cvRefused`           | `(names) => "portfolio.zip was not added: use one PDF or Word file up to 5 MB."` | Under the CV after a refusal                    |
-| `note`                | "Anything else? (optional)"                                                      | Field label                                     |
-| `notePlaceholder`     | "Why this role, or what we should know"                                          | Placeholder                                     |
-| `count`               | `(length, max) => "1,843 of 2,000"` (en-GB grouping)                             | Under the note from 1,800 characters            |
-| `send`                | "Send application"                                                               | The button                                      |
-| `sending`             | "Sending"                                                                        | The button while the submit runs                |
-| `failed`              | "We could not send your application. Try again."                                 | The alert when the rejection carries no message |
-| `sentTitle`           | "Application sent"                                                               | The confirmation's heading                      |
-| `thanks`              | ``(firstName) => `Thanks, ${firstName}.` ``                                      | The confirmation's first line                   |
-| `writeTo`             | ``(email) => `We will write to ${email}.` ``                                     | The confirmation's last line                    |
-| `summaryRole`         | "Role"                                                                           | The summary's first row                         |
-| `summaryCv`           | "CV"                                                                             | The summary's second row                        |
-| `allRoles`            | "See all open roles"                                                             | The confirmation's link                         |
-
-The remove button's name ("Remove priya-raman-cv.pdf") and the zone's spoken "Required" are
-`FileField`'s own defaults (`fileFieldLabels`); the form's `labels` does not reach them.
+| Key                   | Default                                                                          | Where                                                |
+| --------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `name`                | "Full name"                                                                      | Field label                                          |
+| `email`               | "Email"                                                                          | Field label                                          |
+| `emailPlaceholder`    | "you@example.com"                                                                | Placeholder                                          |
+| `location`            | "Where are you based?"                                                           | Field label                                          |
+| `locationPlaceholder` | "City, country"                                                                  | Placeholder                                          |
+| `link`                | "Link (optional)"                                                                | Field label                                          |
+| `linkPlaceholder`     | "GitHub, LinkedIn or a portfolio"                                                | Placeholder                                          |
+| `cv`                  | "CV"                                                                             | Field label, and the zone's accessible name          |
+| `cvHint`              | "One PDF or Word file, up to 5 MB"                                               | In the zone and under a chosen file                  |
+| `cvDrop`              | "Drop your CV here or"                                                           | The zone from `md`, before `cvBrowse`                |
+| `cvBrowse`            | "browse"                                                                         | The zone from `md`                                   |
+| `cvChoose`            | "Choose a file"                                                                  | The zone below `md`                                  |
+| `cvReplace`           | "Replace"                                                                        | The chosen file's control that opens the picker      |
+| `cvRemove`            | ``(name) => `Remove ${name}` ``                                                  | The chosen file's remove button                      |
+| `cvRequired`          | "Required"                                                                       | Said, not drawn: the start of the zone's description |
+| `cvRefused`           | `(names) => "portfolio.zip was not added: use one PDF or Word file up to 5 MB."` | Under the CV after a refusal                         |
+| `note`                | "Anything else? (optional)"                                                      | Field label                                          |
+| `notePlaceholder`     | "Why this role, or what we should know"                                          | Placeholder                                          |
+| `count`               | `(length, max) => "1,843 of 2,000"` (en-GB grouping)                             | Under the note from 1,800 characters                 |
+| `send`                | "Send application"                                                               | The button                                           |
+| `sending`             | "Sending"                                                                        | The button while the submit runs                     |
+| `failed`              | "We could not send your application. Try again."                                 | The alert when the rejection carries no message      |
+| `sentTitle`           | "Application sent"                                                               | The confirmation's heading                           |
+| `thanks`              | ``(firstName) => `Thanks, ${firstName}.` ``                                      | The confirmation's first line                        |
+| `writeTo`             | ``(email) => `We will write to ${email}.` ``                                     | The confirmation's last line                         |
+| `summaryRole`         | "Role"                                                                           | The summary's first row                              |
+| `summaryCv`           | "CV"                                                                             | The summary's second row                             |
+| `allRoles`            | "See all open roles"                                                             | The confirmation's link                              |
 
 ### What `onSubmit` must do
 
@@ -495,7 +502,7 @@ schema.
   `CareersApplyForm` does not pass one, and the summary card's button looks for an `h2` in the
   apply card.
 - The validation messages are fixed in `careersApplySchema`, the CV's kinds and size in the form;
-  `labels` reaches neither, nor the CV's remove button or its spoken "Required".
+  `labels` reaches neither.
 - From `lg` the role's text stops at `Prose`'s 40rem while the apply card fills the column, and at
   the very foot of a short, wide window the summary card leaves with its column (C2 and C3 in
   [Known issues](known-issues.md)).
@@ -504,6 +511,15 @@ schema.
   under the bar (M15).
 - A `SiteLayout` rendered from a server component needs a `linkComponent` that can cross into a
   client component, such as Next's `Link` (M13).
+- The in-page links, the hero's "See 8 open roles" (`#open-roles`), the summary card's "Apply for
+  this role" (`#apply`) and `SiteLayout`'s skip link (`#main`), are plain anchors. The browser's
+  jump through one adds a history entry whose state is `null`, and Next's App Router does nothing
+  on Back or Forward onto such an entry: Back to it from another page changes the address and
+  leaves that page on screen. So a Next host hands the entry to the router when the jump is made:
+  on `hashchange`, when `history.state` is `null` and only the fragment changed, it calls
+  `history.replaceState(history.state, '', location.href)`, and Next's patched `replaceState` has
+  the router write its own state onto the entry. The preview does this for every page, once, in its
+  root layout (`InPageLinkHistory`, `apps/preview/src/components/in-page-link-history.tsx`).
 
 Not included: other layouts, a pager, sorting or a "type" filter, closed or expired roles, saved
 drafts, sign-in, an application status page, several files in one application, uploading (no

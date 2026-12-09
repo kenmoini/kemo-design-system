@@ -276,6 +276,16 @@ Each is a row under "About page and site chrome" in [Known issues](known-issues.
 - A `SiteLayout` rendered from a server component needs a `linkComponent` that can cross into a
   client component, such as Next's `Link` (M13).
 
+One more is the host's to handle rather than a known issue. "Read our story" (`#story`) and
+`SiteLayout`'s skip link (`#main`) are plain anchors: the browser's jump through one adds a history
+entry whose state is `null`, and Next's App Router does nothing on Back or Forward onto such an
+entry, so Back to it from another page changes the address and leaves that page on screen. A Next
+host hands the entry to the router when the jump is made: on `hashchange`, when `history.state` is
+`null` and only the fragment changed, it calls
+`history.replaceState(history.state, '', location.href)`, and Next's patched `replaceState` has the
+router write its own state onto the entry. The preview does this for every page, once, in its root
+layout (`InPageLinkHistory`, `apps/preview/src/components/in-page-link-history.tsx`).
+
 Not included: a second layout, Markdown or a CMS for the copy, scroll-triggered animation, video,
 autoplay, and a careers list or a contact form (those pages are their own families).
 

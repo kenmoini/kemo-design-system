@@ -24,6 +24,19 @@ before assuming a change did not apply.
 The preview uses `output: 'standalone'`, so `next start` prints a warning about it. It still
 serves; the container runs the real standalone server.
 
+The preview's root layout (`apps/preview/src/app/layout.tsx`) mounts `InPageLinkHistory`
+(`apps/preview/src/components/in-page-link-history.tsx`) for every page. A plain in-page link
+(About's "Read our story", the Careers hero's "See 8 open roles", a role's "Apply for this role",
+the skip link) is the browser's own jump, which adds a history entry whose state is `null`, and
+Next's App Router does nothing on Back or Forward onto such an entry: Back to it from the next page
+would change the address and leave that page on screen. On `hashchange`, when `history.state` is
+`null` and only the fragment changed, `InPageLinkHistory` calls
+`history.replaceState(history.state, '', location.href)`; Next patches `replaceState`, and the
+patched call has the router write its own state onto the entry, as it does for the Careers filters'
+own `replaceState` calls. The jump's scrolling and focus stay the browser's. Any Next host of the
+library's pages needs the same (see the Limits of [Careers pages](careers-pages.md) and
+[About page](about-page.md)).
+
 `next dev` and `next build` download DM Sans through `next/font/google`, so they need outbound
 network access.
 
@@ -97,7 +110,8 @@ bar, lands below the bar. It also checks that the footer's background is the sam
 while a values card's is not, the footer's "Footer" navigation with its three groups and its
 "Legal" list, the `/careers` and `/contact` hrefs of the hero's and the closing band's buttons, that
 "Contact us" opens the Contact page and "See open roles" the Careers page, that "Read our story"
-brings the story heading into view below the bar and focuses the story section,
+brings the story heading into view below the bar and focuses the story section, that Back from the
+Blog, reached through the bar's link after "Read our story", brings About back at `/about#story`,
 and 8, 6 and 4 team tiles at 1440, 800 and 375px. At 375px the phone menu opens with the site links (About
 current) and both buttons, hides the preview panel's trigger and leaves "Sign in" uncovered; Escape
 closes it, returns focus to "Open menu" and the page scrolls again; a link navigates and no menu is
@@ -110,27 +124,33 @@ layout and an unknown layout answers 404; the side-by-side channel links and the
 shortcut links go where they say; the self-service FAQ opens one question at a time and closes the
 open one. In each layout it checks that the page answers 200 with one `h1` (the layout's own), does
 not scroll sideways at 375 or 768px and marks Contact as the one current Site link; that an empty
-Send at 375px, with Name hidden under the bar, names each missing field (also as the field's
+Send at 375px, with Name wholly hidden under the bar, names each missing field (also as the field's
 description), nothing having been validated before, and focuses Name wholly below the bar; that
-fixing a field clears its error and leaves the others; that a send with "fail" in the message,
+fixing a field clears its error and leaves the others; that a Name typed in and emptied, and a Work
+email holding "priya", each left with Tab, keep the border colour of a required field not yet
+touched and show no message (no red before Send); that a send with "fail" in the message,
 pressed with the top of the form out of sight at 1440 and at 375px, shows a disabled "Sending"
 button (the page's clock paused) and then the alert, named by the mock's sentence, focused and
 wholly in view below the bar, with every value kept; that a good send on Support focuses "Message
 sent" over its three lines, and "Send another message" brings back an empty form on Support with
-focus on Name; that a double click sends once; that the topic changes the line beside Send (Send's
-description) and shows the Security note (also the topic control's description); that
+focus on Name; that a good send at 375×844, pressed with the form's top 50px above the screen so
+that "Message sent" appears wholly under the bar (the test checks where it appeared, and that the
+shorter page still reaches the scroll Send was pressed at), focuses it wholly below the bar; that a
+double click sends once; that the topic changes the line beside Send (Send's description) and shows
+the Security note (also the topic control's description); that
 `?topic=security` opens on Security and `?topic=nope` on Sales; that the count shows from 1,800
 characters and Send refuses 2,001, keeping the text; that the bar stays pinned at the top after
 scrolling; and that a card differs between the light and the dark theme.
-`apps/preview/e2e/careers.spec.ts` (49 tests) checks the Careers pages. `/careers` and each of the
+`apps/preview/e2e/careers.spec.ts` (54 tests) checks the Careers pages. `/careers` and each of the
 eight roles' pages answer 200 with one `h1` (the role's title on a role's page) and no console
 error, and an unknown role answers 404; neither page scrolls sideways at 375 or 768px, each marks
 Careers as the one current Site link, and a card's background differs between the light and the dark
 theme on both. On the openings page it checks that the hero's "See 8 open roles", at 1440×700, moves
 to `#open-roles` with the roles' heading below the bar and the section focused, the next Tab
-reaching the search box, and that a filter then keeps the hash, so the address reloaded opens
-filtered at the roles; that the overlay bar is clear over the hero and solid after it; that the
-stats band overlaps the hero's foot; that at 1440 the three filters are one row of one height with
+reaching the search box, and that a filter then keeps the hash, "All teams" again leaves
+`/careers#open-roles`, and a filter set again gives an address that, reloaded, opens filtered at
+the roles; that the overlay bar is clear over the hero and solid after it; that the stats band
+overlaps the hero's foot; that at 1440 the three filters are one row of one height with
 the search box the widest, and at 375 the search box sits above the two selects, all one height;
 that a click on the magnifier focuses the search box; that a role's pay band is at the end of its
 row at 1440 and under its line at 375; that typing narrows the list key by key, keeping focus and
@@ -138,39 +158,49 @@ every character, while the address follows (`?q=`) without a history entry; that
 the list and writes `?team=` or `?location=` without a history entry; that "Clear filters" resets
 all three, empties the query and focuses the search box; that a filtered address loads applied and
 `?team=nope` loads as all teams; that the empty result offers one "Clear filters", which brings
-every role back; that a row opens its role's page; that the bar's Careers link clears the filters
-and the query; and that Back from a role brings the filtered list back. On a role's page it checks
-that at 1440 the summary card is in the second column and stays the same distance below the bar
-while the text scrolls, and at 375 comes before the text; that its button is the card's width at 375
-and 1440 and its own width at 768; that the button, by a click and by Enter at 1440 and at 375, with
-Full name starting under the bar, moves to `#apply` and puts focus in Full name wholly below the
-bar, the card below the bar too; and that the crumbs lead back. On the apply form it checks that an
-empty Send at 1440 and at 375, with Full name hidden under the bar and nothing validated before,
-names the four missing fields (each also as its field's description, the CV's on the drop zone),
-marks four controls invalid and focuses Full name wholly below the bar; that a PDF picked through
-the zone's file chooser shows its row (its size, "Replace" and a remove button) in place of the
-zone, with the rule still shown; that with a file chosen, a file one byte over 5 MB and a zip picked
-through "Replace" are each refused with the sentence while the chosen file stays ("Replace"
-described by the first sentence, then by the rule), and a Word file then takes its place; that
-removing the chosen file brings the zone back, focused; that a refused and an accepted file dropped
-on the chosen file's row are both taken by the page (no navigation), the refused one with the
-sentence and the accepted one in the chosen file's place, with everything typed kept; that a send
-with "fail" in the name, at 1440 and at 375, pressed with the top of the form out of sight, shows a
-disabled "Sending" button (the page's clock paused) and then the alert, named by the mock's
-sentence, focused and wholly in view below the bar, with every value and the file kept, and a
-corrected name then sends; that a good send at 1440 and at 375 focuses "Application sent" below the
-bar, the form, its heading and its line gone, with the three lines in the status region and Role and
-CV in the summary; that after a send the summary card's button focuses the confirmation's heading
-and "See all open roles" leads back to `/careers`; and that a double click on Send sends once. The
-blog, forum and starter specs each check that at 375px "Open menu" opens a dialog named "Menu"
-holding every link of the page's navigation, in order, and that Escape closes it and returns focus
-to the button (the blog's also that the drawer's header row is as tall as the bar); the smoke spec
-checks that the preview panel's trigger hides while a modal drawer is open and stays on the auth
-pages' non-modal drawer. The specs share `apps/preview/e2e/helpers.ts` (`hydrated`, `open`,
-`watchErrors` and, for new specs, `guardErrors`), and `apps/preview/e2e/starters.spec.ts` covers the
-three starter routes: the console starter in fill mode (`/blank/fill`) and the standalone starters
-(`/blank/site`, `/blank/site-fill`). The screenshot gallery uses 3100 too, so the two cannot run at
-the same time.
+every role back; that the closing band's "Write to us" opens Contact's side-by-side layout with
+"Something else" chosen; that a row opens its role's page; that the bar's Careers link clears the
+filters and the query; that Back from a role brings the filtered list back; that Back from a role
+reached after the hero's link brings the openings page back at `/careers#open-roles` with all eight
+roles; and that Forward, after Back from the hero's link and a search, brings back
+`/careers#open-roles` with all eight roles and an empty search box (the test waits until Next's
+router has the hero link's entry before pressing Back, as a person's Back always comes later). On a
+role's page it checks that at 1440 the summary card is in the second column and stays the same
+distance below the bar while the text scrolls, and at 375 comes before the text; that its button is
+the card's width at 375 and 1440 and its own width at 768; that the button, by a click and by Enter
+at 1440 and at 375, with Full name starting under the bar (wholly at 375), moves to `#apply` and
+puts focus in Full name wholly below the bar, the card below the bar too (the click is dispatched
+to the button, so it does not depend on where the pinned card is at the page's foot; the crumbs'
+Back test below and the after-a-send test click it with the pointer); that the crumbs lead back;
+and that Back from the openings page, reached through the crumbs after the button, brings the role
+back at `#apply`. On the apply form it checks that an empty Send at 1440 and at 375, with Full name
+wholly hidden under the bar and nothing validated before, names the four missing fields (each also
+as its field's description, the CV's on the drop zone), marks four controls invalid and focuses
+Full name wholly below the bar; that a Full name typed in, emptied and left with Tab keeps the
+border colour of a required field not yet touched and shows no message (no red before Send); that a
+PDF picked through the zone's file chooser shows its row (its size, "Replace" and a remove button)
+in place of the zone, with the rule still shown; that with a file chosen, a file one byte over 5 MB
+and a zip picked through "Replace" are each refused with the sentence while the chosen file stays
+("Replace" described by the chosen file's name, the first sentence, then the rule), and a Word file
+then takes its place; that removing the chosen file brings the zone back, focused; that a refused
+and an accepted file dropped on the chosen file's row are both taken by the page (no navigation),
+the refused one with the sentence and the accepted one in the chosen file's place, with everything
+typed kept; that a send with "fail" in the name, at 1440 and at 375, pressed with the top of the
+form out of sight, shows a disabled "Sending" button (the page's clock paused) and then the alert,
+named by the mock's sentence, focused and wholly in view below the bar, with every value and the
+file kept, and a corrected name then sends; that a good send at 1440 and at 375 focuses
+"Application sent" below the bar, the form, its heading and its line gone, with the three lines in
+the status region and Role and CV in the summary; that after a send the summary card's button
+focuses the confirmation's heading and "See all open roles" leads back to `/careers`; and that a
+double click on Send sends once. The blog, forum and starter specs each check that at 375px "Open
+menu" opens a dialog named "Menu" holding every link of the page's navigation, in order, and that
+Escape closes it and returns focus to the button (the blog's also that the drawer's header row is as
+tall as the bar); the smoke spec checks that the preview panel's trigger hides while a modal drawer
+is open and stays on the auth pages' non-modal drawer. The specs share `apps/preview/e2e/helpers.ts`
+(`hydrated`, `open`, `watchErrors`, `settledBorderColor` and, for new specs, `guardErrors`), and
+`apps/preview/e2e/starters.spec.ts` covers the three starter routes: the console starter in fill
+mode (`/blank/fill`) and the standalone starters (`/blank/site`, `/blank/site-fill`). The screenshot
+gallery uses 3100 too, so the two cannot run at the same time.
 
 ## Screenshot gallery
 
@@ -285,18 +315,19 @@ the bar and focuses the story section, that Contact in that navigation leads fro
 and marks Contact current (the address is under the link's href), that
 `/careers/?team=engineering` opens with Engineering chosen and "3 of 8 roles" once the browser has
 read the query, and choosing Europe writes `/careers/?team=engineering&location=europe` under the
-base path and shows "2 of 8 roles", that a role's page (`/careers/senior-platform-engineer/`)
-loads with its `h1` and marks Careers, and only Careers, current, that Careers in that navigation
-leads from `/about/` to `/careers/` and its `h1`, that the forum search reads
-`?q=`, that a created topic and a created Deployment open on their placeholder pages (the
-Deployment's YAML tab showing the editor), that "Edit YAML" in the Deployments list's row menu
-opens a created Deployment on its YAML tab, that the error boundary and an unknown address (a 404
-with the not-found page) render, that no link in the pages or the preview panel leaves the base
-path, and that a reference image on `/components/data-display/` loads. Each test also fails on a
-console error. The suite and its Playwright config
-read the base path from the `PAGES_BASE_PATH` environment variable, which `make pages-e2e` sets from
-the Makefile's value and which defaults to `/kemo-design-system`; the workflow writes the base path
-out in full, so changing `PAGES_BASE_PATH` means changing the workflow too.
+base path and shows "2 of 8 roles", then "Clear filters" writes `/careers/` (the base path and the
+trailing slash kept) and shows "8 open roles", that a role's page
+(`/careers/senior-platform-engineer/`) loads with its `h1` and marks Careers, and only Careers,
+current, that Careers in that navigation leads from `/about/` to `/careers/` and its `h1`, that the
+forum search reads `?q=`, that a created topic and a created Deployment open on their placeholder
+pages (the Deployment's YAML tab showing the editor), that "Edit YAML" in the Deployments list's
+row menu opens a created Deployment on its YAML tab, that the error boundary and an unknown address
+(a 404 with the not-found page) render, that no link in the pages or the preview panel leaves the
+base path, and that a reference image on `/components/data-display/` loads. Each test also fails on
+a console error. The suite and its Playwright config read the base path from the `PAGES_BASE_PATH`
+environment variable, which `make pages-e2e` sets from the Makefile's value and which defaults to
+`/kemo-design-system`; the workflow writes the base path out in full, so changing `PAGES_BASE_PATH`
+means changing the workflow too.
 
 Every page of the export is a folder with an `index.html`, so its address ends with a slash:
 `/dashboard/`, `/forum/boards/`. The host redirects the address without it. Two routes are placeholders
