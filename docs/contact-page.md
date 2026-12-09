@@ -354,9 +354,10 @@ first" under "Pages".
   "We could not send your message. Nothing was lost: try again, or write to sales@kemo.example.",
   which the alert shows.
 - **The chrome** is `useSiteChrome()` in `apps/preview/src/lib/site-chrome.tsx`, shared with the
-  About page (see [About page](about-page.md)): the nav About, Blog, Community and Contact (to
-  `/contact`), and the footer's Support group Contact, FAQ and Community. A nav item is current when
-  the path is its href or starts with its href and a `/`, so Contact is marked on both layouts. The
-  phone menu's "See open roles" leads to the 404 page until Careers exists (M1).
+  About page (see [About page](about-page.md)): the nav About, Blog, Community, Contact (to
+  `/contact`) and Careers, and the footer's Support group Contact, FAQ and Community. A nav item is
+  current when the path is its href or starts with its href and a `/`, so Contact is marked on both
+  layouts. The phone menu's "See open roles" leads to the Careers openings page (`/careers`), whose
+  closing band's "Write to us" opens this page at `/contact/side-by-side?topic=other`.
 - **The tests** are `apps/preview/e2e/contact.spec.ts` and the Pages smoke suite's Contact checks;
   see [Development](development.md).

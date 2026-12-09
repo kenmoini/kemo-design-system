@@ -24,6 +24,8 @@ export const panelSections: PanelSection[] = [
       { href: '/about', label: 'About' },
       { href: '/contact/side-by-side', label: 'Contact: side by side' },
       { href: '/contact/self-service', label: 'Contact: self-service first' },
+      { href: '/careers', label: 'Careers: open roles' },
+      { href: '/careers/senior-platform-engineer', label: 'Careers: a role' },
       { href: '/blank', label: 'Blank page' },
       { href: '/blank/fill', label: 'Blank page: full height' },
       { href: '/blank/site', label: 'Standalone blank page' },

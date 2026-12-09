@@ -4,8 +4,8 @@ import { aboutContent } from '@/lib/mock-about'
 import { useSiteChrome } from '@/lib/site-chrome'
 
 /**
- * The company About page in the preview's site chrome. Careers does not exist yet, so "See open
- * roles" reaches the 404 page until that family lands.
+ * The company About page in the preview's site chrome. "See open roles" leads to the Careers
+ * openings page, "Contact us" to the Contact page.
  */
 export function AboutDemo() {
   const chrome = useSiteChrome()

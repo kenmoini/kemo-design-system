@@ -1,29 +1,18 @@
 'use client'
 import { LinkButton, type SiteChrome } from '@kemo/ui'
 import NextLink from 'next/link'
-import type { ComponentPropsWithRef } from 'react'
 import { BrandMark } from '@/components/brand-mark'
 import { useCurrentPath } from '@/lib/current-path'
 
-// The preview's company site: the chrome the About and Contact pages share (and Careers and Pricing
+// The preview's company site: the chrome the About, Contact and Careers pages share (and Pricing
 // after them). Its nav and footer list only pages that exist; each later family adds its own entries.
-
-// Linked before its family lands (known issue M1). Next prefetches a link in view, and a prefetch
-// answered 404 logs a console error and holds the request open, so it is not prefetched. Once
-// `/careers` exists, this set and `SiteLink` go, and the chrome passes Next's `Link` directly (as
-// the spec has it).
-const unbuilt = new Set(['/careers'])
-
-/** Next's `Link`, without the prefetch of a route that does not exist yet. */
-function SiteLink(props: Omit<ComponentPropsWithRef<'a'>, 'href'> & { href: string }) {
-  return <NextLink {...props} prefetch={unbuilt.has(props.href) ? false : undefined} />
-}
 
 const nav = [
   { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog' },
   { label: 'Community', href: '/forum' },
   { label: 'Contact', href: '/contact' },
+  { label: 'Careers', href: '/careers' },
 ]
 
 const footerNav = [
@@ -39,6 +28,7 @@ const footerNav = [
     links: [
       { label: 'About', href: '/about' },
       { label: 'Blog', href: '/blog' },
+      { label: 'Careers', href: '/careers' },
     ],
   },
   {
@@ -71,17 +61,17 @@ export function useSiteChrome(): SiteChrome {
     navLabel: 'Site',
     nav: nav.map((item) => ({ ...item, current: isWithin(pathname, item.href) })),
     actions: (
-      <LinkButton href="/login" linkComponent={SiteLink} variant="outline" size="sm">
+      <LinkButton href="/login" linkComponent={NextLink} variant="outline" size="sm">
         Sign in
       </LinkButton>
     ),
     actionsFrom: 'md',
     menuActions: (
       <>
-        <LinkButton href="/careers" linkComponent={SiteLink} variant="solid">
+        <LinkButton href="/careers" linkComponent={NextLink} variant="solid">
           See open roles
         </LinkButton>
-        <LinkButton href="/login" linkComponent={SiteLink} variant="outline">
+        <LinkButton href="/login" linkComponent={NextLink} variant="outline">
           Sign in
         </LinkButton>
       </>
@@ -92,6 +82,6 @@ export function useSiteChrome(): SiteChrome {
     footerTone: 'dark',
     contained: true,
     year: 2026,
-    linkComponent: SiteLink,
+    linkComponent: NextLink,
   }
 }
