@@ -1,7 +1,10 @@
+import type { ReactNode } from 'react'
 import type { FeatureGridItem, StatsBandItem } from '../../components/marketing'
 import type { SiteChrome } from '../../layouts/site-layout'
+import type { LinkComponent } from '../../lib/link-component'
 import type { ProseBlock } from '../../lib/prose-types'
-import type { CareersLabels } from './content'
+import type { CareersApplyLabels, CareersLabels } from './content'
+import type { CareersApplyValues } from './schemas'
 
 /** A team the roles are grouped under, in the order the host gives. */
 export interface CareersTeam {
@@ -84,4 +87,28 @@ export interface CareersPageProps {
    */
   onFiltersChange?: (filters: CareersFilters) => void
   labels?: Partial<CareersLabels>
+}
+
+export interface CareersApplyFormProps {
+  /** The card's heading, an `h2` that names the form; gone once the confirmation replaces it. */
+  title: string
+  /** The line under the heading; gone with it. */
+  description?: string
+  /** The role's title, shown in the confirmation's summary. */
+  role: string
+  /**
+   * Receives the trimmed values, the link with its scheme (or empty) and the chosen file. Resolve
+   * to show the confirmation; reject to keep everything, the file included, and show the error's
+   * message (or `labels.failed` when it has none).
+   */
+  onSubmit: (values: CareersApplyValues) => void | Promise<void>
+  /** The confirmation's second sentence, with its full stop ("We reply within five days."). */
+  reply: string
+  /** A line at the start of the Send row, such as what is done with the application. */
+  privacy?: ReactNode
+  /** Where the confirmation's "See all open roles" leads. */
+  rolesHref: string
+  /** The host's link component for `rolesHref`; a plain anchor without one. */
+  linkComponent?: LinkComponent
+  labels?: Partial<CareersApplyLabels>
 }
