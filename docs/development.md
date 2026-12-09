@@ -125,34 +125,33 @@ scrolling; and that a card differs between the light and the dark theme.
 `apps/preview/e2e/careers.spec.ts` (49 tests) checks the Careers pages. `/careers` and each of the
 eight roles' pages answer 200 with one `h1` (the role's title on a role's page) and no console
 error, and an unknown role answers 404; neither page scrolls sideways at 375 or 768px, each marks
-Careers as the one current Site link, and a card's background differs between the light and the
-dark theme on both. On the openings page it checks that the hero's "See 8 open roles", at
-1440×700, moves to `#open-roles` with the roles' heading below the bar and the section focused, the
-next Tab reaching the search box, and that a filter then keeps the hash, so the address reloaded
-opens filtered at the roles; that the overlay bar is clear over the hero and solid after it; that
-the stats band overlaps the hero's foot; that at 1440 the three filters are one row of one height
-with the search box the widest, and at 375 the search box sits above the two selects, all one
-height; that a click on the magnifier focuses the search box; that a role's pay band is at the end
-of its row at 1440 and under its line at 375; that typing narrows the list key by key, keeping
-focus and every character, while the address follows (`?q=`) without a history entry; that each
-select narrows the list and writes `?team=` or `?location=` without a history entry; that "Clear
-filters" resets all three, empties the query and focuses the search box; that a filtered address
-loads applied and `?team=nope` loads as all teams; that the empty result offers one "Clear
-filters", which brings every role back; that a row opens its role's page; that the bar's Careers
-link clears the filters and the query; and that Back from a role brings the filtered list back. On
-a role's page it checks that at 1440 the summary card is in the second column and stays the same
-distance below the bar while the text scrolls, and at 375 comes before the text; that its button is
-the card's width at 375 and 1440 and its own width at 768; that the button, by a click and by
-Enter at 1440 and at 375, with Full name starting under the bar, moves to `#apply` and puts focus
-in Full name wholly below the bar, the card below the bar too; and that the crumbs lead back. On
-the apply form it checks that an empty Send at 1440 and at 375, with Full name hidden under the bar
-and nothing validated before, names the four missing fields (each also as its field's description,
-the CV's on the drop zone), marks four controls invalid and focuses Full name wholly below the bar;
-that a PDF picked through the zone's file chooser shows its row (its size, "Replace" and a remove
-button) in place of the zone, with the rule still shown; that with a file chosen, a file one byte
-over 5 MB and a zip picked through "Replace" are each refused with the sentence while the chosen
-file stays ("Replace" described by the first sentence, then by the rule), and a Word file then
-takes its place; that
+Careers as the one current Site link, and a card's background differs between the light and the dark
+theme on both. On the openings page it checks that the hero's "See 8 open roles", at 1440×700, moves
+to `#open-roles` with the roles' heading below the bar and the section focused, the next Tab
+reaching the search box, and that a filter then keeps the hash, so the address reloaded opens
+filtered at the roles; that the overlay bar is clear over the hero and solid after it; that the
+stats band overlaps the hero's foot; that at 1440 the three filters are one row of one height with
+the search box the widest, and at 375 the search box sits above the two selects, all one height;
+that a click on the magnifier focuses the search box; that a role's pay band is at the end of its
+row at 1440 and under its line at 375; that typing narrows the list key by key, keeping focus and
+every character, while the address follows (`?q=`) without a history entry; that each select narrows
+the list and writes `?team=` or `?location=` without a history entry; that "Clear filters" resets
+all three, empties the query and focuses the search box; that a filtered address loads applied and
+`?team=nope` loads as all teams; that the empty result offers one "Clear filters", which brings
+every role back; that a row opens its role's page; that the bar's Careers link clears the filters
+and the query; and that Back from a role brings the filtered list back. On a role's page it checks
+that at 1440 the summary card is in the second column and stays the same distance below the bar
+while the text scrolls, and at 375 comes before the text; that its button is the card's width at 375
+and 1440 and its own width at 768; that the button, by a click and by Enter at 1440 and at 375, with
+Full name starting under the bar, moves to `#apply` and puts focus in Full name wholly below the
+bar, the card below the bar too; and that the crumbs lead back. On the apply form it checks that an
+empty Send at 1440 and at 375, with Full name hidden under the bar and nothing validated before,
+names the four missing fields (each also as its field's description, the CV's on the drop zone),
+marks four controls invalid and focuses Full name wholly below the bar; that a PDF picked through
+the zone's file chooser shows its row (its size, "Replace" and a remove button) in place of the
+zone, with the rule still shown; that with a file chosen, a file one byte over 5 MB and a zip picked
+through "Replace" are each refused with the sentence while the chosen file stays ("Replace"
+described by the first sentence, then by the rule), and a Word file then takes its place; that
 removing the chosen file brings the zone back, focused; that a refused and an accepted file dropped
 on the chosen file's row are both taken by the page (no navigation), the refused one with the
 sentence and the accepted one in the chosen file's place, with everything typed kept; that a send
@@ -160,19 +159,18 @@ with "fail" in the name, at 1440 and at 375, pressed with the top of the form ou
 disabled "Sending" button (the page's clock paused) and then the alert, named by the mock's
 sentence, focused and wholly in view below the bar, with every value and the file kept, and a
 corrected name then sends; that a good send at 1440 and at 375 focuses "Application sent" below the
-bar, the form, its heading and its line gone, with the three lines in the status region and Role
-and CV in the summary; that after a send the summary card's button focuses the confirmation's
-heading and "See all open roles" leads back to `/careers`; and that a double click on Send sends
-once. The blog, forum and
-starter specs each check that at 375px "Open menu" opens a dialog named "Menu" holding every link of
-the page's navigation, in order, and that Escape closes it and returns focus to the button (the
-blog's also that the
-drawer's header row is as tall as the bar); the smoke spec checks that the preview panel's trigger
-hides while a modal drawer is open and stays on the auth pages' non-modal drawer. The specs share
-`apps/preview/e2e/helpers.ts` (`hydrated`, `open`, `watchErrors` and, for new specs, `guardErrors`),
-and `apps/preview/e2e/starters.spec.ts` covers the three starter routes: the console starter in fill
-mode (`/blank/fill`) and the standalone starters (`/blank/site`, `/blank/site-fill`). The screenshot
-gallery uses 3100 too, so the two cannot run at the same time.
+bar, the form, its heading and its line gone, with the three lines in the status region and Role and
+CV in the summary; that after a send the summary card's button focuses the confirmation's heading
+and "See all open roles" leads back to `/careers`; and that a double click on Send sends once. The
+blog, forum and starter specs each check that at 375px "Open menu" opens a dialog named "Menu"
+holding every link of the page's navigation, in order, and that Escape closes it and returns focus
+to the button (the blog's also that the drawer's header row is as tall as the bar); the smoke spec
+checks that the preview panel's trigger hides while a modal drawer is open and stays on the auth
+pages' non-modal drawer. The specs share `apps/preview/e2e/helpers.ts` (`hydrated`, `open`,
+`watchErrors` and, for new specs, `guardErrors`), and `apps/preview/e2e/starters.spec.ts` covers the
+three starter routes: the console starter in fill mode (`/blank/fill`) and the standalone starters
+(`/blank/site`, `/blank/site-fill`). The screenshot gallery uses 3100 too, so the two cannot run at
+the same time.
 
 ## Screenshot gallery
 
@@ -192,14 +190,13 @@ The About family uses both: its phone shots are at 375×812, and the scrolled ba
 phone menu are viewport-only. So does the Contact family: a phone shot of each layout, and the
 form's errors (after an empty Send) and its confirmation (after filling the form, sending and
 waiting for "Message sent") viewport-only. And the Careers family: a phone shot of each page, and
-viewport-only shots of the filtered list and the empty result (scrolled to "Open roles") and of
-the apply form after an empty Send, with a CV chosen, with a file refused and once sent (scrolled
-to the apply card); a file is given to the form's hidden file input (`setInputFiles`). After the
-run, `gallery/write-index.ts` rewrites
-`docs/gallery/README.md` from the manifest, so the README is generated (Prettier ignores it) and
-the manifest is the only place to edit. Under such a shot the README says "phone, 375×812" (a
-viewport narrower than `md`, 768px; a wider one gives only its size) or "viewport only", and a
-phone shot's thumbnail is shown at its own width rather than scaled up.
+viewport-only shots of the filtered list and the empty result (scrolled to "Open roles") and of the
+apply form after an empty Send, with a CV chosen, with a file refused and once sent (scrolled to the
+apply card); a file is given to the form's hidden file input (`setInputFiles`). After the run,
+`gallery/write-index.ts` rewrites `docs/gallery/README.md` from the manifest, so the README is
+generated (Prettier ignores it) and the manifest is the only place to edit. Under such a shot the
+README says "phone, 375×812" (a viewport narrower than `md`, 768px; a wider one gives only its size)
+or "viewport only", and a phone shot's thumbnail is shown at its own width rather than scaled up.
 
 `make gallery` builds first, then captures; `pnpm gallery` captures against the existing build.
 The run serves the build on port 3100 so a `next dev` on 3000 is left alone. `GALLERY_ONLY` limits a

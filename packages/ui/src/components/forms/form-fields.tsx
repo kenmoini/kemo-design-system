@@ -334,7 +334,10 @@ export const CheckboxListField = forwardRef<HTMLFieldSetElement, CheckboxListFie
 
 interface SelectBaseProps {
   label: string
-  /** Keep the label as the control's accessible name but do not draw it (a filter row names its selects by their placeholder). */
+  /**
+   * Keep the label as the control's accessible name but do not draw it (`srOnly`): a filter row
+   * whose selects say what they hold by their chosen option ("All teams").
+   */
   hideLabel?: boolean
   options: Option[]
   placeholder?: string

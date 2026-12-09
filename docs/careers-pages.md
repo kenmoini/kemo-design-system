@@ -168,7 +168,7 @@ which is read when the page mounts and not again.
 **Controlled** (`filters` given): the selects and the committed search show `filters`, with an id
 that names nothing read as "all"; a change only reaches `onFiltersChange`, and the page draws it
 once the host passes it back. The text being typed stays the page's own (the shared
-`useSearchQuery`): a new `filters.q` equal to a search the page reported and the host has not
+`useSearchQuery`): a new `filters.q` equal to a search the page committed and the host has not
 caught up with yet is its echo, and leaves the box as typed however late it arrives; a new `q` that
 is neither an echo nor the box's own text (trimmed), such as a link or a step back to an earlier
 search, replaces the box's text and drops a search still waiting to be reported. A host that keeps
@@ -297,7 +297,10 @@ URL parser reads `1.2` or `999` as an IPv4 address).
 **The CV** is a `FileField` that takes one file: a PDF or a Word file (`application/pdf` `.pdf`,
 `application/msword` `.doc`,
 `application/vnd.openxmlformats-officedocument.wordprocessingml.document` `.docx`), judged by its
-media type or its extension, of at most `CAREERS_CV_MAX_BYTES` (5 MB).
+media type or its extension, of at most `CAREERS_CV_MAX_BYTES` (5 MB). The limit counts a
+megabyte as 1024 × 1024 bytes, while a chosen file's size is written by Zag's `formatBytes` in
+decimal units (a megabyte is 1,000,000 bytes), so the largest file accepted, 5,242,880 bytes, is
+shown as "5.24 MB".
 
 - **The zone** is a dashed box that is a button for the keyboard (Enter or Space opens the file
   picker, as a click does), named "CV" (the field's label). From `md` it reads "Drop your CV here
