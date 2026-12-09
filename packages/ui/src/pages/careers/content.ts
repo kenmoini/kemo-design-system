@@ -2,7 +2,10 @@ import { formatCount } from '../../lib/format-count'
 
 const roles = (n: number) => (n === 1 ? 'role' : 'roles')
 
-/** The openings page's words. Where a number is inserted the label is a function. */
+/**
+ * The words of the openings page and of a role's page (the apply form's are `careersApplyLabels`).
+ * Where a number is inserted the label is a function.
+ */
 export const careersLabels = {
   /** The search box's placeholder and accessible name. */
   search: 'Search roles',
@@ -28,6 +31,17 @@ export const careersLabels = {
   emptyBody: 'Try another search, or clear the filters to see every open role.',
   /** In place of the filters and the list when the host passes no roles. */
   none: 'There are no open roles right now.',
+  /** A role's page: the summary card's link down to the apply card. */
+  applyAction: 'Apply for this role',
+  /** A role's page: the summary card's accessible name. */
+  summary: 'About this role',
+  factTeam: 'Team',
+  factLocation: 'Location',
+  factType: 'Type',
+  factPay: 'Pay band',
+  factPosted: 'Posted',
+  /** A role's page: before the contact address at the foot of the summary card. */
+  questions: 'Questions?',
 }
 
 export type CareersLabels = typeof careersLabels

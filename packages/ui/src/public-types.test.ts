@@ -76,6 +76,7 @@ import type {
   CareersContent,
   CareersFilters,
   CareersJob,
+  CareersJobPageProps,
   CareersLabels,
   CareersLocation,
   CareersPageProps,

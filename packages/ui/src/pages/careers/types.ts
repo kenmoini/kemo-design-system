@@ -89,6 +89,34 @@ export interface CareersPageProps {
   labels?: Partial<CareersLabels>
 }
 
+export interface CareersJobPageProps {
+  chrome: SiteChrome
+  job: CareersJob
+  /** The role's team: the eyebrow over the title and the summary card's first fact. */
+  team: CareersTeam
+  /**
+   * The openings page: the first crumb leads there, and so does the confirmation's "See all open
+   * roles". It goes through the chrome's link component.
+   */
+  careersHref: string
+  /** The first crumb's words; default "Careers". */
+  careersLabel?: string
+  /**
+   * The "Questions?" line at the foot of the summary card; not drawn without it. A `mailto:`,
+   * `tel:` or absolute URL is a plain anchor; any other href goes through the chrome's link
+   * component.
+   */
+  contact?: { label: string; href: string }
+  /** The apply card's heading and line, the confirmation's reply sentence and the privacy line. */
+  apply: Pick<CareersApplyFormProps, 'title' | 'description' | 'reply' | 'privacy'>
+  /** The apply form's send: resolve to show the confirmation, reject to keep everything. */
+  onSubmit: CareersApplyFormProps['onSubmit']
+  /** The page's own words (the summary card's). */
+  labels?: Partial<CareersLabels>
+  /** The apply form's words, handed to `CareersApplyForm` as they are. */
+  applyLabels?: Partial<CareersApplyLabels>
+}
+
 export interface CareersApplyFormProps {
   /** The card's heading, an `h2` that names the form; gone once the confirmation replaces it. */
   title: string

@@ -1,8 +1,8 @@
 import type { SiteChrome } from '../../layouts/site-layout'
 import type {
-  CareersApplyFormProps,
   CareersContent,
   CareersJob,
+  CareersJobPageProps,
   CareersLocation,
   CareersTeam,
 } from './types'
@@ -160,16 +160,19 @@ export const testJobs: CareersJob[] = [
   },
 ]
 
-/** The words the job page hands the apply form. */
-type ApplyWords = Pick<CareersApplyFormProps, 'title' | 'description' | 'reply' | 'privacy'>
-
 /**
  * The apply card's words. The line under the heading differs from the reply sentence here, so a
  * test can tell the form's line from the confirmation's sentence.
  */
-export const testApply: ApplyWords = {
+export const testApply: CareersJobPageProps['apply'] = {
   title: 'Apply for this role',
   description: 'It takes about five minutes. A CV is all we need.',
   reply: 'We reply to every application within five working days.',
   privacy: 'We use what you send only to consider you for this role.',
+}
+
+/** The job page's "Questions?" address: a `mailto:`, so a plain anchor. */
+export const testContact: NonNullable<CareersJobPageProps['contact']> = {
+  label: 'careers@kemo.example',
+  href: 'mailto:careers@kemo.example',
 }

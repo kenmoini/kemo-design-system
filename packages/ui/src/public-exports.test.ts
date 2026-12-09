@@ -50,6 +50,7 @@ const PUBLIC = [
   'CalendarHeatmap',
   'Card',
   'CareersApplyForm',
+  'CareersJobPage',
   'CareersPage',
   'Carousel',
   'ChartCard',

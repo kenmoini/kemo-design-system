@@ -1,17 +1,18 @@
 'use client'
-import { ArrowRightIcon } from 'lucide-react'
-import { type ComponentProps, type ReactNode, useMemo } from 'react'
+import { ArrowDownIcon, ArrowRightIcon } from 'lucide-react'
+import { type ComponentProps, type MouseEvent, type ReactNode, useMemo } from 'react'
 import { css } from '../../../styled-system/css'
 import { styled } from '../../../styled-system/jsx'
 import { SelectField } from '../../components/forms/form-fields'
 import { HostLink } from '../../components/host-link/host-link'
+import { LinkButton } from '../../components/link-button/link-button'
 import { type SearchBinding, SearchField } from '../../components/search-field/search-field'
-import { Button, Heading, Link } from '../../components/ui'
+import { Badge, Button, Card, Heading, Link } from '../../components/ui'
 import type { LinkComponent } from '../../lib/link-component'
 import type { CareersLabels } from './content'
-import type { CareersJob, CareersLocation, CareersTeam } from './types'
+import type { CareersJob, CareersJobPageProps, CareersLocation, CareersTeam } from './types'
 
-/** The openings page's parts, private to the family. */
+/** The two pages' parts, private to the family. */
 
 /** `mailto:`, `tel:` and absolute URLs are plain anchors; any other href is a site path. */
 export const isPlainHref = (href: string) => /^(mailto:|tel:|https?:)/i.test(href)
@@ -263,5 +264,115 @@ export function EmptyResult({
         {action}
       </Button>
     </styled.div>
+  )
+}
+
+/** A role's tags under its title (location, type, pay band): a list, so each is read as one item. */
+export function JobTags({ tags }: { tags: string[] }) {
+  return (
+    <styled.ul
+      role="list"
+      listStyle="none"
+      p="0"
+      mt="3"
+      mb="0"
+      display="flex"
+      flexWrap="wrap"
+      gap="2"
+    >
+      {tags.map((tag, index) => (
+        <li key={`${index}-${tag}`}>
+          <Badge variant="subtle" size="xl">
+            {tag}
+          </Badge>
+        </li>
+      ))}
+    </styled.ul>
+  )
+}
+
+// The address in the summary card's foot, a text link as Contact draws one.
+const textLink = css({
+  color: 'fg.default',
+  textDecoration: 'underline',
+  textUnderlineOffset: '2px',
+  overflowWrap: 'anywhere',
+  rounded: 'l1',
+  focusVisibleRing: 'outside',
+})
+
+export interface JobSummaryProps {
+  /** The card's accessible name. */
+  label: string
+  /** The button: its words, where it leads (the apply card's hash) and what else a press does. */
+  action: string
+  actionHref: string
+  onAction: (event: MouseEvent<HTMLElement>) => void
+  /** The facts the host gave, in order; the card draws each as a term and its value. */
+  facts: { label: string; value: string }[]
+  contact?: CareersJobPageProps['contact']
+  /** The words before the contact address. */
+  questions: string
+  linkComponent?: LinkComponent
+  /** Places the card in the page's grid. */
+  className?: string
+}
+
+/**
+ * A role's summary card, an `aside` named by `label`: a full-width button down to the apply card,
+ * the facts (two across, one per row from `lg`, where the card has a narrow column), and the
+ * "Questions?" line when there is an address.
+ */
+export function JobSummary({
+  label,
+  action,
+  actionHref,
+  onAction,
+  facts,
+  contact,
+  questions,
+  linkComponent,
+  className,
+}: JobSummaryProps) {
+  return (
+    <Card.Root asChild variant="outline" p="5" className={className}>
+      <aside aria-label={label}>
+        <LinkButton href={actionHref} variant="solid" size="md" w="full" onClick={onAction}>
+          {action}
+          <ArrowDownIcon aria-hidden="true" />
+        </LinkButton>
+        <styled.dl
+          display="grid"
+          gridTemplateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(0, 1fr)' }}
+          columnGap="4"
+          rowGap="3"
+          mt="5"
+          mb="0"
+        >
+          {facts.map((fact, index) => (
+            <div key={`${index}-${fact.label}`}>
+              <styled.dt textStyle="sm" color="fg.muted">
+                {fact.label}
+              </styled.dt>
+              <styled.dd m="0" textStyle="md" fontWeight="medium" overflowWrap="anywhere">
+                {fact.value}
+              </styled.dd>
+            </div>
+          ))}
+        </styled.dl>
+        {contact ? (
+          <styled.p textStyle="sm" color="fg.muted" mt="5" mb="0">
+            {questions}{' '}
+            <HostLink
+              as={isPlainHref(contact.href) ? undefined : linkComponent}
+              href={contact.href}
+              className={textLink}
+            >
+              {contact.label}
+            </HostLink>
+          </styled.p>
+        ) : null}
+      </aside>
+    </Card.Root>
   )
 }

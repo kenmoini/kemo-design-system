@@ -8,9 +8,11 @@ export type {
   CareersContent,
   CareersFilters,
   CareersJob,
+  CareersJobPageProps,
   CareersLocation,
   CareersPageProps,
   CareersTeam,
 } from './types'
 export { CareersApplyForm } from './careers-apply-form'
+export { CareersJobPage } from './careers-job-page'
 export { CareersPage } from './careers-page'
