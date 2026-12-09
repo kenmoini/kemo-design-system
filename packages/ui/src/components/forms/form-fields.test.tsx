@@ -3,7 +3,16 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { stubLayout } from '../../test/layout'
-import { FormFooter, MultiSelectField, NumberField, SelectField, TagsField } from './form-fields'
+import {
+  FormFooter,
+  MultiSelectField,
+  NumberField,
+  PasswordField,
+  SelectField,
+  TagsField,
+  TextareaField,
+  TextField,
+} from './form-fields'
 
 function Tags({
   onChange,
@@ -271,5 +280,97 @@ describe('NumberField', () => {
     await user.click(screen.getByRole('button', { name: 'increment value' }))
     expect(onChange).toHaveBeenLastCalledWith(588)
     await waitFor(() => expect(screen.getByRole('spinbutton', { name: 'Port' })).toHaveValue('588'))
+  })
+})
+
+/** Each field that takes `required`, drawn with or without it, and the control it draws. */
+const requiredCases = [
+  {
+    name: 'TextField',
+    draw: (required: boolean) => <TextField label="Name" required={required} />,
+    control: () => screen.getByRole('textbox', { name: 'Name' }) as HTMLInputElement,
+  },
+  {
+    name: 'PasswordField',
+    draw: (required: boolean) => <PasswordField label="Password" required={required} />,
+    control: () => document.querySelector<HTMLInputElement>('input[type="password"]')!,
+  },
+  {
+    name: 'TextareaField',
+    draw: (required: boolean) => <TextareaField label="Message" required={required} />,
+    control: () => screen.getByRole('textbox', { name: 'Message' }) as HTMLTextAreaElement,
+  },
+  {
+    name: 'NumberField',
+    draw: (required: boolean) => (
+      <NumberField label="Replicas" required={required} value={Number.NaN} onChange={() => {}} />
+    ),
+    control: () => screen.getByRole('spinbutton', { name: 'Replicas' }) as HTMLInputElement,
+  },
+]
+
+const asterisk = (container: HTMLElement) =>
+  container.querySelector('label [data-part="required-indicator"]')
+
+// The browser marks a control that fails a native constraint (`required`, an email or url type)
+// `:user-invalid` once the visitor has edited and left it, `noValidate` or not, and the theme's
+// `_invalid` condition includes that pseudo-class: an emptied field would turn red before Send,
+// with no message. The forms validate on Send, so the controls carry no native constraint.
+describe('a field before its form is sent', () => {
+  it.each(requiredCases)(
+    '$name with required: the asterisk and aria-required, and no native required',
+    ({ draw, control }) => {
+      const { container } = render(draw(true))
+      const box = control()
+      expect(box).not.toHaveAttribute('required')
+      expect(box).toHaveAttribute('aria-required', 'true')
+      expect(box).toBeRequired()
+      // Empty, and still valid to the browser.
+      expect(box.checkValidity()).toBe(true)
+      expect(asterisk(container)).toHaveTextContent('*')
+      expect(asterisk(container)).toHaveAttribute('aria-hidden', 'true')
+    },
+  )
+
+  it.each(requiredCases)(
+    '$name without required: neither attribute and no asterisk',
+    ({ draw, control }) => {
+      const { container } = render(draw(false))
+      const box = control()
+      expect(box).not.toHaveAttribute('required')
+      expect(box).not.toHaveAttribute('aria-required')
+      expect(box).not.toBeRequired()
+      expect(asterisk(container)).toBeNull()
+    },
+  )
+
+  it.each(['email', 'url'] as const)(
+    'TextField type="%s" is a text input with that keyboard, so a value the browser would refuse is not marked',
+    async (type) => {
+      const user = userEvent.setup()
+      render(<TextField label="Address" type={type} required />)
+      const box = screen.getByRole('textbox', { name: 'Address' }) as HTMLInputElement
+      expect(box).toHaveAttribute('type', 'text')
+      expect(box).toHaveAttribute('inputmode', type)
+      expect(box).toHaveAttribute('autocapitalize', 'none')
+      expect(box).toHaveAttribute('spellcheck', 'false')
+      await user.type(box, 'priya')
+      expect(box.checkValidity()).toBe(true)
+    },
+  )
+
+  it('SelectField with required: the trigger is aria-required and nothing carries native required', () => {
+    const { container } = render(
+      <SelectField
+        label="Topic"
+        required
+        options={[{ value: 'sales', label: 'Sales' }]}
+        value=""
+        onChange={() => {}}
+      />,
+    )
+    expect(screen.getByRole('combobox', { name: 'Topic' })).toHaveAttribute('aria-required', 'true')
+    expect(container.querySelector('[required]')).toBeNull()
+    expect(asterisk(container)).toHaveTextContent('*')
   })
 })

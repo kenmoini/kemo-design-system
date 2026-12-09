@@ -151,7 +151,7 @@ describe('CareersApplyForm fields', () => {
     expect(noteBox()).not.toBeRequired()
     // The zone is a button, which takes no `aria-required`: its description starts with "Required".
     expect(zone()).toHaveAccessibleDescription(`Required ${HINT}`)
-    expect(emailBox()).toHaveAttribute('type', 'email')
+    expect(emailBox()).toHaveAttribute('inputmode', 'email')
     expect(emailBox()).toHaveAttribute('placeholder', 'you@example.com')
     expect(whereBox()).toHaveAttribute('placeholder', 'City, country')
     expect(linkBox()).toHaveAttribute('placeholder', 'GitHub, LinkedIn or a portfolio')

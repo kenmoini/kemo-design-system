@@ -2,6 +2,7 @@
 import { Portal } from '@ark-ui/react/portal'
 import { createListCollection } from '@ark-ui/react/select'
 import {
+  type ComponentProps,
   forwardRef,
   type ReactNode,
   type RefObject,
@@ -98,6 +99,31 @@ export function FieldMessages({ helper, error }: { helper?: ReactNode; error?: s
   )
 }
 
+/**
+ * A field's control carries no native constraint. The browser marks a control that fails one (a
+ * native `required`, an email or url type) `:user-invalid` once the visitor has edited and left it,
+ * `noValidate` or not, and the theme's `_invalid` condition includes that pseudo-class: an emptied
+ * field would turn red before the form is sent, with no message. The forms validate on Send, so a
+ * required control says so through `aria-required` (the label keeps its asterisk, drawn from the
+ * field's own `required`) and overrides the native attribute Ark would give it.
+ */
+function requiredProps(required: boolean | undefined) {
+  return { required: false, 'aria-required': required || undefined }
+}
+
+/**
+ * The input's type and keyboard: an email or url type becomes a text input with that keyboard, no
+ * capitalisation and no spell check, so the browser does not judge the format (see `requiredProps`).
+ */
+function typeProps(
+  type: InputProps['type'],
+): Pick<ComponentProps<'input'>, 'type' | 'inputMode' | 'autoCapitalize' | 'spellCheck'> {
+  const text = { type: 'text', autoCapitalize: 'none', spellCheck: false }
+  if (type === 'email') return { ...text, inputMode: 'email' }
+  if (type === 'url') return { ...text, inputMode: 'url' }
+  return { type }
+}
+
 export type TextFieldProps = Omit<InputProps, 'ref' | 'children'> & {
   label: string
   error?: string
@@ -105,9 +131,14 @@ export type TextFieldProps = Omit<InputProps, 'ref' | 'children'> & {
   required?: boolean
 }
 
-/** A labelled `Input` with helper and error text; spread react-hook-form's `register()` on it. */
+/**
+ * A labelled `Input` with helper and error text; spread react-hook-form's `register()` on it.
+ * `type="email"` and `type="url"` draw a text input with that keyboard (`inputMode`), no
+ * capitalisation and no spell check, so the browser does not mark the format before Send; the
+ * form's schema checks it. A required field is `aria-required`, without the native attribute.
+ */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, error, helper, required, ...inputProps },
+  { label, error, helper, required, type, ...inputProps },
   ref,
 ) {
   return (
@@ -116,7 +147,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         {label}
         <Field.RequiredIndicator />
       </Field.Label>
-      <Input ref={ref} {...inputProps} />
+      <Input ref={ref} {...requiredProps(required)} {...typeProps(type)} {...inputProps} />
       <FieldMessages helper={helper} error={error} />
     </Field.Root>
   )
@@ -143,7 +174,12 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         </Field.Label>
         <Field.Context>
           {(field) => (
-            <PasswordInput ref={ref} aria-describedby={field.ariaDescribedby} {...inputProps} />
+            <PasswordInput
+              ref={ref}
+              aria-describedby={field.ariaDescribedby}
+              {...requiredProps(required)}
+              {...inputProps}
+            />
           )}
         </Field.Context>
         <FieldMessages helper={helper} error={error} />
@@ -168,7 +204,7 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaFieldProps>
           {label}
           <Field.RequiredIndicator />
         </Field.Label>
-        <Textarea ref={ref} rows={3} {...textareaProps} />
+        <Textarea ref={ref} rows={3} {...requiredProps(required)} {...textareaProps} />
         <FieldMessages helper={helper} error={error} />
       </Field.Root>
     )
@@ -221,7 +257,12 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
         <NumberInput.Control />
         <Field.Context>
           {(field) => (
-            <NumberInput.Input ref={ref} onBlur={onBlur} aria-describedby={field.ariaDescribedby} />
+            <NumberInput.Input
+              ref={ref}
+              onBlur={onBlur}
+              aria-describedby={field.ariaDescribedby}
+              {...requiredProps(required)}
+            />
           )}
         </Field.Context>
       </NumberInput.Root>
