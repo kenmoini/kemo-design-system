@@ -137,6 +137,51 @@ describe('SelectField and MultiSelectField', () => {
     expect(list.className).not.toMatch(/\bz_/)
   })
 
+  describe('hideLabel', () => {
+    const renderField = (hide?: boolean) =>
+      render(
+        <SelectField
+          label="Team"
+          hideLabel={hide}
+          options={roleOptions}
+          value=""
+          onChange={() => {}}
+        />,
+      )
+
+    it('keeps the label as the control name and hides it visually', () => {
+      const { container } = renderField(true)
+      expect(screen.getByRole('combobox', { name: 'Team' })).toBeInTheDocument()
+      const label = container.querySelector('label')
+      expect(label).toHaveTextContent('Team')
+      expect(label?.className).toMatch(/\bsr_true\b/)
+    })
+
+    it('leaves the default rendering as it was', () => {
+      const plain = renderField()
+      // Generated ids differ between two renders; the markup and classes must not.
+      const markup = (el: HTMLElement) => el.innerHTML.replace(/_r_[0-9a-z]+_|:r[0-9a-z]+:/g, 'ID')
+      const defaultHtml = markup(plain.container)
+      plain.unmount()
+      const explicit = renderField(false)
+      expect(markup(explicit.container)).toBe(defaultHtml)
+      expect(explicit.container.querySelector('label')?.className).not.toMatch(/\bsr_true\b/)
+    })
+
+    it('works through MultiSelectField too', () => {
+      render(
+        <MultiSelectField
+          label="Teams"
+          hideLabel
+          options={roleOptions}
+          value={[]}
+          onChange={() => {}}
+        />,
+      )
+      expect(screen.getByRole('combobox', { name: 'Teams' })).toBeInTheDocument()
+    })
+  })
+
   const clusterOptions = ['east', 'west', 'north', 'south'].map((value) => ({
     value,
     label: value,

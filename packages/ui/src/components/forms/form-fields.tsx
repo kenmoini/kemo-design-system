@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { css } from '../../../styled-system/css'
 import { HStack, Stack } from '../../../styled-system/jsx'
 import {
   Badge,
@@ -333,6 +334,8 @@ export const CheckboxListField = forwardRef<HTMLFieldSetElement, CheckboxListFie
 
 interface SelectBaseProps {
   label: string
+  /** Keep the label as the control's accessible name but do not draw it (a filter row names its selects by their placeholder). */
+  hideLabel?: boolean
   options: Option[]
   placeholder?: string
   helper?: ReactNode
@@ -364,10 +367,14 @@ function SelectionChips({ items, max }: { items: Option[]; max?: number }) {
   )
 }
 
+// The visually-hidden label: still the accessible name, and out of the layout, so no gap is left.
+const hiddenLabel = css({ srOnly: true })
+
 const SelectFieldInner = forwardRef<HTMLButtonElement, SelectFieldInnerProps>(
   function SelectFieldInner(
     {
       label,
+      hideLabel,
       options,
       value,
       onChange,
@@ -392,7 +399,7 @@ const SelectFieldInner = forwardRef<HTMLButtonElement, SelectFieldInnerProps>(
           multiple={multiple}
           positioning={{ sameWidth: true }}
         >
-          <Select.Label>
+          <Select.Label className={hideLabel ? hiddenLabel : undefined}>
             {label}
             <Field.RequiredIndicator />
           </Select.Label>

@@ -1,6 +1,9 @@
-import type { RefObject } from 'react'
+'use client'
+import { SearchIcon, XIcon } from 'lucide-react'
+import { type RefObject, useCallback, useRef } from 'react'
+import { css } from '../../../styled-system/css'
 import { HStack, styled } from '../../../styled-system/jsx'
-import { Button, Input } from '../ui'
+import { Button, IconButton, Input, InputGroup } from '../ui'
 
 export interface SearchBinding {
   value: string
@@ -12,41 +15,94 @@ export interface SearchBinding {
 export interface SearchFieldProps {
   binding: SearchBinding
   placeholder: string
-  size?: 'sm' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
   /** The accessible name of the form and the input; defaults to the placeholder. */
   label?: string
+  /**
+   * A clear button inside the field's end, shown while the input holds text: it is named `label`,
+   * calls `onClear` and leaves focus in the input. The browser's own clear glyph is hidden.
+   */
+  clear?: { label: string; onClear: () => void }
 }
 
-/** A search form; at `lg` a Search button follows the input. */
-export function SearchField({ binding, placeholder, size = 'sm', label }: SearchFieldProps) {
+// `type="search"` draws its own clear glyph in Chromium and WebKit; hidden when `clear` replaces it.
+const noNativeClear = css({
+  '&::-webkit-search-cancel-button': { appearance: 'none', display: 'none' },
+})
+const decorative = css({ pointerEvents: 'none' })
+
+/**
+ * A search form. `sm` is 14rem wide; `lg` fills its container and a Search button follows the
+ * input; `md` fills its container with a magnifier at the start, no button, and the input as tall
+ * as a `SelectField` trigger, for a row of filters.
+ */
+export function SearchField({ binding, placeholder, size = 'sm', label, clear }: SearchFieldProps) {
   const name = label ?? placeholder
+  const own = useRef<HTMLInputElement | null>(null)
+  const { inputRef } = binding
+  const setRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      own.current = node
+      if (inputRef) inputRef.current = node
+    },
+    [inputRef],
+  )
+  const input = (
+    <Input
+      type="search"
+      // Literal values, so Panda records the three input sizes.
+      size={size === 'lg' ? 'lg' : size === 'md' ? 'md' : 'sm'}
+      placeholder={placeholder}
+      aria-label={name}
+      value={binding.value}
+      onChange={(e) => binding.onChange(e.target.value)}
+      ref={setRef}
+      className={clear ? noNativeClear : undefined}
+    />
+  )
   return (
     <styled.form
       role="search"
       aria-label={name}
-      w={size === 'lg' ? 'full' : '14rem'}
+      w={size === 'sm' ? '14rem' : 'full'}
       onSubmit={(e) => {
         e.preventDefault()
         binding.onSubmit()
       }}
     >
-      <HStack gap="2">
-        <Input
-          type="search"
-          // Literal values, so Panda records both input sizes.
-          size={size === 'lg' ? 'lg' : 'sm'}
-          placeholder={placeholder}
-          aria-label={name}
-          value={binding.value}
-          onChange={(e) => binding.onChange(e.target.value)}
-          ref={binding.inputRef}
-        />
-        {size === 'lg' ? (
-          <Button type="submit" size="lg">
-            Search
-          </Button>
-        ) : null}
-      </HStack>
+      {size === 'md' ? (
+        <InputGroup
+          size="md"
+          startElement={<SearchIcon aria-hidden="true" className={decorative} />}
+          endElement={
+            clear && binding.value ? (
+              <IconButton
+                type="button"
+                variant="plain"
+                size="xs"
+                aria-label={clear.label}
+                onClick={() => {
+                  clear.onClear()
+                  own.current?.focus()
+                }}
+              >
+                <XIcon aria-hidden="true" />
+              </IconButton>
+            ) : undefined
+          }
+        >
+          {input}
+        </InputGroup>
+      ) : (
+        <HStack gap="2">
+          {input}
+          {size === 'lg' ? (
+            <Button type="submit" size="lg">
+              Search
+            </Button>
+          ) : null}
+        </HStack>
+      )}
     </styled.form>
   )
 }
