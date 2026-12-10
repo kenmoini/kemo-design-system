@@ -141,10 +141,10 @@ const teamSelect = (page: Page) => main(page).getByRole('combobox', { name: 'Tea
 const locationSelect = (page: Page) =>
   main(page).getByRole('combobox', { name: 'Location', exact: true })
 const COUNT = /^(\d+ open roles?|\d+ of \d+ roles?)$/
-/** The count as drawn under the search box, not its copy in the hidden status line. */
+/** The count as drawn above the search box, not its copy in the hidden status line. */
 const count = (page: Page) =>
   rolesSection(page).getByText(COUNT).and(page.locator(':not([role="status"])'))
-/** The selects' own labels, drawn under them. */
+/** The selects' own labels, drawn above them. */
 const teamLabel = (page: Page) => rolesSection(page).getByText('Team', { exact: true })
 const locationLabel = (page: Page) => rolesSection(page).getByText('Location', { exact: true })
 /** The count's hidden live copy. */
@@ -451,7 +451,7 @@ test.describe('the openings page', () => {
   })
 
   for (const width of [1440, 768]) {
-    test(`at ${width} each control has its label line under it, the three on one line in one look`, async ({
+    test(`at ${width} each control has its label line just above it, the three lines on one line in one look, the controls on one line`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 })
@@ -470,16 +470,20 @@ test.describe('the openings page', () => {
         [location, locationName],
       ] as const
       for (const [control, line] of pairs) {
-        // Just under its control, in its column.
-        expect(line.top).toBeGreaterThanOrEqual(control.bottom)
-        expect(line.top - control.bottom).toBeLessThan(16)
+        // Just above its control, in its column.
+        expect(line.bottom).toBeLessThanOrEqual(control.top)
+        expect(control.top - line.bottom).toBeLessThan(16)
         expect(line.left).toBeCloseTo(control.left, 0)
-        // The same gap under each control.
-        expect(line.top - control.bottom).toBeCloseTo(countLine.top - box.bottom, 0)
+        // The same gap above each control.
+        expect(control.top - line.bottom).toBeCloseTo(box.top - countLine.bottom, 0)
       }
-      // One line: the three tops are one.
+      // One line of labels, one row of controls of one height.
       expect(teamName.top).toBeCloseTo(countLine.top, 0)
       expect(locationName.top).toBeCloseTo(countLine.top, 0)
+      expect(team.top).toBeCloseTo(box.top, 0)
+      expect(location.top).toBeCloseTo(box.top, 0)
+      expect(team.height).toBeCloseTo(box.height, 0)
+      expect(location.height).toBeCloseTo(box.height, 0)
       // The count is drawn as the selects' labels are.
       const look = (target: Locator) =>
         target.evaluate((el) => {
@@ -492,7 +496,7 @@ test.describe('the openings page', () => {
     })
   }
 
-  test('at 375 the count sits under the search box and above the selects, each select’s label under it', async ({
+  test('at 375 the count sits above the search box, the search box above the two labels, each label above its select', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 800 })
@@ -505,57 +509,68 @@ test.describe('the openings page', () => {
       rect(teamLabel(page)),
       rect(locationLabel(page)),
     ])
-    expect(countLine.top).toBeGreaterThanOrEqual(box.bottom)
-    expect(countLine.top - box.bottom).toBeLessThan(16)
+    expect(countLine.bottom).toBeLessThanOrEqual(box.top)
+    expect(box.top - countLine.bottom).toBeLessThan(16)
     expect(countLine.left).toBeCloseTo(box.left, 0)
-    expect(countLine.bottom).toBeLessThanOrEqual(team.top)
-    expect(countLine.bottom).toBeLessThanOrEqual(location.top)
+    expect(box.bottom).toBeLessThanOrEqual(teamName.top)
+    expect(box.bottom).toBeLessThanOrEqual(locationName.top)
     for (const [control, line] of [
       [team, teamName],
       [location, locationName],
     ] as const) {
-      expect(line.top).toBeGreaterThanOrEqual(control.bottom)
-      expect(line.top - control.bottom).toBeCloseTo(countLine.top - box.bottom, 0)
+      expect(line.bottom).toBeLessThanOrEqual(control.top)
+      expect(control.top - line.bottom).toBeCloseTo(box.top - countLine.bottom, 0)
       expect(line.left).toBeCloseTo(control.left, 0)
     }
     expect(locationName.top).toBeCloseTo(teamName.top, 0)
   })
 
   for (const width of [1440, 375]) {
-    test(`at ${width} "Clear filters" ends the count’s line under the search box, and nothing moves when it comes`, async ({
+    test(`at ${width} "Clear filters" ends the count’s line above the search box, and nothing moves when it comes`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 })
       await openList(page)
-      // Measured from the search box's top: opening a select may scroll the page.
-      const [boxBefore, countBefore, teamNameBefore, headingBefore] = await Promise.all([
-        rect(search(page)),
-        rect(count(page)),
-        rect(teamLabel(page)),
-        rect(teamHeadings(page).first()),
-      ])
+      // Measured from the section's heading: opening a select may scroll the page.
+      const heading = rolesSection(page).getByRole('heading', { level: 2 })
+      const offsets = async () => {
+        const [top, box, team, countLine, firstGroup] = await Promise.all([
+          rect(heading).then((r) => r.top),
+          rect(search(page)),
+          rect(teamSelect(page)),
+          rect(count(page)),
+          rect(teamHeadings(page).first()),
+        ])
+        return {
+          box: box.top - top,
+          team: team.top - top,
+          count: countLine.top - top,
+          firstGroup: firstGroup.top - top,
+        }
+      }
+      const before = await offsets()
       await choose(page, teamSelect(page), 'Engineering')
       await expectCount(page, '3 of 8 roles')
       await expect(clearFilters(page)).toHaveCount(1)
-      const [box, team, countLine, clear, teamName, heading] = await Promise.all([
+      const [box, team, countLine, clear] = await Promise.all([
         rect(search(page)),
         rect(teamSelect(page)),
         rect(count(page)),
         rect(clearFilters(page)),
-        rect(teamLabel(page)),
-        rect(teamHeadings(page).first()),
       ])
       // On the count's line, after the count, its end the search box's end.
       expect(clear.top).toBeCloseTo(countLine.top, 0)
       expect(clear.left).toBeGreaterThan(countLine.right)
       expect(Math.abs(clear.right - box.right)).toBeLessThanOrEqual(1)
-      // Not under the selects: beside them from `md`, above them on a phone.
+      // Above the search box, and left of the Team column from `md`.
+      expect(clear.bottom).toBeLessThanOrEqual(box.top)
       if (width === 1440) expect(clear.right).toBeLessThanOrEqual(team.left)
-      else expect(clear.bottom).toBeLessThanOrEqual(team.top)
-      // The label lines and the list stay where they were.
-      expect(countLine.top - box.top).toBeCloseTo(countBefore.top - boxBefore.top, 0)
-      expect(teamName.top - box.top).toBeCloseTo(teamNameBefore.top - boxBefore.top, 0)
-      expect(heading.top - box.top).toBeCloseTo(headingBefore.top - boxBefore.top, 0)
+      // The label line, the controls and the list stay where they were.
+      const after = await offsets()
+      expect(after.count).toBeCloseTo(before.count, 0)
+      expect(after.box).toBeCloseTo(before.box, 0)
+      expect(after.team).toBeCloseTo(before.team, 0)
+      expect(after.firstGroup).toBeCloseTo(before.firstGroup, 0)
     })
   }
 

@@ -55,12 +55,11 @@ export interface FilterRowProps {
 }
 
 /**
- * The search box and the two selects, one height, each with a line under it: the count (and
- * "Clear filters" at its end) under the search box, each select's own label under the select. In
- * a row from `md`, the search box the widest; below `md` the search box and its line on a row of
- * their own above the selects side by side. The selects' labels come first in the DOM and are
- * drawn under (`labelBelow`); the column's gap is the select root's, so the three lines share one
- * top.
+ * The search box and the two selects, one height, each under a label line: the count (and "Clear
+ * filters" at its end) above the search box, each select's own label above the select. In a row
+ * from `md`, the search box the widest; below `md` the search box and its line on a row of their
+ * own above the selects side by side. The search column's gap is the select root's, so the three
+ * lines share one top and so do the three controls.
  */
 export function FilterRow({
   search,
@@ -86,8 +85,8 @@ export function FilterRow({
       gridTemplateColumns={{ base: '1fr 1fr', md: '1.3fr 1fr 1fr' }}
       columnGap="3"
       rowGap="4"
-      // The list starts 32px under the label lines: the first group's top margin (24px), or the
-      // empty result's (20px), collapses into this larger one.
+      // The list starts 32px under the controls: the first group's top margin (24px), or the empty
+      // result's (20px), collapses into this larger one.
       mb="8"
     >
       <styled.div
@@ -97,12 +96,6 @@ export function FilterRow({
         flexDirection="column"
         gap="1.5"
       >
-        <SearchField
-          size="md"
-          binding={search}
-          placeholder={labels.search}
-          clear={{ label: labels.clearSearch, onClear: onClearSearch }}
-        />
         {/* Drawn as the selects' labels are (Park's select label). Not a live region: the hidden
             status announces the count. */}
         <styled.div display="flex" alignItems="baseline" justifyContent="space-between" gap="3">
@@ -111,11 +104,16 @@ export function FilterRow({
           </styled.p>
           {clear}
         </styled.div>
+        <SearchField
+          size="md"
+          binding={search}
+          placeholder={labels.search}
+          clear={{ label: labels.clearSearch, onClear: onClearSearch }}
+        />
       </styled.div>
       <styled.div minW="0">
         <SelectField
           label={labels.team}
-          labelBelow
           options={teamOptions}
           value={team || ALL}
           onChange={(id) => onTeamChange(id === ALL ? '' : id)}
@@ -124,7 +122,6 @@ export function FilterRow({
       <styled.div minW="0">
         <SelectField
           label={labels.location}
-          labelBelow
           options={locationOptions}
           value={location || ALL}
           onChange={(id) => onLocationChange(id === ALL ? '' : id)}

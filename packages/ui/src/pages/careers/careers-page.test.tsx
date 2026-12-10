@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { css } from '../../../styled-system/css'
+import { SelectField } from '../../components/forms/form-fields'
 import { Hero } from '../../components/marketing'
 import { CareersPage } from './careers-page'
 import { careersLabels } from './content'
@@ -44,6 +45,17 @@ const rowTitles = () =>
     .queryAllByRole('link')
     .map((link) => link.textContent)
 const clearButtons = () => within(roles()).queryAllByRole('button', { name: 'Clear filters' })
+/** The classes a `SelectField`'s root and label get with no prop beyond the required ones. */
+function defaultSelectClasses() {
+  const { container, unmount } = render(
+    <SelectField label="x" options={[]} value="" onChange={() => {}} />,
+  )
+  const label = container.querySelector('label')!
+  const classes = { root: label.parentElement!.className, label: label.className }
+  unmount()
+  return classes
+}
+
 /** The hero: the child of the page's body (under `main`'s wrapper) that holds the `h1`. */
 function heroOf() {
   const hero = screen.getByRole('heading', { level: 1 }).closest<HTMLElement>('main > div > *')
@@ -67,7 +79,7 @@ function heroStackClass(align: 'center' | 'start') {
   return className
 }
 
-/** The visible count under the search box (the hidden status says the same and is left out). */
+/** The visible count above the search box (the hidden status says the same and is left out). */
 function countLine() {
   const lines = within(roles())
     .queryAllByText(/^(\d+ open roles?|\d+ of \d+ roles?)$/)
@@ -206,10 +218,9 @@ describe('CareersPage', () => {
     await waitFor(() => expect(locationSelect()).toHaveFocus())
   })
 
-  it('draws the selects’ labels, Team and Location, each its select’s own label and under it', () => {
+  it('draws the selects’ labels, Team and Location, above them as a select’s default label', () => {
+    const plain = defaultSelectClasses()
     renderPage()
-    // The page's one column-reversing class: the label comes first in the DOM, drawn under.
-    const reversed = css({ flexDirection: 'column-reverse' })
     for (const [name, select] of [
       ['Team', teamSelect()],
       ['Location', locationSelect()],
@@ -220,16 +231,19 @@ describe('CareersPage', () => {
       expect(label.className).not.toMatch(/\bsr_true\b/)
       expect(select).toHaveAccessibleName(name)
       expect(label.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      // The select's own root holds both, with the classes of a `SelectField` given no extra prop.
       expect(label.parentElement).toContainElement(select)
-      expect(label.parentElement).toHaveClass(reversed)
+      expect(label.className).toBe(plain.label)
+      expect(label.parentElement!.className).toBe(plain.root)
+      expect(label.parentElement).not.toHaveClass(css({ flexDirection: 'column-reverse' }))
     }
     // No label is drawn hidden in the row.
     expect(roles().querySelector('label.sr_true')).toBeNull()
   })
 
-  it('the count is the search box’s label line: directly after the search form, in the labels’ look', () => {
+  it('the count is the search box’s label line: directly before the search form, in the labels’ look', () => {
     renderPage()
-    const line = searchForm().nextElementSibling
+    const line = searchForm().previousElementSibling
     expect(line).not.toBeNull()
     expect(line).toContainElement(countLine())
     expect(countLine()).toHaveTextContent(/^8 open roles$/)
@@ -345,9 +359,9 @@ describe('CareersPage', () => {
     expect(count()).toBe('1 of 8 roles')
     const [clear, ...more] = clearButtons()
     expect(more).toHaveLength(0)
-    // It sits on the count's line, the one directly after the search form, after the count.
+    // It sits on the count's line, the one directly before the search form, after the count.
     expect(countLine()!.parentElement).toContainElement(clear!)
-    expect(searchForm().nextElementSibling).toBe(countLine()!.parentElement)
+    expect(searchForm().previousElementSibling).toBe(countLine()!.parentElement)
     expect(
       countLine()!.compareDocumentPosition(clear!) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
@@ -397,8 +411,8 @@ describe('CareersPage', () => {
     const [clear, ...more] = clearButtons()
     expect(more).toHaveLength(0)
     expect(title.parentElement).toContainElement(clear!)
-    // The count stays on its line under the search box, without a Clear filters of its own.
-    expect(searchForm().nextElementSibling).toBe(countLine()!.parentElement)
+    // The count stays on its line above the search box, without a Clear filters of its own.
+    expect(searchForm().previousElementSibling).toBe(countLine()!.parentElement)
     expect(countLine()!.parentElement).not.toContainElement(clear!)
     expect(within(countLine()!.parentElement!).queryAllByRole('button')).toHaveLength(0)
     await user.click(clear!)

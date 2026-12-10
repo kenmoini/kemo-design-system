@@ -512,9 +512,9 @@ the guide is `docs/careers-pages.md`, and the leftovers are known-issues rows C1
   (live on About since Phase 1). The preview's root layout hands Next each such entry
   (`InPageLinkHistory`). The library's in-page links stay plain anchors, and a Next host needs the same
   (the guides' Limits; the hand-over's own limits are C23).
-- **The filters' labels sit under their controls.** On 2026-12-09 the owner moved the selects' labels under
-  their controls (the select fields' new `labelBelow`) and the count under the search box as its label line,
-  with "Clear filters" at that line's end, replacing the approved playback's count row and hidden labels.
+- **The filters' labels sit above their controls.** On 2026-12-09 the owner replaced the approved playback's
+  count row and hidden labels with visible labels above the three filter controls, the count being the search
+  box's label line (with "Clear filters" at its end), after first trying the labels below the controls.
 - **Lessons for every later phase:**
   - Check a behaviour in a real browser before choosing its fix. Stripping the native `required` attribute
     looked like the fix for the early red border until a browser showed `type="email"` did the same; the

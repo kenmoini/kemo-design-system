@@ -2,7 +2,6 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { css } from '../../../styled-system/css'
 import { stubLayout } from '../../test/layout'
 import {
   FormFooter,
@@ -190,79 +189,6 @@ describe('SelectField and MultiSelectField', () => {
       )
       expect(screen.getByRole('combobox', { name: 'Teams' })).toBeInTheDocument()
       expect(screen.getByText('Teams', { selector: 'label' }).className).toMatch(/\bsr_true\b/)
-    })
-  })
-
-  describe('labelBelow', () => {
-    // The class that draws the root's column bottom to top, so the label shows under the control.
-    const reversed = css({ flexDirection: 'column-reverse' })
-    const rootOf = (container: HTMLElement) =>
-      container.querySelector<HTMLElement>('[data-scope="select"][data-part="root"]')!
-    // Generated ids differ between two renders; the markup and classes must not.
-    const markup = (el: HTMLElement) => el.innerHTML.replace(/_r_[0-9a-z]+_|:r[0-9a-z]+:/g, 'ID')
-    const renderField = (props: { labelBelow?: boolean; hideLabel?: boolean } = {}) =>
-      render(
-        <SelectField label="Team" {...props} options={roleOptions} value="" onChange={() => {}} />,
-      )
-
-    it('keeps the label first in the DOM and the control’s name, drawn and under it', () => {
-      const { container } = renderField({ labelBelow: true })
-      const trigger = screen.getByRole('combobox', { name: 'Team' })
-      const label = container.querySelector('label')!
-      expect(label).toHaveTextContent(/^Team$/)
-      expect(label.className).not.toMatch(/\bsr_true\b/)
-      expect(label.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-      // The root holds both; its column is drawn reversed, so the label shows under the control.
-      const root = rootOf(container)
-      expect(root).toContainElement(label)
-      expect(root).toContainElement(trigger)
-      expect(root).toHaveClass(reversed)
-    })
-
-    it('renders labelBelow={false} as the default, whose root is not reversed', () => {
-      const plain = renderField()
-      const defaultHtml = markup(plain.container)
-      expect(rootOf(plain.container)).not.toHaveClass(reversed)
-      plain.unmount()
-      const explicit = renderField({ labelBelow: false })
-      expect(markup(explicit.container)).toBe(defaultHtml)
-    })
-
-    it('gives way to hideLabel: the label is hidden and the root is not reversed', () => {
-      const hidden = renderField({ hideLabel: true })
-      const hiddenHtml = markup(hidden.container)
-      hidden.unmount()
-      const both = renderField({ hideLabel: true, labelBelow: true })
-      expect(markup(both.container)).toBe(hiddenHtml)
-      expect(rootOf(both.container)).not.toHaveClass(reversed)
-      expect(both.container.querySelector('label')?.className).toMatch(/\bsr_true\b/)
-      expect(screen.getByRole('combobox', { name: 'Team' })).toBeInTheDocument()
-    })
-
-    it('works through MultiSelectField, the helper and error after the label', () => {
-      const { container } = render(
-        <MultiSelectField
-          label="Teams"
-          labelBelow
-          options={roleOptions}
-          value={[]}
-          onChange={() => {}}
-          helper="Pick any number."
-          error="Pick one."
-        />,
-      )
-      const trigger = screen.getByRole('combobox', { name: 'Teams' })
-      expect(trigger).toHaveAccessibleDescription(/Pick any number\./)
-      const root = rootOf(container)
-      expect(root).toHaveClass(reversed)
-      // The messages are outside the reversed root and after it: drawn under the label.
-      for (const text of ['Pick any number.', 'Pick one.']) {
-        const message = screen.getByText(text)
-        expect(root).not.toContainElement(message)
-        expect(
-          root.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy()
-      }
     })
   })
 

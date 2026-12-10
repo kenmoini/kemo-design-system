@@ -19,9 +19,9 @@ Exports from `@kemo/ui`: `CareersPage`, `CareersJobPage`, `CareersApplyForm`, `f
 `CareersJob`, `CareersFilters`, `CareersLabels`, `CareersApplyLabels`, `CareersApplyInput` and
 `CareersApplyValues`. The family brought four shared pieces, `FileField`, `useFormSend`,
 `FormFailure` and `FormConfirmation` (the last three lifted from Contact's form, which now uses
-them), and three opt-in props on shared fields: `SearchField`'s `size="md"` with `clear`, and the
-select fields' `hideLabel` and `labelBelow` (the openings page uses `labelBelow`); see
-[Shared pieces](shared-pieces.md).
+them), and two opt-in props on shared fields, `SearchField`'s `size="md"` with `clear` and
+`SelectField`'s `hideLabel` (which the openings page no longer uses: its selects show their
+labels); see [Shared pieces](shared-pieces.md).
 
 All three components are client components: `careers-page.tsx`, `careers-job-page.tsx` and
 `careers-apply-form.tsx` start with `'use client'`.
@@ -62,7 +62,7 @@ The page, top to bottom:
 | 1   | Hero         | `hero`        | A night `Hero` aligned to the start: the eyebrow, the `h1` and the lede, then a solid `lg` button, "See 8 open roles" (`labels.heroAction`), a link to `#open-roles`. With stats it leaves room at its foot for the band                                                                           | Always; the button when there is a role to show |
 | 2   | Stats        | `stats`       | A `StatsBand` pulled up over the hero's foot, named by `stats.label` (visually hidden): four across from `md`, two below                                                                                                                                                                           | `stats.items` has one                           |
 | 3   | How we work  | `values`      | A `SectionHeading` (`values.title` as an `h2`, `values.description` under it) and a `FeatureGrid` of `values.items`: three across from `lg`, two from `md`, one below                                                                                                                              | `values.items` has one                          |
-| 4   | Open roles   | `roles`       | `roles.title` as an `h2`, then the filter row (the count under its search box) and the roles grouped by team (or the empty result). The section is a region named by its heading, with the id `open-roles`, focusable from script (the hero's link lands there, so the next Tab is the search box) | Always                                          |
+| 4   | Open roles   | `roles`       | `roles.title` as an `h2`, then the filter row (the count above its search box) and the roles grouped by team (or the empty result). The section is a region named by its heading, with the id `open-roles`, focusable from script (the hero's link lands there, so the next Tab is the search box) | Always                                          |
 | 5   | Closing band | `closing`     | A night `CtaBand`: `closing.title` as an `h2`, `closing.description` and a solid `md` button with `closing.action`                                                                                                                                                                                 | `closing` is given                              |
 
 An action's href in the closing band is a plain anchor when it starts with `mailto:`, `tel:`,
@@ -70,20 +70,20 @@ An action's href in the closing band is a plain anchor when it starts with `mail
 
 ### Open roles
 
-- **The filter row.** A search box and two selects, one height, each with a line under it. From
+- **The filter row.** A search box and two selects, one height, each under a label line. From
   `md` they share a row, the search box the widest (`1.3fr 1fr 1fr`); below `md` the search box and
   its line have a row of their own above the two selects side by side. The search box is
   `SearchField` at `size="md"`: a `role="search"` form and a `type="search"` input, both named by
   `labels.search` ("Search roles", also the placeholder), with a magnifier at the start and, while
   it holds text, a clear button (`labels.clearSearch`, "Clear search") that empties it, keeps focus
-  in it and commits at once. The selects are `SelectField`s with `labelBelow`: "Team" and
-  "Location" (`labels.team`, `labels.location`) are their labels, drawn under them, and name them
-  for assistive technology. Each lists "All teams" or "All locations" first, then `teams` or
-  `locations` in order. The three lines under the controls are one line, 6px under the controls,
-  in one look: the select label's (`sm`, medium weight, `fg.default`). The groups, or the empty
-  result, start 32px under that line.
-- **The count.** The line under the search box: "8 open roles" (`labels.count`) with nothing set,
-  "2 of 8 roles" (`labels.filteredCount`) when any filter is set. It is drawn as the selects'
+  in it and commits at once. The selects are `SelectField`s with their labels drawn above them, as
+  a `SelectField` draws them by default: "Team" and "Location" (`labels.team`, `labels.location`),
+  which also name them for assistive technology. Each lists "All teams" or "All locations" first,
+  then `teams` or `locations` in order. The three label lines are one line in one look, the select
+  label's (`sm`, medium weight, `fg.default`), each 6px above its control, and the three controls
+  share one top. The groups, or the empty result, start 32px under the controls.
+- **The count.** The label line above the search box: "8 open roles" (`labels.count`) with nothing
+  set, "2 of 8 roles" (`labels.filteredCount`) when any filter is set. It is drawn as the selects'
   labels are, but it is plain text and names nothing: the search box keeps `labels.search` as its
   name. A copy of it sits in a visually hidden `role="status"` region that is always there, so each
   new sentence is announced. The total counts the roles whose team names one of `teams`.
@@ -380,9 +380,9 @@ function. The validation messages belong to `careersApplySchema` and cannot be c
 | --------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
 | `search`        | "Search roles"                                                     | The search box's placeholder and accessible name  |
 | `clearSearch`   | "Clear search"                                                     | The search box's clear button                     |
-| `team`          | "Team"                                                             | The team select's label, drawn under it           |
+| `team`          | "Team"                                                             | The team select's label, drawn above it           |
 | `allTeams`      | "All teams"                                                        | The team select's first option                    |
-| `location`      | "Location"                                                         | The location select's label, drawn under it       |
+| `location`      | "Location"                                                         | The location select's label, drawn above it       |
 | `allLocations`  | "All locations"                                                    | The location select's first option                |
 | `clear`         | "Clear filters"                                                    | The count line's button and the empty result's    |
 | `heroAction`    | ``(n) => `See ${n} open roles` `` ("See 1 open role")              | The hero's button                                 |
