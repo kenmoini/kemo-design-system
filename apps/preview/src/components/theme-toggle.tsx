@@ -1,16 +1,18 @@
 'use client'
-import { Button } from '@kemo/ui'
-import { MoonIcon, SunIcon } from 'lucide-react'
+import { Switch } from '@kemo/ui'
 import { useTheme } from 'next-themes'
 import { useSyncExternalStore } from 'react'
 
 const subscribe = () => () => {}
 
+/**
+ * The preview's theme control: a switch named "Dark theme", on while the dark theme shows. The
+ * switch's own position says which theme is active, so its label never has to change.
+ */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
-  // The name stays "Dark theme" and aria-pressed carries the state; the icon shows it too.
   // False on the server and during hydration, true afterwards: next-themes only knows the theme
-  // on the client, so the first render must not depend on it.
+  // on the client, so the first render must not depend on it (the switch is drawn off until then).
   const mounted = useSyncExternalStore(
     subscribe,
     () => true,
@@ -19,15 +21,14 @@ export function ThemeToggle() {
   const dark = mounted && resolvedTheme === 'dark'
 
   return (
-    <Button
-      variant="outline"
-      size="sm"
+    <Switch.Root
       data-testid="theme-toggle"
-      aria-pressed={mounted ? dark : undefined}
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      checked={dark}
+      onCheckedChange={({ checked }) => setTheme(checked ? 'dark' : 'light')}
     >
-      {dark ? <MoonIcon aria-hidden /> : <SunIcon aria-hidden />}
-      Dark theme
-    </Button>
+      <Switch.HiddenInput />
+      <Switch.Control />
+      <Switch.Label>Dark theme</Switch.Label>
+    </Switch.Root>
   )
 }

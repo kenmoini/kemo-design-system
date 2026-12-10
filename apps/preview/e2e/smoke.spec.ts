@@ -85,22 +85,35 @@ test('dark mode restyles', async ({ page }) => {
   await expect.poll(background).not.toBe(before)
 })
 
-test('theme toggle exposes its state with aria-pressed', async ({ page }) => {
+test('the theme switch shows which theme is active and flips it', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/')
   await page.getByTestId('preview-panel-trigger').click()
-  const toggle = page.getByRole('button', { name: 'Dark theme' })
+  // Park's switch is a checkbox for assistive technology, named by its label.
+  const toggle = page.getByRole('checkbox', { name: 'Dark theme' })
+  const control = page.getByTestId('theme-toggle')
 
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(toggle).not.toBeChecked()
   await expect(page.locator('html')).not.toHaveClass(/dark/)
 
-  await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await control.click()
+  await expect(toggle).toBeChecked()
   await expect(page.locator('html')).toHaveClass(/dark/)
 
-  await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  // By keyboard too: Space on the focused switch.
+  await toggle.focus()
+  await page.keyboard.press('Space')
+  await expect(toggle).not.toBeChecked()
   await expect(page.locator('html')).not.toHaveClass(/dark/)
+})
+
+test('the theme switch opens on, in a dark system theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  await page.getByTestId('preview-panel-trigger').click()
+
+  await expect(page.getByRole('checkbox', { name: 'Dark theme' })).toBeChecked()
+  await expect(page.locator('html')).toHaveClass(/dark/)
 })
 
 test('panel navigates and closes', async ({ page }) => {
