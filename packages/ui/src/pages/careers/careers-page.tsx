@@ -173,25 +173,17 @@ export function CareersPage({
                 location={shown.location}
                 onTeamChange={(team) => change({ ...latest.current, team })}
                 onLocationChange={(location) => change({ ...latest.current, location })}
+                // The count is the search box's label line; the hidden status below announces it.
+                count={sentence}
+                clear={
+                  filtered && results.length > 0 ? (
+                    <ClearFilters onClick={clearAll} {...clearFocus}>
+                      {text.clear}
+                    </ClearFilters>
+                  ) : null
+                }
                 labels={text}
               />
-              {/* Not a live region: the hidden status below announces it. */}
-              <styled.div
-                display="flex"
-                alignItems="baseline"
-                justifyContent="space-between"
-                gap="3"
-                mt="4"
-              >
-                <styled.p m="0" textStyle="sm" color="fg.muted">
-                  {sentence}
-                </styled.p>
-                {filtered && results.length > 0 ? (
-                  <ClearFilters onClick={clearAll} {...clearFocus}>
-                    {text.clear}
-                  </ClearFilters>
-                ) : null}
-              </styled.div>
               {results.length === 0 ? (
                 <EmptyResult
                   title={text.emptyTitle}

@@ -357,7 +357,7 @@ export const families: GalleryFamily[] = [
         route: '/careers',
         fullPage: false,
         themes: ['light'],
-        note: 'Engineering chosen in the Team select: the count reads "3 of 8 roles", with "Clear filters" at the end of its row.',
+        note: 'Engineering chosen in the Team select: the count under the search box reads "3 of 8 roles", with "Clear filters" at the end of its line.',
         setup: async (page) => {
           const main = page.getByRole('main')
           await main.getByRole('combobox', { name: 'Team', exact: true }).click()

@@ -47,13 +47,20 @@ export interface FilterRowProps {
   location: string
   onTeamChange: (id: string) => void
   onLocationChange: (id: string) => void
+  /** The count's sentence, the search box's label line. */
+  count: ReactNode
+  /** Drawn at the end of the count's line: "Clear filters", or nothing. */
+  clear?: ReactNode
   labels: CareersLabels
 }
 
 /**
- * The search box and the two selects, one height: in a row from `md`, the search box the widest;
- * below `md` the search box on a row of its own above the selects side by side. The selects are
- * named by their hidden labels.
+ * The search box and the two selects, one height, each with a line under it: the count (and
+ * "Clear filters" at its end) under the search box, each select's own label under the select. In
+ * a row from `md`, the search box the widest; below `md` the search box and its line on a row of
+ * their own above the selects side by side. The selects' labels come first in the DOM and are
+ * drawn under (`labelBelow`); the column's gap is the select root's, so the three lines share one
+ * top.
  */
 export function FilterRow({
   search,
@@ -64,6 +71,8 @@ export function FilterRow({
   location,
   onTeamChange,
   onLocationChange,
+  count,
+  clear,
   labels,
 }: FilterRowProps) {
   const teamOptions = useMemo(() => withAll(labels.allTeams, teams), [labels.allTeams, teams])
@@ -75,20 +84,38 @@ export function FilterRow({
     <styled.div
       display="grid"
       gridTemplateColumns={{ base: '1fr 1fr', md: '1.3fr 1fr 1fr' }}
-      gap="3"
+      columnGap="3"
+      rowGap="4"
+      // The list starts 32px under the label lines: the first group's top margin (24px), or the
+      // empty result's (20px), collapses into this larger one.
+      mb="8"
     >
-      <styled.div gridColumn={{ base: '1 / -1', md: 'auto' }} minW="0">
+      <styled.div
+        gridColumn={{ base: '1 / -1', md: 'auto' }}
+        minW="0"
+        display="flex"
+        flexDirection="column"
+        gap="1.5"
+      >
         <SearchField
           size="md"
           binding={search}
           placeholder={labels.search}
           clear={{ label: labels.clearSearch, onClear: onClearSearch }}
         />
+        {/* Drawn as the selects' labels are (Park's select label). Not a live region: the hidden
+            status announces the count. */}
+        <styled.div display="flex" alignItems="baseline" justifyContent="space-between" gap="3">
+          <styled.p m="0" textStyle="sm" fontWeight="medium" color="fg.default">
+            {count}
+          </styled.p>
+          {clear}
+        </styled.div>
       </styled.div>
       <styled.div minW="0">
         <SelectField
           label={labels.team}
-          hideLabel
+          labelBelow
           options={teamOptions}
           value={team || ALL}
           onChange={(id) => onTeamChange(id === ALL ? '' : id)}
@@ -97,7 +124,7 @@ export function FilterRow({
       <styled.div minW="0">
         <SelectField
           label={labels.location}
-          hideLabel
+          labelBelow
           options={locationOptions}
           value={location || ALL}
           onChange={(id) => onLocationChange(id === ALL ? '' : id)}
@@ -110,7 +137,7 @@ export function FilterRow({
 /** A "Clear filters" button's focus handlers: the page watches which one has focus. */
 type FocusHandlers = Pick<ComponentProps<'button'>, 'onFocus' | 'onBlur'>
 
-/** "Clear filters" at the end of the count's row: a button drawn as a text link. */
+/** "Clear filters" at the end of the count's line: a button drawn as a text link. */
 export function ClearFilters({
   onClick,
   children,

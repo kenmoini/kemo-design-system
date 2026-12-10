@@ -339,6 +339,12 @@ interface SelectBaseProps {
    * whose selects say what they hold by their chosen option ("All teams").
    */
   hideLabel?: boolean
+  /**
+   * Draw the label under the control rather than above it, for a row of filters whose labels sit
+   * on one line beneath. The label stays first in the DOM and stays the control's label; helper and
+   * error text follow it. With `hideLabel` as well, `hideLabel` wins.
+   */
+  labelBelow?: boolean
   options: Option[]
   placeholder?: string
   helper?: ReactNode
@@ -372,12 +378,17 @@ function SelectionChips({ items, max }: { items: Option[]; max?: number }) {
 
 // The visually-hidden label: still the accessible name, and out of the layout, so no gap is left.
 const hiddenLabel = css({ srOnly: true })
+// The root stacks the label over the control (a flex column, the recipe's gap between them): drawn
+// bottom to top, the label shows under the control while the DOM keeps it first. The field's helper
+// and error text sit outside the root, after it, so they come under the label.
+const labelUnder = css({ flexDirection: 'column-reverse' })
 
 const SelectFieldInner = forwardRef<HTMLButtonElement, SelectFieldInnerProps>(
   function SelectFieldInner(
     {
       label,
       hideLabel,
+      labelBelow,
       options,
       value,
       onChange,
@@ -401,6 +412,7 @@ const SelectFieldInner = forwardRef<HTMLButtonElement, SelectFieldInnerProps>(
           onValueChange={(details) => onChange(details.value)}
           multiple={multiple}
           positioning={{ sameWidth: true }}
+          className={labelBelow && !hideLabel ? labelUnder : undefined}
         >
           <Select.Label className={hideLabel ? hiddenLabel : undefined}>
             {label}

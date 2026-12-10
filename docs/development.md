@@ -141,7 +141,7 @@ the Security note (also the topic control's description); that
 `?topic=security` opens on Security and `?topic=nope` on Sales; that the count shows from 1,800
 characters and Send refuses 2,001, keeping the text; that the bar stays pinned at the top after
 scrolling; and that a card differs between the light and the dark theme.
-`apps/preview/e2e/careers.spec.ts` (54 tests) checks the Careers pages. `/careers` and each of the
+`apps/preview/e2e/careers.spec.ts` (59 tests) checks the Careers pages. `/careers` and each of the
 eight roles' pages answer 200 with one `h1` (the role's title on a role's page) and no console
 error, and an unknown role answers 404; neither page scrolls sideways at 375 or 768px, each marks
 Careers as the one current Site link, and a card's background differs between the light and the dark
@@ -152,6 +152,13 @@ reaching the search box, and that a filter then keeps the hash, "All teams" agai
 the roles; that the overlay bar is clear over the hero and solid after it; that the stats band
 overlaps the hero's foot; that at 1440 the three filters are one row of one height with
 the search box the widest, and at 375 the search box sits above the two selects, all one height;
+that at 1440 and at 768 each control has its label line just under it and in its column (the count
+under the search box, "Team" and "Location" under their selects), with the same gap under each and
+the three lines on one top, in one look (the count's font size, weight, line height and colour are
+the selects' labels'), and at 375 the count sits under the search box and above the selects, each
+select's label under its select; that "Clear filters", at 1440 and at 375, sits on the count's line
+after the count, its right edge within a pixel of the search box's, beside the selects at 1440 and
+above them at 375, and that the label lines and the first team heading do not move when it appears;
 that a click on the magnifier focuses the search box; that a role's pay band is at the end of its
 row at 1440 and under its line at 375; that typing narrows the list key by key, keeping focus and
 every character, while the address follows (`?q=`) without a history entry; that each select narrows

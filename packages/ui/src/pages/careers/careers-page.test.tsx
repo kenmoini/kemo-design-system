@@ -32,6 +32,7 @@ function HostAnchor({ href, ...rest }: ComponentProps<'a'> & { href: string }) {
 
 const roles = () => screen.getByRole('region', { name: 'Open roles' })
 const search = () => screen.getByRole('searchbox', { name: 'Search roles' })
+const searchForm = () => screen.getByRole('search', { name: 'Search roles' })
 const teamSelect = () => screen.getByRole('combobox', { name: 'Team' })
 const locationSelect = () => screen.getByRole('combobox', { name: 'Location' })
 const groups = () =>
@@ -66,7 +67,7 @@ function heroStackClass(align: 'center' | 'start') {
   return className
 }
 
-/** The visible count under the filters (the hidden status says the same and is left out). */
+/** The visible count under the search box (the hidden status says the same and is left out). */
 function countLine() {
   const lines = within(roles())
     .queryAllByText(/^(\d+ open roles?|\d+ of \d+ roles?)$/)
@@ -205,6 +206,42 @@ describe('CareersPage', () => {
     await waitFor(() => expect(locationSelect()).toHaveFocus())
   })
 
+  it('draws the selects’ labels, Team and Location, each its select’s own label and under it', () => {
+    renderPage()
+    // The page's one column-reversing class: the label comes first in the DOM, drawn under.
+    const reversed = css({ flexDirection: 'column-reverse' })
+    for (const [name, select] of [
+      ['Team', teamSelect()],
+      ['Location', locationSelect()],
+    ] as const) {
+      const labels = within(roles()).getAllByText(name, { selector: 'label' })
+      expect(labels).toHaveLength(1)
+      const label = labels[0]!
+      expect(label.className).not.toMatch(/\bsr_true\b/)
+      expect(select).toHaveAccessibleName(name)
+      expect(label.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(label.parentElement).toContainElement(select)
+      expect(label.parentElement).toHaveClass(reversed)
+    }
+    // No label is drawn hidden in the row.
+    expect(roles().querySelector('label.sr_true')).toBeNull()
+  })
+
+  it('the count is the search box’s label line: directly after the search form, in the labels’ look', () => {
+    renderPage()
+    const line = searchForm().nextElementSibling
+    expect(line).not.toBeNull()
+    expect(line).toContainElement(countLine())
+    expect(countLine()).toHaveTextContent(/^8 open roles$/)
+    // The house label look (Park's select label): `sm`, medium weight, `fg.default`.
+    expect(countLine()).toHaveClass(
+      css({ textStyle: 'sm', fontWeight: 'medium', color: 'fg.default' }),
+    )
+    expect(countLine()!.className).not.toMatch(/\bc_fg\.muted\b/)
+    // The search column holds the search form and its line, nothing else.
+    expect(searchForm().parentElement!.children).toHaveLength(2)
+  })
+
   it('groups the roles under their teams in the teams’ order, each with its count', () => {
     const view = renderPage({ teams: [...testTeams, { id: 'legal', label: 'Legal' }] })
     // Legal has no roles: no group.
@@ -308,8 +345,12 @@ describe('CareersPage', () => {
     expect(count()).toBe('1 of 8 roles')
     const [clear, ...more] = clearButtons()
     expect(more).toHaveLength(0)
-    // It sits in the count's row.
+    // It sits on the count's line, the one directly after the search form, after the count.
     expect(countLine()!.parentElement).toContainElement(clear!)
+    expect(searchForm().nextElementSibling).toBe(countLine()!.parentElement)
+    expect(
+      countLine()!.compareDocumentPosition(clear!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     onFiltersChange.mockClear()
     await user.click(clear!)
     expect(onFiltersChange).toHaveBeenCalledTimes(1)
@@ -340,7 +381,7 @@ describe('CareersPage', () => {
     expect(onFiltersChange).toHaveBeenCalledWith({ q: '', team: 'product', location: '' })
   })
 
-  it('nothing matches: the dashed box offers the one Clear filters, and the count’s row has none', async () => {
+  it('nothing matches: the dashed box offers the one Clear filters, and the count’s line has none', async () => {
     const onFiltersChange = vi.fn()
     const { user } = renderPage({
       defaultFilters: { q: 'sales', location: 'africa' },
@@ -356,7 +397,10 @@ describe('CareersPage', () => {
     const [clear, ...more] = clearButtons()
     expect(more).toHaveLength(0)
     expect(title.parentElement).toContainElement(clear!)
+    // The count stays on its line under the search box, without a Clear filters of its own.
+    expect(searchForm().nextElementSibling).toBe(countLine()!.parentElement)
     expect(countLine()!.parentElement).not.toContainElement(clear!)
+    expect(within(countLine()!.parentElement!).queryAllByRole('button')).toHaveLength(0)
     await user.click(clear!)
     expect(onFiltersChange).toHaveBeenCalledTimes(1)
     expect(onFiltersChange).toHaveBeenCalledWith(none)
@@ -378,6 +422,8 @@ describe('CareersPage', () => {
     expect(within(heroOf()).queryAllByRole('link')).toHaveLength(0)
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(within(roles()).queryByText('Team', { selector: 'label' })).toBeNull()
+    expect(within(roles()).queryByText('Location', { selector: 'label' })).toBeNull()
     expect(count()).toBeNull()
     expect(clearButtons()).toHaveLength(0)
     expect(within(roles()).getByText('There are no open roles right now.')).toBeInTheDocument()

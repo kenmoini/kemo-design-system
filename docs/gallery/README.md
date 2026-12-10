@@ -229,7 +229,7 @@ The openings page under the overlay bar (the Nightfall hero, the stats band, how
 <td width="50%" valign="top"><a href="careers/job-phone.png"><img src="careers/job-phone.png" width="375" alt="A role: phone"></a><br><strong>A role: phone</strong> · <code>/careers/senior-platform-engineer</code><br>phone, 375×812</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="careers/filtered.png"><img src="careers/filtered.png" width="420" alt="Open roles: filtered"></a><br><strong>Open roles: filtered</strong> · <code>/careers</code><br>viewport only<br><em>Engineering chosen in the Team select: the count reads &quot;3 of 8 roles&quot;, with &quot;Clear filters&quot; at the end of its row.</em></td>
+<td width="50%" valign="top"><a href="careers/filtered.png"><img src="careers/filtered.png" width="420" alt="Open roles: filtered"></a><br><strong>Open roles: filtered</strong> · <code>/careers</code><br>viewport only<br><em>Engineering chosen in the Team select: the count under the search box reads &quot;3 of 8 roles&quot;, with &quot;Clear filters&quot; at the end of its line.</em></td>
 <td width="50%" valign="top"><a href="careers/empty.png"><img src="careers/empty.png" width="420" alt="Open roles: no match"></a><br><strong>Open roles: no match</strong> · <code>/careers?q=sales&amp;location=africa</code><br>viewport only<br><em>Opened at ?q=sales&amp;location=africa: nothing matches, and the dashed box offers the one &quot;Clear filters&quot;.</em></td>
 </tr>
 <tr>
