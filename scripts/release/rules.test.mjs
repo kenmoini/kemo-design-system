@@ -27,6 +27,7 @@ const GOOD = [
   'package/src/pages/about/about-page.tsx',
   'package/styled-system/css/index.d.ts',
   'package/styled-system/css/index.js',
+  'package/styled-system/types/index.d.ts',
 ]
 
 const MANIFEST = {
@@ -36,6 +37,13 @@ const MANIFEST = {
   dependencies: { 'react-hook-form': '^7.91.0' },
   devDependencies: { vitest: '^5.1.0' },
   peerDependencies: { '@pandacss/dev': '^2.5.0', react: '>=19' },
+  exports: {
+    '.': './src/index.ts',
+    './panda/*': './dist/panda/*',
+    './css': { types: './styled-system/css/index.d.ts', default: './styled-system/css/index.js' },
+    './css/*': { types: './styled-system/css/*.d.ts', default: './styled-system/css/*.js' },
+    './types': { types: './styled-system/types/index.d.ts' },
+  },
 }
 
 const LIB = { name: '@kenmoini/ui', version: '0.1.0' }
@@ -85,6 +93,60 @@ test('a directory entry is not a file (a tarball made by tar lists its folders)'
   )
 })
 
+test('an entry outside package/ or with a .. segment is a problem', () => {
+  assert.deepEqual(
+    tarballProblems(
+      [...GOOD, 'other/x.js', './package/y.js', 'package/../z.js', 'package/src/../../w.js'],
+      MANIFEST,
+      LIB,
+    ),
+    [
+      'an entry outside package/: other/x.js',
+      'an entry outside package/: ./package/y.js',
+      'an entry with a .. segment: package/../z.js',
+      'an entry with a .. segment: package/src/../../w.js',
+    ],
+  )
+})
+
+test('every export target without a wildcard must be in the tarball', () => {
+  // A target the required list does not name is reported with the export that points at it.
+  assert.deepEqual(
+    tarballProblems(
+      GOOD.filter((f) => f !== 'package/styled-system/css/index.d.ts'),
+      MANIFEST,
+      LIB,
+    ),
+    ['missing: package/styled-system/css/index.d.ts (exports["./css"]["types"])'],
+  )
+  assert.deepEqual(
+    tarballProblems(
+      GOOD.filter((f) => f !== 'package/styled-system/types/index.d.ts'),
+      MANIFEST,
+      LIB,
+    ),
+    ['missing: package/styled-system/types/index.d.ts (exports["./types"]["types"])'],
+  )
+  // A string export, and nested conditions.
+  const manifest = {
+    ...MANIFEST,
+    exports: { './a': './src/a.ts', './b': { import: { types: './b.d.ts', default: './b.js' } } },
+  }
+  assert.deepEqual(tarballProblems(GOOD, manifest, LIB), [
+    'missing: package/src/a.ts (exports["./a"])',
+    'missing: package/b.d.ts (exports["./b"]["import"]["types"])',
+    'missing: package/b.js (exports["./b"]["import"]["default"])',
+  ])
+  assert.deepEqual(tarballProblems(GOOD, { ...MANIFEST, exports: './lib.js' }, LIB), [
+    'missing: package/lib.js (exports)',
+  ])
+  // Wildcard targets are skipped, and so is a null (blocked) subpath.
+  assert.deepEqual(
+    tarballProblems(GOOD, { ...MANIFEST, exports: { './x/*': './x/*.js', './y': null } }, LIB),
+    [],
+  )
+})
+
 test('every test file is reported, not only the first', () => {
   const problems = tarballProblems(
     [...GOOD, 'package/src/a.test.ts', 'package/src/b.test.tsx'],
@@ -114,6 +176,7 @@ test('each required file is required', () => {
       MANIFEST,
       LIB,
     )
+    // Some are export targets too (src/index.ts, styled-system/css/index.js): still one problem.
     assert.deepEqual(problems, [`missing: ${file}`])
   }
 })
@@ -147,18 +210,36 @@ test('the two manifests must carry the same version', () => {
   ])
 })
 
-test('a workspace: range left in any dependency field is a problem', () => {
+test('a manifest without a version is a problem', () => {
+  const unversioned = { ...MANIFEST }
+  delete unversioned.version
+  assert.deepEqual(tarballProblems(GOOD, unversioned, LIB), ['package.json has no version'])
+  assert.deepEqual(tarballProblems(GOOD, MANIFEST, { name: LIB.name }), [
+    'dist/panda/lib.json has no version',
+  ])
+  assert.deepEqual(tarballProblems(GOOD, { ...MANIFEST, version: '' }, { ...LIB, version: '' }), [
+    'package.json has no version',
+    'dist/panda/lib.json has no version',
+  ])
+})
+
+test('a workspace:, file:, link: or catalog: range in any dependency field is a problem', () => {
   for (const field of [
     'dependencies',
     'devDependencies',
     'peerDependencies',
     'optionalDependencies',
   ]) {
-    const manifest = { ...MANIFEST, [field]: { ...MANIFEST[field], '@kemo/x': 'workspace:*' } }
-    assert.deepEqual(tarballProblems(GOOD, manifest, LIB), [
-      `package.json keeps a workspace range: ${field}["@kemo/x"] is "workspace:*"`,
-    ])
+    for (const range of ['workspace:*', 'file:../x', 'link:../x', 'catalog:', 'catalog:react19']) {
+      const manifest = { ...MANIFEST, [field]: { ...MANIFEST[field], '@kemo/x': range } }
+      assert.deepEqual(tarballProblems(GOOD, manifest, LIB), [
+        `package.json keeps a range only this workspace can resolve: ${field}["@kemo/x"] is "${range}"`,
+      ])
+    }
   }
+  // A registry range that merely mentions a protocol word is fine.
+  const fine = { ...MANIFEST, dependencies: { a: '^1.0.0', b: 'npm:@x/b@^2.0.0' } }
+  assert.deepEqual(tarballProblems(GOOD, fine, LIB), [])
 })
 
 test('a scripts.prepack left in the packed manifest is a problem', () => {
@@ -231,9 +312,7 @@ test('integrityOf is sha512- and the base64 SHA-512 of the bytes', () => {
 test('parseRegistryAnswer reads what npm view --json prints', () => {
   const integrity =
     'sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng=='
-  // Nothing at all, and npm 11's E404 for a missing version or a missing package: absent.
-  assert.equal(parseRegistryAnswer(''), null)
-  assert.equal(parseRegistryAnswer('  \n'), null)
+  // npm 11's E404 for a missing version or a missing package: absent.
   const e404 = (summary) =>
     JSON.stringify(
       { error: { code: 'E404', summary, detail: 'The requested resource …' } },
@@ -258,6 +337,16 @@ test('parseRegistryAnswer reads what npm view --json prints', () => {
   assert.deepEqual(parseRegistryAnswer(JSON.stringify({ name: 'x', dist: { shasum: 'x' } })), {
     integrity: undefined,
   })
+})
+
+test('parseRegistryAnswer refuses an empty answer: npm printed nothing, so nothing was checked', () => {
+  for (const empty of ['', '  \n', '\uFEFF', '\uFEFF \n', undefined, null]) {
+    assert.throws(
+      () => parseRegistryAnswer(empty),
+      /the registry's answer is empty/,
+      JSON.stringify(empty),
+    )
+  }
 })
 
 test('parseRegistryAnswer refuses any other error or answer instead of calling it absent', () => {

@@ -29,6 +29,9 @@ const DEPENDENCY_FIELDS = [
   'peerDependencies',
   'optionalDependencies',
 ]
+// Ranges that only this workspace can resolve: pnpm pack rewrites workspace: and catalog: ones, and a
+// file: or link: path points at a folder no consumer has.
+const LOCAL_RANGE = /^(?:workspace|catalog|file|link):/
 
 /** Why a packed file is test-only, or null when it belongs in the package. */
 function testKind(file) {
@@ -46,6 +49,24 @@ function testKind(file) {
 }
 
 /**
+ * Every file `exports` points at, with where it is named (`exports["./css"]["types"]`). A target
+ * with a `*` is a pattern and is skipped, and so is a null (blocked) subpath.
+ * @returns {[string, string][]}
+ */
+function exportTargets(value, where = 'exports', out = []) {
+  if (typeof value === 'string') {
+    if (!value.includes('*')) out.push([value, where])
+  } else if (Array.isArray(value)) {
+    value.forEach((entry, at) => exportTargets(entry, `${where}[${at}]`, out))
+  } else if (value && typeof value === 'object') {
+    for (const [key, entry] of Object.entries(value)) {
+      exportTargets(entry, `${where}[${JSON.stringify(key)}]`, out)
+    }
+  }
+  return out
+}
+
+/**
  * The problems in a packed tarball, from its file list (as `tar -tzf` prints it, with the `package/`
  * prefix), its `package/package.json` and its `package/dist/panda/lib.json` (null when absent). An
  * empty array means the tarball is good.
@@ -57,11 +78,32 @@ function testKind(file) {
 export function tarballProblems(paths, manifest, libManifest) {
   const problems = []
   for (const file of paths) {
-    const kind = testKind(file)
-    if (kind) problems.push(`${kind}: ${file}`)
+    if (!file.startsWith('package/')) {
+      problems.push(`an entry outside package/: ${file}`)
+    } else if (file.split('/').includes('..')) {
+      problems.push(`an entry with a .. segment: ${file}`)
+    } else {
+      const kind = testKind(file)
+      if (kind) problems.push(`${kind}: ${file}`)
+    }
   }
   const present = new Set(paths)
-  for (const file of REQUIRED_FILES) if (!present.has(file)) problems.push(`missing: ${file}`)
+  const missing = new Set()
+  for (const file of REQUIRED_FILES) {
+    if (!present.has(file)) {
+      problems.push(`missing: ${file}`)
+      missing.add(file)
+    }
+  }
+  // What the packed manifest's `exports` promises: a target the required list already reported
+  // missing is not reported again.
+  for (const [target, where] of exportTargets(manifest?.exports)) {
+    const file = `package/${target.replace(/^\.\//, '')}`
+    if (!present.has(file) && !missing.has(file)) {
+      problems.push(`missing: ${file} (${where})`)
+      missing.add(file)
+    }
+  }
 
   if (manifest?.name !== PACKAGE_NAME) {
     problems.push(`package.json names ${JSON.stringify(manifest?.name)}, not "${PACKAGE_NAME}"`)
@@ -71,7 +113,9 @@ export function tarballProblems(paths, manifest, libManifest) {
       `dist/panda/lib.json names ${JSON.stringify(libManifest?.name)}, not "${PACKAGE_NAME}"`,
     )
   }
-  if (manifest && libManifest && manifest.version !== libManifest.version) {
+  if (manifest && !manifest.version) problems.push('package.json has no version')
+  if (libManifest && !libManifest.version) problems.push('dist/panda/lib.json has no version')
+  if (manifest?.version && libManifest?.version && manifest.version !== libManifest.version) {
     problems.push(
       `package.json is version ${manifest.version} but dist/panda/lib.json is ${libManifest.version}`,
     )
@@ -86,9 +130,9 @@ export function tarballProblems(paths, manifest, libManifest) {
   }
   for (const field of DEPENDENCY_FIELDS) {
     for (const [name, range] of Object.entries(manifest?.[field] ?? {})) {
-      if (String(range).startsWith('workspace:')) {
+      if (LOCAL_RANGE.test(String(range))) {
         problems.push(
-          `package.json keeps a workspace range: ${field}[${JSON.stringify(name)}] is ${JSON.stringify(range)}`,
+          `package.json keeps a range only this workspace can resolve: ${field}[${JSON.stringify(name)}] is ${JSON.stringify(range)}`,
         )
       }
     }
@@ -146,16 +190,22 @@ export function integrityOf(bytes) {
 
 /**
  * What a registry holds for this version, read from what `npm view <name>@<version> --json` prints
- * on stdout: the version's document, its `dist` object (`… dist --json`) or its integrity string
- * (`… dist.integrity --json`). Nothing at all, or npm's E404 error (npm 11 answers E404 both for a
- * version the package lacks and for a package that does not exist), is absent: null. Any other
- * error, or anything else, throws: absent is what lets a publish go ahead, so it is never a guess.
+ * on stdout: the version's document (what the release workflow passes), its `dist` object
+ * (`… dist --json`) or its integrity string (`… dist.integrity --json`). npm's E404 error is
+ * absent: null (npm 11 answers E404 both for a version the package lacks and for a package that
+ * does not exist). Everything else throws, an empty answer included: npm printed nothing because it
+ * did not run, was stopped, or was asked for a field the version lacks. Absent is what lets a
+ * publish go ahead, so it is never a guess.
  * @param {string} answer
  * @returns {{ integrity?: string } | null}
  */
 export function parseRegistryAnswer(answer) {
   const text = String(answer ?? '').trim()
-  if (text === '') return null
+  if (text === '') {
+    throw new Error(
+      "the registry's answer is empty: npm printed nothing, so it did not run, was stopped, or was asked for a field the version lacks. Pass the whole version document (npm view <name>@<version> --json): npm answers E404 when the version or the package is absent",
+    )
+  }
   const shown = text.length > 200 ? `${text.slice(0, 200)}…` : text
   let value
   try {

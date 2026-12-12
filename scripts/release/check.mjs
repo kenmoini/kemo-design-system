@@ -33,8 +33,9 @@ const USAGE = `Usage:
   node scripts/release/check.mjs integrity <file.tgz>     prints the sha512- integrity string npm records for the file
   node scripts/release/check.mjs state <answer|-> <file.tgz>
       prints absent, same or different. <answer> is what \`npm view <name>@<version> --json\` printed
-      on stdout (or its dist object, or dist.integrity), passed as one argument, or - to read it from
-      stdin. Empty or an E404 error is absent; any other error exits 1.`
+      on stdout, passed as one argument, or - to read it from stdin. The release workflow passes that
+      whole version document, never a single field. npm's E404 error is absent; an empty answer
+      (npm printed nothing) and any other error exit 1.`
 
 /** The file list of a tarball, as `tar -tzf` prints it. */
 export function listTarball(file) {
@@ -160,7 +161,19 @@ function main(args) {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+/** Whether node was asked to run this file. Node runs a main module from its real path, so both
+ * sides are compared as real paths: through a symlinked checkout or a symlinked folder such as
+ * macOS's /tmp, a plain comparison would skip main() and exit 0 having checked nothing. */
+function isMain() {
+  if (!process.argv[1]) return false
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+
+if (isMain()) {
   try {
     if (!main(process.argv.slice(2))) process.exitCode = 1
   } catch (err) {

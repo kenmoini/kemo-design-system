@@ -65,11 +65,16 @@ network access.
 `packages/ui` into a temporary folder (the package's `prepack`, `panda codegen && panda lib`,
 regenerates `styled-system` and `dist/panda` first), then the tarball rules in
 `scripts/release/rules.mjs`. It fails on a test file, test set-up file or test fixture in the
-tarball; on a missing `package.json`, `README.md`, `LICENSE`, `src/index.ts`,
-`styled-system/css/index.js`, `dist/panda/lib.json`, `dist/panda/preset.mjs` or
-`dist/panda/buildinfo.json`; on a name other than `@kenmoini/ui` in `package.json` or in `lib.json`;
-on a version that differs between the two; and on a `scripts.prepack` or a `workspace:` range left
-in the packed `package.json`. It does not reach a registry, and it removes the temporary folder.
+tarball; on an entry outside `package/` or with a `..` segment; on a missing `package.json`,
+`README.md`, `LICENSE`, `src/index.ts`, `styled-system/css/index.js`, `dist/panda/lib.json`,
+`dist/panda/preset.mjs` or `dist/panda/buildinfo.json`, or a missing file that the packed
+`package.json`'s `exports` points at (targets with a `*` are skipped); on a name other than
+`@kenmoini/ui` in `package.json` or in `lib.json`; on a version missing from either, or different
+between the two; and on a `scripts.prepack` or a `workspace:`, `catalog:`, `file:` or `link:`
+range left in the packed `package.json`. It does not reach a registry, and it removes the temporary
+folder. The `test-` prefix is reserved for test fixtures: the package's `files`, Panda's `exclude`
+and the tarball rule all treat a module under `src` named `test-…` as one, so a real module with
+that name would leave both the tarball and the manifest while `pack-check` stays green.
 `check.mjs` also has the `tarball`, `tag`, `dist-tag`, `integrity` and `state` commands a release
 uses; `node scripts/release/check.mjs` with no command prints what each does.
 
