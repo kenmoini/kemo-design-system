@@ -572,11 +572,11 @@ test('earlierSends finds the sending jobs that succeeded in earlier attempts', (
     refuse: false,
   })
   assert.deepEqual(earlierSends([attempt({ github: 'success', npm: 'failure' })], true), {
-    sends: [{ attempt: 1, job: 'publish-github' }],
+    sends: [{ attempt: 1, job: 'publish-github', outcome: 'succeeded' }],
     refuse: true,
   })
   assert.deepEqual(earlierSends([attempt({ github: 'failure', npm: 'success' })], true), {
-    sends: [{ attempt: 1, job: 'stage-npm' }],
+    sends: [{ attempt: 1, job: 'stage-npm', outcome: 'succeeded' }],
     refuse: true,
   })
   // Attempt 1 sent, attempt 2's pack failed: attempt 3 still finds attempt 1's send.
@@ -587,24 +587,32 @@ test('earlierSends finds the sending jobs that succeeded in earlier attempts', (
     ),
     {
       sends: [
-        { attempt: 1, job: 'publish-github' },
-        { attempt: 1, job: 'stage-npm' },
+        { attempt: 1, job: 'publish-github', outcome: 'succeeded' },
+        { attempt: 1, job: 'stage-npm', outcome: 'succeeded' },
       ],
       refuse: true,
     },
   )
-  // A sending job that never completed cannot be told apart from one that sent.
+  // A sending job that never completed cannot be told apart from one that sent; its outcome says
+  // so instead of calling it a success.
   assert.deepEqual(earlierSends([jobList([job('stage-npm', null, 'in_progress')])], true), {
-    sends: [{ attempt: 1, job: 'stage-npm' }],
+    sends: [{ attempt: 1, job: 'stage-npm', outcome: 'did not complete (status: in_progress)' }],
     refuse: true,
   })
+  assert.deepEqual(
+    earlierSends([jobList([{ id: 1, name: 'publish-github', conclusion: null }])], true),
+    {
+      sends: [{ attempt: 1, job: 'publish-github', outcome: 'did not complete (status: none)' }],
+      refuse: true,
+    },
+  )
 })
 
 test('earlierSends never refuses a dry run: a manual run sends nothing', () => {
   assert.deepEqual(earlierSends([attempt({ github: 'success', npm: 'success' })], false), {
     sends: [
-      { attempt: 1, job: 'publish-github' },
-      { attempt: 1, job: 'stage-npm' },
+      { attempt: 1, job: 'publish-github', outcome: 'succeeded' },
+      { attempt: 1, job: 'stage-npm', outcome: 'succeeded' },
     ],
     refuse: false,
   })

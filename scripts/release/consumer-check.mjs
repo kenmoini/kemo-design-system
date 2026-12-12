@@ -23,7 +23,7 @@ const REPO = path.resolve(HERE, '../..')
 export const FIXTURE_DIR = path.join(HERE, 'fixture')
 // What installing or building in the fixture by hand would leave there: never copied, so the app
 // always installs afresh.
-const NOT_COPIED = new Set([
+export const NOT_COPIED = new Set([
   'node_modules',
   'pnpm-lock.yaml',
   'styled-system',
@@ -38,19 +38,22 @@ const USAGE = `Usage: node scripts/release/consumer-check.mjs [--keep] [<file.tg
   stylesheet, runs next typegen, tsc --noEmit and next build there. Needs the network. --keep
   leaves the folder after a pass; after a failure it is always left.`
 // Variables that carry a registry token or a workflow's credentials. No child needs one: the app
-// installs public packages, and nothing here publishes.
+// installs public packages, and nothing here publishes. GITHUB_PACKAGES_TOKEN is the one the
+// consuming guide has readers export for a user config's `${…}`; with it unset, pnpm 12.4 and npm 11
+// still install from npmjs.org without a warning.
 const CREDENTIALS = new Set([
   'NODE_AUTH_TOKEN',
   'NPM_TOKEN',
   'GITHUB_TOKEN',
   'GH_TOKEN',
+  'GITHUB_PACKAGES_TOKEN',
   'ACTIONS_ID_TOKEN_REQUEST_TOKEN',
   'ACTIONS_ID_TOKEN_REQUEST_URL',
   'ACTIONS_RUNTIME_TOKEN',
 ])
 // npm and pnpm read settings from npm_config_* and pnpm_config_* variables, a registry's
-// `_authToken` and `_auth` among them.
-const CONFIG_AUTH = /^p?npm_config_.*_auth/i
+// `_authToken`, `_auth` and `_password` among them.
+const CONFIG_AUTH = /^p?npm_config_.*_(?:auth|password)/i
 const SIGNAL_EXIT_CODES = { SIGHUP: 129, SIGINT: 130, SIGTERM: 143 }
 
 /**
@@ -81,8 +84,9 @@ export const STYLESHEET_RULES = [
 /**
  * The environment every command the check runs gets: this process's, without the variables that
  * carry a registry token or a workflow's credentials (`CREDENTIALS`, and any npm_config_* or
- * pnpm_config_* variable naming `_auth` or `_authToken`, in any case), and with Next.js's usage
- * reports off.
+ * pnpm_config_* variable naming `_auth`, `_authToken` or `_password`, in any case), and with
+ * Next.js's usage reports off. Registry credentials in the user's own config file (`~/.npmrc`) are
+ * not variables, and pnpm still reads them.
  * @param {Record<string, string | undefined>} env
  */
 export function childEnv(env) {
@@ -97,10 +101,21 @@ export function childEnv(env) {
  * prints: an installed version outside a range @kenmoini/ui declares (`bad`), or a non-optional
  * peer of it that is not installed (`missing`). A package's issues name the chain of packages that
  * leads to it in `parents`, the one declaring the peer last; other packages' issues are not this
- * check's to fail on.
+ * check's to fail on. A report without the app's own entry (`"."`) holding `bad` and `missing`
+ * objects throws: pnpm prints `{}` when the app has no lockfile (a global `lockfile: false`), and
+ * then no peer was checked at all.
  * @param {Record<string, { bad?: object, missing?: object }>} report keyed by project folder
  */
 export function libraryPeerProblems(report) {
+  const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+  const app = isObject(report) && Object.hasOwn(report, '.') ? report['.'] : undefined
+  if (!isObject(app) || !isObject(app.bad) || !isObject(app.missing)) {
+    const text = JSON.stringify(report) ?? String(report)
+    const shown = text.length > 200 ? `${text.slice(0, 200)}…` : text
+    throw new Error(
+      `pnpm peers check --json printed no report for the app (its "." entry with "bad" and "missing" objects), so the library's peer ranges were not checked: ${shown}`,
+    )
+  }
   const problems = []
   for (const project of Object.values(report ?? {})) {
     for (const [kind, issues] of [
@@ -385,7 +400,12 @@ async function main(args) {
       } catch {
         throw new StepFailure('pnpm peers check --json did not print JSON', report.output)
       }
-      const problems = libraryPeerProblems(parsed)
+      let problems
+      try {
+        problems = libraryPeerProblems(parsed)
+      } catch (err) {
+        throw new StepFailure(err.message, report.output)
+      }
       if (problems.length) {
         throw new StepFailure(
           `${problems.length} peer range(s) of ${PACKAGE_NAME} not met`,

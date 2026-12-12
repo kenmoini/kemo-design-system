@@ -97,7 +97,7 @@ long it took:
 
 | Step               | What a pass shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install`          | `pnpm install` from the npm registry resolves the tarball's dependencies and peers for an app that installs only the fixture's dependencies. The app has no lockfile, so it gets the newest versions its ranges allow, as a new consumer would; the step prints the Next.js, React, Panda and TypeScript versions it got. pnpm only warns when an installed version is outside a peer range, so the step then runs `pnpm peers check --json` and fails on any range `@kenmoini/ui` declares that the app does not meet, listing each; other packages' peer warnings do not fail it                                                                                                                                                                                                                                                                                                                                                                                      |
+| `install`          | `pnpm install` from the npm registry resolves the tarball's dependencies and peers for an app that installs only the fixture's dependencies. The app has no lockfile, so it gets the newest versions its ranges allow, as a new consumer would; the step prints the Next.js, React, Panda and TypeScript versions it got. pnpm only warns when an installed version is outside a peer range, so the step then runs `pnpm peers check --json` and fails on any range `@kenmoini/ui` declares that the app does not meet, listing each; other packages' peer warnings do not fail it. A report without the app's own entry (`"."`, with its `bad` and `missing` objects) fails it too: pnpm prints `{}` when the app has no lockfile (a global `lockfile: false`), and then no peer was checked                                                                                                                                                                           |
 | `panda codegen`    | Panda loads the design system from the installed package (`designSystem: '@kenmoini/ui'`) with no warning (`--max-warnings 0`). When Panda cannot use `dist/panda/buildinfo.json` (missing, unreadable, corrupt or of another schema version), or the app's class-name options differ from the library's, it warns and extracts the library's shipped source instead; here that warning fails the step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `panda cssgen`     | The same, for the stylesheet (`styled-system/styles.css`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `stylesheet`       | The stylesheet has a rule for `.button--size_2xl`, the button size the app's page passes and the library never does (Panda extracted the app's own code), and for `.bg-grad_status`, an atomic class only the library's `StatusLayout` uses (the library's own styles reached the app, from its build info or from the shipped source Panda falls back to; that the build info itself was used is what the two Panda steps' `--max-warnings 0` shows)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -110,19 +110,29 @@ The first failure stops the run and prints that step's output. Each command has 
 minutes for the pack, 10 for the install and for `tsc`, 15 for `next build`, 3 for each of the
 others), after which it is stopped with everything it started. Every command runs without the
 variables that carry a registry token or a workflow's credentials (`NODE_AUTH_TOKEN`, `NPM_TOKEN`,
-`GITHUB_TOKEN`, `GH_TOKEN`, the `ACTIONS_ID_TOKEN_REQUEST_*` pair, `ACTIONS_RUNTIME_TOKEN`, and any
-`npm_config_*` or `pnpm_config_*` setting of an `_auth` or `_authToken`) and with Next.js's
-telemetry off. A pass removes the temporary folder unless `--keep` is given; after a failure the
-folder is left and its path printed. The app's own `pnpm-workspace.yaml` makes it a workspace of
-its own, so it never joins this one, and it denies Panda's `@parcel/watcher` its build script:
-pnpm refuses to install while a dependency's build script is neither allowed nor denied. The
+`GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_PACKAGES_TOKEN`, the `ACTIONS_ID_TOKEN_REQUEST_*` pair,
+`ACTIONS_RUNTIME_TOKEN`, and any `npm_config_*` or `pnpm_config_*` setting of an `_auth`,
+`_authToken` or `_password`) and with Next.js's telemetry off. On a developer machine pnpm still
+reads the registry credentials in your own user configuration (`~/.npmrc`), which this does not
+cover. A `${GITHUB_PACKAGES_TOKEN}` there has no value to expand in the check's commands, and they
+still pass without a warning (pnpm 12.4.2, checked with a scratch user configuration). In CI
+neither the `consumer` job nor the release workflow's `pack` job gives `actions/setup-node` a
+`registry-url`, so neither writes a user configuration with a token. A pass removes the temporary
+folder unless `--keep` is given; after a failure the folder is left and its path printed. The
+app's own `pnpm-workspace.yaml` makes it a workspace of its own, so it never joins this one, and it
+denies Panda's `@parcel/watcher` its build script: pnpm refuses to install while a dependency's
+build script is neither allowed nor denied. The
 fixture's `dev`, `build` and `typecheck` scripts run `panda codegen` first; the check runs its own
 commands one step at a time instead. The install goes through pnpm's shared store, so a package
 downloaded once is not downloaded again. A run takes about two and a half minutes on a laptop,
 cold store or warm: most of it is the two type-checks of the library's source, by `tsc` and by
 `next build`, about 70 seconds each. `pnpm lint` checks `scripts/release/fixture` with the
 general JavaScript and TypeScript rules and `pnpm format:check` checks its formatting; it is not a
-workspace package and holds no tests, so `pnpm typecheck` and `pnpm test` do not reach it.
+workspace package and holds no tests, so `pnpm typecheck` and `pnpm test` do not reach it. Two
+tests in `scripts/release/consumer-check.test.mjs` hold it to the rest: its `@kenmoini/ui` range
+must be `^<major>.<minor>.0` of the library's version, and each of its files must be one of
+[Consuming](consuming.md)'s code blocks, line for line, with blank lines, indentation and comment
+lines (`//`, `#` or a whole `/* … */`) aside.
 
 The e2e suite loads every route (landing page, auth pages, component pages, dashboard, Access tabs,
 Deployments pages, FAQ, Blank page, blog pages and status pages) and fails on any console error or uncaught page error. It also checks the
@@ -369,12 +379,12 @@ branch push never starts it. Its jobs: `verify` (on a tag, the tagged commit is 
 names the package's version; then the check chain), `pack` (one `pnpm pack`, the tarball rules, the
 tarball's integrity recorded; on a later attempt of the run, a guard that fails before uploading when
 an earlier attempt's tarball holds other bytes or, with no earlier tarball left, when an earlier
-attempt's `publish-github` or `stage-npm` job succeeded on a tag push; the tarball uploaded as an
-artifact, then the full consumer check on a copy), `publish-github` (GitHub Packages), `stage-npm`
-(staged on npm, for the owner to approve) and, on a tag, `release` (the GitHub release). Its actions
-are pinned to the same SHAs as `ci.yml`'s, every checkout leaves no token in the git config, and it
-restores no cache. [Releasing](releasing.md) describes it, the one-time setup and how to cut,
-approve and retry a release.
+attempt's `publish-github` or `stage-npm` job succeeded, or did not complete, on a tag push; the
+tarball uploaded as an artifact, then the full consumer check on a copy), `publish-github` (GitHub
+Packages) and `stage-npm` (staged on npm, for the owner to approve), each with npm 11.19.1, and, on
+a tag, `release` (the GitHub release). Its actions are pinned to the same SHAs as `ci.yml`'s, every
+checkout leaves no token in the git config, and it restores no cache. [Releasing](releasing.md)
+describes it, the one-time setup and how to cut, approve and retry a release.
 
 ## GitHub Pages
 

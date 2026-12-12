@@ -374,14 +374,19 @@ export const SENDING_JOBS = ['publish-github', 'stage-npm']
  * uploaded one, or "Re-run all jobs" removed it) may pack and send anew. `answers` are what
  * `GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{n}/jobs?per_page=100` returned for each
  * earlier attempt, attempt 1 first. A sending job that succeeded, or never completed, in any of them
- * is a send: on a release (`release` true, a tag push) the attempt is refused, since what was sent
- * cannot be compared with a new pack. Success is the signal because a sending job succeeds only
- * when its registry has the version (it sent it, or found it already there); a job that failed sent
- * nothing, or its registry's own check catches what it did send. A dry run (`release` false) sends
- * nothing, so it is never refused. Only whole, well-formed answers count: a failed lookup throws.
+ * is a send (its `outcome` says which): on a release (`release` true, a tag push) the attempt is
+ * refused, since what was sent cannot be compared with a new pack. Success is the signal because a
+ * sending job succeeds only when its registry has the version (it sent it, or found it already
+ * there). A job that failed, was cancelled or timed out is not counted, yet it may have sent (the
+ * registry took the tarball, then the job failed or ran out of time): the attempt then goes on, and
+ * if its new pack differs, that registry's own check fails on the other bytes while the other
+ * registry can take the new ones. Only the owner's comparison before approving the staged npm
+ * version (Cutting a release in docs/releasing.md) catches that split before npm makes it
+ * installable. A dry run (`release` false) sends nothing, so it is never refused. Only whole,
+ * well-formed answers count: a failed lookup throws.
  * @param {string[]} answers
  * @param {boolean} release
- * @returns {{ sends: { attempt: number, job: string }[], refuse: boolean }}
+ * @returns {{ sends: { attempt: number, job: string, outcome: string }[], refuse: boolean }}
  */
 export function earlierSends(answers, release) {
   if (typeof release !== 'boolean') throw new Error('release must be true or false')
@@ -420,8 +425,11 @@ export function earlierSends(answers, release) {
         throw new Error(`attempt ${attempt} lists a job without a name: ${shown}`)
       }
       if (!SENDING_JOBS.includes(job.name)) continue
-      if (job.conclusion === 'success' || job.status !== 'completed') {
-        sends.push({ attempt, job: job.name })
+      if (job.status !== 'completed') {
+        const outcome = `did not complete (status: ${job.status ?? 'none'})`
+        sends.push({ attempt, job: job.name, outcome })
+      } else if (job.conclusion === 'success') {
+        sends.push({ attempt, job: job.name, outcome: 'succeeded' })
       }
     }
   })

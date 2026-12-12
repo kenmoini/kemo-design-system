@@ -319,6 +319,34 @@ test('earlier-sends prints none, notes a dry run, or refuses a release after an 
   assert.match(broken.stderr, /not a job list/)
 })
 
+test('earlier-sends names a sending job that never completed as such, not as a success', () => {
+  const unfinished = path.join(tmp, 'jobs-unfinished.json')
+  fs.writeFileSync(
+    unfinished,
+    JSON.stringify({
+      total_count: 2,
+      jobs: [
+        { id: 2, name: 'publish-github', status: 'completed', conclusion: 'success' },
+        { id: 3, name: 'stage-npm', status: 'in_progress', conclusion: null },
+      ],
+    }),
+  )
+  const refused = run(['earlier-sends', 'true', unfinished])
+  assert.equal(refused.status, 1)
+  assert.equal(refused.stdout, '')
+  assert.match(
+    refused.stderr,
+    /^attempt 1's publish-github succeeded, attempt 1's stage-npm did not complete \(status: in_progress\), so a registry may hold an earlier attempt's tarball/,
+  )
+
+  const dry = run(['earlier-sends', 'false', unfinished])
+  assert.equal(dry.status, 0, dry.stderr)
+  assert.equal(
+    dry.stdout,
+    "dry run: attempt 1's publish-github succeeded, attempt 1's stage-npm did not complete (status: in_progress), and a dry run sends nothing\n",
+  )
+})
+
 test('packedTarball finds the one tarball a pack wrote, and refuses none or two', () => {
   const dir = fs.mkdtempSync(path.join(tmp, 'packed-'))
   assert.throws(() => packedTarball(dir), /expected one tarball in .*, found 0/)

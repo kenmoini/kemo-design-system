@@ -16,7 +16,9 @@ npm install --save-dev @pandacss/dev @pandacss/preset-base @pandacss/preset-pand
 
 The peers are `react` and `react-dom` 19 or later, and `@pandacss/dev`, `@pandacss/preset-base` and
 `@pandacss/preset-panda` `^2.5.0`. The app's Panda config names the package as its design system
-(`designSystem: '@kenmoini/ui'`).
+(`designSystem: '@kenmoini/ui'`). These lines install the newest versions; the consuming guide below
+gives the ranges the package is checked with, among them `typescript` `~5.9.3` and `@types/node`
+`^24.19.2`.
 
 The main entry is TypeScript source for now (`"."` points at `src/index.ts`), not compiled
 JavaScript, so the app's bundler must transpile the package: in Next.js, with

@@ -31,6 +31,8 @@ defaults:
 
 env:
   PACKAGE: '@kenmoini/ui'
+  # The npm both registry jobs install and every local rehearsal of their steps used.
+  NPM_VERSION: 11.19.1
 
 jobs:
   # The tag, the version and the check chain CI runs, on the tagged commit.
@@ -87,7 +89,9 @@ jobs:
   # Packs the one tarball every later job sends, records its integrity and uploads it, then runs the
   # full consumer check against a copy. No write permission, no OIDC and no registry token: the
   # install and the consumer check's app run third-party code. `actions: read` is for the repack
-  # guard's lookup, the one step that is given the token.
+  # guard's lookup, the one step whose environment holds the job's token. That keeps it out of the
+  # other steps' environment only: every step runs on the same VM, as a user with passwordless sudo,
+  # so code the install or the consumer check runs could still reach the token the runner holds.
   pack:
     needs: verify
     runs-on: ubuntu-latest
@@ -155,7 +159,10 @@ jobs:
         run: |
           answer="$RUNNER_TEMP/earlier-artifacts.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=tarball&per_page=100" >"$answer"
-          id=$(node scripts/release/check.mjs earlier-artifact - <"$answer")
+          if ! id=$(node scripts/release/check.mjs earlier-artifact - <"$answer" 2>&1); then
+            echo "::error::$id: nothing is uploaded"
+            exit 1
+          fi
           if [ "$id" = none ]; then
             jobs=()
             for ((attempt = 1; attempt < GITHUB_RUN_ATTEMPT; attempt++)); do
@@ -232,6 +239,13 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
           registry-url: https://npm.pkg.github.com
+      # The npm stage-npm and every rehearsal use, not whichever npm the runner's cached Node
+      # bundles: installed without a token, before any step that runs npm. It comes from npmjs.org,
+      # since setup-node's line for GitHub Packages names the owner's scope only.
+      - name: Install npm ${{ env.NPM_VERSION }}
+        env:
+          NODE_AUTH_TOKEN: ''
+        run: npm install --global "npm@$NPM_VERSION"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: tarball
@@ -255,7 +269,10 @@ jobs:
           answer="$RUNNER_TEMP/registry-answer.json"
           viewed=0
           npm view "$PACKAGE@$VERSION" --json --registry "$REGISTRY" "--${PACKAGE%%/*}:registry=$REGISTRY" >"$answer" || viewed=$?
-          state=$(node scripts/release/check.mjs state - "$RUNNER_TEMP/release/$TARBALL" <"$answer")
+          if ! state=$(node scripts/release/check.mjs state - "$RUNNER_TEMP/release/$TARBALL" <"$answer" 2>&1); then
+            echo "::error::$REGISTRY's answer for $PACKAGE@$VERSION cannot be used, so nothing is sent (npm view exited $viewed): $state"
+            exit 1
+          fi
           if [ "$viewed" -ne 0 ] && [ "$state" != absent ]; then
             echo "::error::npm view exited $viewed, yet its answer reads as $state"
             exit 1
@@ -303,7 +320,6 @@ jobs:
       id-token: write
     env:
       REGISTRY: https://registry.npmjs.org
-      NPM_VERSION: 11.19.1
       VERSION: ${{ needs.verify.outputs.version }}
       DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
       TARBALL: ${{ needs.pack.outputs.tarball }}
@@ -350,7 +366,10 @@ jobs:
           answer="$RUNNER_TEMP/registry-answer.json"
           viewed=0
           npm view "$PACKAGE@$VERSION" --json --registry "$REGISTRY" "--${PACKAGE%%/*}:registry=$REGISTRY" >"$answer" || viewed=$?
-          state=$(node scripts/release/check.mjs state - "$RUNNER_TEMP/release/$TARBALL" <"$answer")
+          if ! state=$(node scripts/release/check.mjs state - "$RUNNER_TEMP/release/$TARBALL" <"$answer" 2>&1); then
+            echo "::error::$REGISTRY's answer for $PACKAGE@$VERSION cannot be used, so nothing is staged (npm view exited $viewed): $state"
+            exit 1
+          fi
           if [ "$viewed" -ne 0 ] && [ "$state" != absent ]; then
             echo "::error::npm view exited $viewed, yet its answer reads as $state"
             exit 1

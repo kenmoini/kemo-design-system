@@ -228,16 +228,16 @@ function main(args) {
         files.map((file) => fs.readFileSync(file, 'utf8')),
         release,
       )
-      const listed = sends.map(({ attempt, job }) => `attempt ${attempt}'s ${job}`).join(', ')
+      const listed = sends
+        .map(({ attempt, job, outcome }) => `attempt ${attempt}'s ${job} ${outcome}`)
+        .join(', ')
       if (refuse) {
         console.error(
-          `${listed} succeeded, so a registry may hold an earlier attempt's tarball, and this attempt (${files.length + 1}) has no earlier tarball to compare its pack with ("Re-run all jobs" removes it): it uploads and sends nothing. A re-run cannot finish this release; finish it by hand or release the next version (Retrying in docs/releasing.md)`,
+          `${listed}, so a registry may hold an earlier attempt's tarball, and this attempt (${files.length + 1}) has no earlier tarball to compare its pack with ("Re-run all jobs" removes it): it uploads and sends nothing. A re-run cannot finish this release; finish it by hand or release the next version (Retrying in docs/releasing.md)`,
         )
         return false
       }
-      console.log(
-        sends.length ? `dry run: ${listed} succeeded, and a dry run sends nothing` : 'none',
-      )
+      console.log(sends.length ? `dry run: ${listed}, and a dry run sends nothing` : 'none')
       return true
     }
     case 'earlier-artifact': {

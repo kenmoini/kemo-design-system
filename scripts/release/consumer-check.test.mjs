@@ -7,6 +7,7 @@ import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
   FIXTURE_DIR,
+  NOT_COPIED,
   STYLESHEET_RULES,
   childEnv,
   fixtureManifest,
@@ -71,6 +72,83 @@ test("the fixture installs every peer the library declares, at this workspace's 
   }
 })
 
+test("the fixture's @kenmoini/ui range is ^<major>.<minor>.0 of the library's version", () => {
+  // The consuming guide repeats this range. Under 0.x, ^0.1.0 excludes 0.2.0, so a range left
+  // behind by a minor bump would have an app that follows the guide install the older minor.
+  const { version } = readJson(path.join(REPO, 'packages/ui/package.json'))
+  const [major, minor] = version.split('.')
+  const fixture = readJson(path.join(FIXTURE_DIR, 'package.json'))
+  assert.equal(
+    fixture.dependencies['@kenmoini/ui'],
+    `^${major}.${minor}.0`,
+    `packages/ui is at ${version}: set "@kenmoini/ui" to "^${major}.${minor}.0" in scripts/release/fixture/package.json and in docs/consuming.md's package.json`,
+  )
+})
+
+// A file's lines as the comparison below sees them: each line trimmed (indentation and trailing
+// spaces aside), with blank lines and comment lines left out. A comment line is one that starts
+// with `//` or `#`, or one that is a whole `/* … */` comment; the fixture's copies carry comments
+// about the check, and the guide's blocks name their file in one.
+const codeLines = (text) =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !/^(?:\/\/|#)/.test(line) && !/^\/\*.*\*\/$/.test(line))
+
+/** The contents of each fenced code block of a Markdown file, an indented fence included. */
+function fencedBlocks(markdown) {
+  const blocks = []
+  let block = null
+  for (const line of markdown.split('\n')) {
+    if (/^\s*```/.test(line)) {
+      if (block) {
+        blocks.push(block.join('\n'))
+        block = null
+      } else {
+        block = []
+      }
+    } else if (block) {
+      block.push(line)
+    }
+  }
+  return blocks
+}
+
+/** Every file of the fixture, as the check copies it, relative to the fixture's folder. */
+function fixtureFiles(dir = FIXTURE_DIR) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (NOT_COPIED.has(entry.name)) return []
+    const at = path.join(dir, entry.name)
+    return entry.isDirectory() ? fixtureFiles(at) : [path.relative(FIXTURE_DIR, at)]
+  })
+}
+
+test('every file of the fixture is shown whole in docs/consuming.md', () => {
+  // The guide says the fixture is its app, file for file: each file must be one of its code
+  // blocks, line for line, comments, blank lines and indentation aside (codeLines).
+  const blocks = fencedBlocks(fs.readFileSync(path.join(REPO, 'docs/consuming.md'), 'utf8')).map(
+    codeLines,
+  )
+  const files = fixtureFiles()
+  assert.ok(files.includes('package.json'), `the fixture's files: ${files.join(', ')}`)
+  for (const file of files) {
+    const lines = codeLines(fs.readFileSync(path.join(FIXTURE_DIR, file), 'utf8'))
+    if (blocks.some((block) => JSON.stringify(block) === JSON.stringify(lines))) continue
+    // No block matches: compare with the one that shares the most lines, to show the difference.
+    const nearest = blocks.reduce((best, block) =>
+      block.filter((line) => lines.includes(line)).length >
+      best.filter((line) => lines.includes(line)).length
+        ? block
+        : best,
+    )
+    assert.deepEqual(
+      nearest,
+      lines,
+      `scripts/release/fixture/${file} is not shown whole in docs/consuming.md (its nearest block is compared)`,
+    )
+  }
+})
+
 test("the fixture's scripts run panda codegen first, without pre-hooks", () => {
   const { scripts } = readJson(path.join(FIXTURE_DIR, 'package.json'))
   for (const name of ['dev', 'build', 'typecheck']) {
@@ -95,10 +173,18 @@ test('every child gets the environment without registry and workflow credentials
     ACTIONS_ID_TOKEN_REQUEST_URL: 'https://example.invalid/token',
     ACTIONS_RUNTIME_TOKEN: 'secret',
     github_token: 'secret',
+    // The variable the consuming and releasing guides have readers export for GitHub Packages.
+    GITHUB_PACKAGES_TOKEN: 'secret',
+    github_packages_token: 'secret',
     'npm_config_//registry.npmjs.org/:_authToken': 'secret',
     'NPM_CONFIG_//npm.pkg.github.com/:_AUTHTOKEN': 'secret',
     npm_config__auth: 'secret',
     'pnpm_config_//npm.pkg.github.com/:_authToken': 'secret',
+    'npm_config_//npm.pkg.github.com/:_password': 'secret',
+    'NPM_CONFIG_//registry.npmjs.org/:_PASSWORD': 'secret',
+    npm_config__password: 'secret',
+    'pnpm_config_//npm.pkg.github.com/:_password': 'secret',
+    npm_config_username: 'someone',
     npm_config_registry: 'https://registry.npmjs.org/',
     npm_config_store_dir: '/store',
     pnpm_config_store_dir: '/store',
@@ -108,6 +194,7 @@ test('every child gets the environment without registry and workflow credentials
     PATH: '/usr/bin',
     HOME: '/home/someone',
     CI: 'true',
+    npm_config_username: 'someone',
     npm_config_registry: 'https://registry.npmjs.org/',
     npm_config_store_dir: '/store',
     pnpm_config_store_dir: '/store',
@@ -168,19 +255,57 @@ test("an unmet or missing peer range of the library is a problem; another packag
   )
 })
 
-test('a timeout stops the command and everything it started', async () => {
-  // A child that starts a grandchild, prints its pid and waits; both outlive the time limit.
+test("a peers report without the app's entry, with its bad and missing objects, is refused", () => {
+  // `{}` is what pnpm 12.4 prints when the app has no lockfile (a global `lockfile: false`): no
+  // peer was checked, so it must not read as none unmet.
+  for (const report of [
+    {},
+    null,
+    undefined,
+    [],
+    'x',
+    { '.': null },
+    { '.': {} },
+    { '.': { bad: {} } },
+    { '.': { missing: {} } },
+    { '.': { bad: [], missing: {} } },
+    { '.': { bad: {}, missing: null } },
+    { 'packages/app': { bad: {}, missing: {} } },
+  ]) {
+    assert.throws(
+      () => libraryPeerProblems(report),
+      /^Error: pnpm peers check --json printed no report for the app \(its "\." entry with "bad" and "missing" objects\), so the library's peer ranges were not checked/,
+      JSON.stringify(report),
+    )
+  }
+})
+
+test('a timeout stops the command and everything it started', { timeout: 15_000 }, async (t) => {
+  // A child that starts a grandchild, prints its pid and waits. Both outlive the time limit, and
+  // both end by themselves after 20 seconds, so even a run cut short leaves nothing behind for long.
   const script = [
     "const { spawn } = require('node:child_process')",
-    "const grandchild = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })",
+    "const grandchild = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20_000)'], { stdio: 'ignore' })",
     'console.log(grandchild.pid)',
-    'setInterval(() => {}, 1000)',
+    'setTimeout(() => {}, 20_000)',
   ].join('\n')
+  // runCommand starts the child as a process group's leader: whatever the assertions below find,
+  // the group is stopped when the test ends.
+  let group
+  t.after(() => {
+    if (!group) return
+    try {
+      process.kill(-group, 'SIGKILL')
+    } catch {
+      // Already gone, as it should be.
+    }
+  })
   const result = await runCommand(process.execPath, ['-e', script], {
     cwd: os.tmpdir(),
     env: process.env,
     timeout: 800,
   })
+  group = result.pid
   assert.equal(result.timedOut, true)
   const grandchild = Number(result.output.trim())
   assert.ok(grandchild > 0, result.output)

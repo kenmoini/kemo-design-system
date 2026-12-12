@@ -8,13 +8,16 @@ bundler, is planned as a later piece of work.
 
 The path this guide describes is a Next.js app with Panda, and it is checked: the app in
 `scripts/release/fixture` is this guide's app, and every file of it is shown below (the fixture's
-copies add comments about the check). The consumer check (`make release-check`, CI's `consumer` job
-and the release workflow) installs the packed tarball into a copy of it outside the repository, then
-runs `panda codegen`, `panda cssgen`, `next typegen`, `tsc` and `next build` there (see Testing in
-[Development](development.md)). Two steps here are not in the fixture, which installs a local
-tarball and loads no font: the GitHub Packages configuration and the font. The check installs the
-newest versions the fixture's ranges allow; on 2026-12-11 that was Next.js 16.5.1, Panda 2.7.0 and
-TypeScript 5.9.3, with pnpm 12.4. The steps use pnpm, as the check does; npm and Yarn are not checked.
+copies add comments about the check). A test holds each file to its block here, line for line,
+with blank lines, indentation and comments aside, and the `@kenmoini/ui` range to the package's
+version (`scripts/release/consumer-check.test.mjs`). The consumer check (`make release-check`,
+CI's `consumer` job and the release workflow) installs the packed tarball into a copy of it outside
+the repository, then runs `panda codegen`, `panda cssgen`, `next typegen`, `tsc` and `next build`
+there (see Testing in [Development](development.md)). Two steps here are not in the fixture, which
+installs a local tarball and loads no font: the GitHub Packages configuration and the font. The
+check installs the newest versions the fixture's ranges allow; on 2026-12-11 that was Next.js
+16.5.1, Panda 2.7.0 and TypeScript 5.9.3, with pnpm 12.4. The steps use pnpm, as the check does;
+npm and Yarn are not checked.
 
 ## 1. Install
 
