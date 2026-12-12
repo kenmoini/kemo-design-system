@@ -95,7 +95,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@ark-ui/react": "^5.40.0",
+    "@ark-ui/react": "^5.40.1",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
     "@codemirror/lang-yaml": "^6.1.3",
