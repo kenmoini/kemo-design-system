@@ -1,29 +1,29 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: 'github-actions'
+    directory: '/'
     schedule:
-      interval: "daily"
+      interval: 'daily'
     open-pull-requests-limit: 50
 
   # General
 
-  - package-ecosystem: "npm"
-    directory: "/apps/preview"
+  - package-ecosystem: 'npm'
+    directory: '/apps/preview'
     schedule:
-      interval: "daily"
+      interval: 'daily'
     open-pull-requests-limit: 50
 
-  - package-ecosystem: "npm"
-    directory: "/packages/ui"
+  - package-ecosystem: 'npm'
+    directory: '/packages/ui'
     schedule:
-      interval: "daily"
+      interval: 'daily'
     open-pull-requests-limit: 50
 
   # Docker updates
 
-  - package-ecosystem: "docker"
-    directory: "/"
+  - package-ecosystem: 'docker'
+    directory: '/'
     schedule:
-      interval: "daily"
+      interval: 'daily'
     open-pull-requests-limit: 50
