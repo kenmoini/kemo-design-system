@@ -226,10 +226,12 @@ const chrome = (now: string, viewer?: ForumUser): ForumChromeProps => ({
 `title` is the Boards `h1`, with `description` under it; the Discussions front page uses it as a
 visually hidden `h1`, and Q&A's hero says "Ask the community". `memberCount` fills the third Boards
 stat. `nav` lists the top bar's links (shown from `md`), `section` follows the brand ("Community" by
-default; hidden below `sm`), `footer` fills the left of the footer row and `year` pins its year in a
-statically generated page. `navigate(href)` takes the top bar's search to `searchHref(query)` on the
-pages without results of their own (the topic and composer pages); without it the browser loads the
-address. A Next.js host passes the router's `push`:
+default; hidden below `sm`), `signInHref` adds a "Sign in" button to the top bar from `sm` and to
+the foot of the phone menu (below `sm` the bar holds only the brand, the primary action and the menu
+button, so "New discussion" and "Ask a question" fit 375px), `footer` fills the left of the footer
+row and `year` pins its year in a statically generated page. `navigate(href)` takes the top bar's
+search to `searchHref(query)` on the pages without results of their own (the topic and composer
+pages); without it the browser loads the address. A Next.js host passes the router's `push`:
 
 ```tsx
 const router = useRouter()

@@ -99,10 +99,20 @@ export function ForumLayout({
       footer={footer}
       year={year}
       linkComponent={linkComponent}
+      // Below `sm` Sign in is in the phone menu's foot, and the bar holds the brand, the primary
+      // action and the menu button. With Sign in there too, "New discussion" and "Ask a question"
+      // made the row wider than a 375px bar, which only its padding hid (and not where glyphs are
+      // wider, as on Linux).
       actions={
         <>
           {signInHref ? (
-            <LinkButton href={signInHref} linkComponent={linkComponent} variant="outline" size="sm">
+            <LinkButton
+              href={signInHref}
+              linkComponent={linkComponent}
+              variant="outline"
+              size="sm"
+              hideBelow="sm"
+            >
               Sign in
             </LinkButton>
           ) : null}
@@ -116,6 +126,13 @@ export function ForumLayout({
             </LinkButton>
           )}
         </>
+      }
+      menuActions={
+        signInHref ? (
+          <LinkButton href={signInHref} linkComponent={linkComponent} variant="outline">
+            Sign in
+          </LinkButton>
+        ) : undefined
       }
     >
       {children}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { hydrated } from './helpers'
+import { barOverhang, hydrated } from './helpers'
 
 const SAMPLE = 'Schema browser shows no CRD fields after 4.2'
 const THREAD = 'schema-browser-crd'
@@ -107,6 +107,8 @@ test.describe('forum routes', () => {
       await hydrated(page)
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+      // Inside its padding, not only inside the viewport: wider glyphs must not tip it over.
+      expect(await barOverhang(page)).toBe(0)
     })
   }
 

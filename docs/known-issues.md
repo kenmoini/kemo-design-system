@@ -134,6 +134,7 @@ stay as the record. Dates are the phase that left the item.
 | F16 | Boards `replyFrom` flag lingers if a host resolves `onReply` without appending the post               | Document | Host contract: resolve means the post was added                                                 |
 | F22 | Time helpers do not guard an invalid ISO string                                                       | Document | Typed content; hosts pass ISO strings                                                           |
 | F23 | The Q&A answer cell's "answers" label uses a raw 0.625rem size (the theme has no `2xs` text style)    | Document | `text-styles.ts` is a synced Park file; a `2xs` style would need a port transform               |
+| F24 | From `md` (768px) to about 900px the Discussions top bar is wider than the screen (122px at 768)      | Fix      | Brand, section, two links, search, Sign in and primary all show from `md` and need about 920px  |
 
 ## Deployments pages, YamlEditor and SchemaBrowser (2026-11-12)
 

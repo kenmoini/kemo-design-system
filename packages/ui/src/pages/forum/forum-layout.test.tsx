@@ -64,16 +64,20 @@ describe('ForumLayout', () => {
         .map((link) => link.textContent),
     ).toEqual(['Boards', 'Docs'])
     expect(nav).toHaveClass('d_none', 'md:d_flex')
-    // Sign in and the primary action show at every width, as before.
+    // The primary action shows at every width; Sign in from `sm` (below it, in the menu's foot).
     expect(banner.querySelector('[data-actions-from]')).toBeNull()
+    const signIn = within(banner).getByRole('link', { name: 'Sign in' })
+    expect(signIn).toHaveClass('show_sm')
+    const primary = within(banner).getByRole('link', { name: 'New topic' })
+    expect(primary.className).not.toMatch(/\b(show|hide)_/)
     const menu = within(banner).getByRole('button', { name: 'Open menu' })
     expect(menu).toHaveClass('hide_md')
     const order = [
       within(banner).getByRole('link', { name: /Kemo/ }),
       nav,
       within(banner).getByRole('searchbox'),
-      within(banner).getByRole('link', { name: 'Sign in' }),
-      within(banner).getByRole('link', { name: 'New topic' }),
+      signIn,
+      primary,
       menu,
     ]
     order.slice(1).forEach((node, i) => {
@@ -94,6 +98,26 @@ describe('ForumLayout', () => {
     unmount()
     renderLayout({ signInHref: '/login' })
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+  })
+
+  // On a phone the bar holds the brand, the primary action and the menu button; with Sign in too,
+  // the longer labels ("New discussion", "Ask a question") filled 375px only by reaching into the
+  // bar's padding, and past the screen's edge where glyphs are wider.
+  it('repeats Sign in in the phone menu, whose foot has nothing without signInHref', async () => {
+    const user = userEvent.setup()
+    const nav = [{ label: 'Boards', href: '/forum', current: true }]
+    const { unmount } = renderLayout({ nav, signInHref: '/login', variant: 'discussions' })
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    let dialog = await screen.findByRole('dialog', { name: 'Menu' })
+    expect(within(dialog).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+    // The primary action stays in the bar, not in the menu.
+    expect(within(dialog).queryByRole('link', { name: 'New discussion' })).toBeNull()
+    unmount()
+
+    renderLayout({ nav })
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    dialog = await screen.findByRole('dialog', { name: 'Menu' })
+    expect(within(dialog).queryByRole('link', { name: 'Sign in' })).toBeNull()
   })
 
   it.each([

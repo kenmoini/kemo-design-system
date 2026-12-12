@@ -157,9 +157,13 @@ a long comment, the empty state, the Magazine post's centred reading column, the
 section, its rail resting above Copy link at the end of the post, and at 375px its rail and a Tab
 order that runs down the page, Copy link and dark mode. The forum suite
 (`apps/preview/e2e/forum.spec.ts`) covers the twelve forum pages, their filters, search, paging,
-replies, reactions, votes, accept, follow, comments, topic creation, the failure path and 375px. It
-runs against a built preview, so build first (`make e2e` does). Playwright serves it itself on port
-3100 (`next start -p 3100`) and never reuses a running server, so a `next dev` on 3000 is left alone.
+replies, reactions, votes, accept, follow, comments, topic creation, the failure path and 375px: no
+sideways scroll, and the top bar's items inside its padding (`barOverhang`; the blog's 375px checks
+use it too), because a row that fits only by reaching into its padding passes on a Mac and scrolls
+on Linux (CI), where Chromium rounds each glyph's advance to a whole pixel and DM Sans comes out
+about 5% wider. It runs against a built preview, so build first (`make e2e` does). Playwright serves
+it itself on port 3100 (`next start -p 3100`) and never reuses a running server, so a `next dev` on
+3000 is left alone.
 `apps/preview/e2e/components.spec.ts` checks the nine component pages: their tabs, one `h2` per
 section with a matching rail, and the live examples. `apps/preview/e2e/settings.spec.ts` checks the
 Settings demo: the five tabs as links, a draft and the Export card's options across tabs, the
@@ -278,10 +282,10 @@ menu" opens a dialog named "Menu" holding every link of the page's navigation, i
 Escape closes it and returns focus to the button (the blog's also that the drawer's header row is as
 tall as the bar); the smoke spec checks that the preview panel's trigger hides while a modal drawer
 is open and stays on the auth pages' non-modal drawer. The specs share `apps/preview/e2e/helpers.ts`
-(`hydrated`, `open`, `watchErrors`, `settledBorderColor` and, for new specs, `guardErrors`), and
-`apps/preview/e2e/starters.spec.ts` covers the three starter routes: the console starter in fill
-mode (`/blank/fill`) and the standalone starters (`/blank/site`, `/blank/site-fill`). The screenshot
-gallery uses 3100 too, so the two cannot run at the same time.
+(`hydrated`, `open`, `watchErrors`, `settledBorderColor`, `barOverhang` and, for new specs,
+`guardErrors`), and `apps/preview/e2e/starters.spec.ts` covers the three starter routes: the console
+starter in fill mode (`/blank/fill`) and the standalone starters (`/blank/site`, `/blank/site-fill`).
+The screenshot gallery uses 3100 too, so the two cannot run at the same time.
 
 ## Screenshot gallery
 
