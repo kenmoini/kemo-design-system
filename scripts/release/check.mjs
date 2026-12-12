@@ -67,22 +67,42 @@ export function inspectTarball(file) {
   return { paths, manifest, problems: tarballProblems(paths, manifest, libManifest) }
 }
 
-/** Packs packages/ui into `destination` with `pnpm pack` (which runs its prepack) and returns the tarball's path. */
-export function packLibrary(destination) {
-  const result = spawnSync('pnpm', ['pack', '--pack-destination', destination], {
-    cwd: UI_ROOT,
-    encoding: 'utf8',
-    maxBuffer: MAX_BUFFER,
-  })
-  if (result.error) throw new Error(`pnpm pack could not run: ${result.error.message}`)
-  if (result.status !== 0) {
-    throw new Error(`pnpm pack failed (exit ${result.status}):\n${result.stdout}${result.stderr}`)
-  }
+/** The command that packs packages/ui into `destination`: `pnpm pack`, which runs its prepack. */
+export function packCommand(destination) {
+  return { command: 'pnpm', args: ['pack', '--pack-destination', destination], cwd: UI_ROOT }
+}
+
+/** The path of the one tarball a pack wrote into `destination`. */
+export function packedTarball(destination) {
   const tarballs = fs.readdirSync(destination).filter((name) => name.endsWith('.tgz'))
   if (tarballs.length !== 1) {
     throw new Error(`expected one tarball in ${destination}, found ${tarballs.length}`)
   }
   return path.join(destination, tarballs[0])
+}
+
+const PACK_MINUTES = 5
+
+/**
+ * Packs packages/ui into `destination` and returns the tarball's path. A pack still running after
+ * five minutes is stopped (pnpm itself: spawnSync cannot reach the processes it started).
+ */
+export function packLibrary(destination) {
+  const { command, args, cwd } = packCommand(destination)
+  const result = spawnSync(command, args, {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: MAX_BUFFER,
+    timeout: PACK_MINUTES * 60_000,
+  })
+  if (result.error?.code === 'ETIMEDOUT') {
+    throw new Error(`pnpm pack did not finish within ${PACK_MINUTES} minutes and was stopped`)
+  }
+  if (result.error) throw new Error(`pnpm pack could not run: ${result.error.message}`)
+  if (result.status !== 0) {
+    throw new Error(`pnpm pack failed (exit ${result.status}):\n${result.stdout}${result.stderr}`)
+  }
+  return packedTarball(destination)
 }
 
 /** Prints a tarball's problems, or one line saying it is clean. Returns whether it is clean. */

@@ -49,14 +49,12 @@ test('without import.meta.main, the real paths decide', () => {
   // Through a symlinked folder (a symlinked checkout, macOS's /tmp).
   assert.equal(runsAsMain(module, path.join(link, 'script.mjs')), true)
   assert.equal(runsAsMain(path.join(link, 'script.mjs'), module), true)
-  // Without the extension, as a CommonJS main module would be found, even beside a folder of
-  // that name (node looks for the file first).
-  assert.equal(runsAsMain(module, path.join(real, 'script')), true)
-  fs.mkdirSync(path.join(real, 'script'))
-  assert.equal(runsAsMain(module, path.join(real, 'script')), true)
-  // Imported: node ran another file, or no file at all (`node -e`, the REPL).
+  // Imported: node ran another file, or no file at all (`node -e`, the REPL). Node never runs an
+  // .mjs file named without its extension, so that path names nothing this module could be.
   assert.equal(runsAsMain(module, other), false)
-  assert.equal(runsAsMain(module, path.join(real, 'other')), false)
+  assert.equal(runsAsMain(module, path.join(real, 'script')), false)
+  fs.mkdirSync(path.join(real, 'script'))
+  assert.equal(runsAsMain(module, path.join(real, 'script')), false)
   assert.equal(runsAsMain(module, path.join(real, 'missing.mjs')), false)
   assert.equal(runsAsMain(module, undefined), false)
   assert.equal(isMain({ url }, undefined), false)

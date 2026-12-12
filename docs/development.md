@@ -88,28 +88,35 @@ the `tarball`, `tag`, `dist-tag`, `integrity` and `state` commands a release use
 `make release-check` runs `node scripts/release/consumer-check.mjs`, the full check: whether the
 tarball works in an app outside this workspace. It packs `packages/ui` as the quick check does
 (`node scripts/release/consumer-check.mjs <file.tgz>` takes a tarball instead) and applies the same
-tarball rules. It then copies `scripts/release/fixture`, the app the
-[consuming guide](consuming.md) describes, into a new temporary folder outside the repository,
-writes the tarball's absolute path into the copy's `package.json` as the `@kenmoini/ui` dependency
-(`file:`), and runs these steps there, printing each one's name and how long it took:
+tarball rules. It then copies `scripts/release/fixture`, a minimal Next.js app that uses
+`@kenmoini/ui` with Panda as an app outside this workspace would, into a new temporary folder
+outside the repository, writes the tarball's absolute path into the copy's `package.json` as the
+`@kenmoini/ui` dependency (`file:`), and runs these steps there, printing each one's name and how
+long it took:
 
-| Step               | What a pass shows                                                                                                                                                                                                                                                                                                             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install`          | `pnpm install` from the npm registry resolves the tarball's dependencies and peers for an app that installs only what the guide lists. The app has no lockfile, so it gets the newest versions its ranges allow, as a new consumer would; the step prints the Next.js, React, Panda and TypeScript versions it got            |
-| `panda codegen`    | Panda loads the design system from the installed package (`designSystem: '@kenmoini/ui'`) with no warning (`--max-warnings 0`). Panda only warns when it cannot use `dist/panda/buildinfo.json`, and extracts the library's shipped source instead, so a warning fails the step                                               |
-| `panda cssgen`     | The same, for the stylesheet (`styled-system/styles.css`)                                                                                                                                                                                                                                                                     |
-| `stylesheet`       | The stylesheet has a rule for `.button--size_2xl`, the button size the app's page passes and the library never does (Panda extracted the app's own code), and for `.bg-grad_status`, an atomic class only the library's `StatusLayout` uses (the library's build info reached the app)                                        |
-| `tsc --noEmit`     | The library's TypeScript source type-checks under the app's `tsconfig.json`: every module the package's entry reaches, so an import that does not resolve fails here even in a module the page never uses. TypeScript checks a package's `.ts` files with the app's own options (`skipLibCheck` skips only `.d.ts` files)     |
-| `next build`       | Next.js compiles the package's modules the page uses (`transpilePackages`) and prerenders the page, a server component that renders the library's client components. The package declares `sideEffects: false`, so modules the page does not use are left out of the build; covering the whole entry is the `tsc` step's part |
-| `built stylesheet` | The CSS `next build` wrote, through Panda's PostCSS plugin and the layer order in the app's global CSS, has the same two rules                                                                                                                                                                                                |
+| Step               | What a pass shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `install`          | `pnpm install` from the npm registry resolves the tarball's dependencies and peers for an app that installs only the fixture's dependencies. The app has no lockfile, so it gets the newest versions its ranges allow, as a new consumer would; the step prints the Next.js, React, Panda and TypeScript versions it got. pnpm only warns when an installed version is outside a peer range, so the step then runs `pnpm peers check --json` and fails on any range `@kenmoini/ui` declares that the app does not meet, listing each; other packages' peer warnings do not fail it          |
+| `panda codegen`    | Panda loads the design system from the installed package (`designSystem: '@kenmoini/ui'`) with no warning (`--max-warnings 0`). When Panda cannot use `dist/panda/buildinfo.json` (missing, unreadable, corrupt or of another schema version), or the app's class-name options differ from the library's, it warns and extracts the library's shipped source instead; here that warning fails the step                                                                                                                                                                                      |
+| `panda cssgen`     | The same, for the stylesheet (`styled-system/styles.css`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `stylesheet`       | The stylesheet has a rule for `.button--size_2xl`, the button size the app's page passes and the library never does (Panda extracted the app's own code), and for `.bg-grad_status`, an atomic class only the library's `StatusLayout` uses (the library's own styles reached the app, from its build info or from the shipped source Panda falls back to; that the build info itself was used is what the two Panda steps' `--max-warnings 0` shows)                                                                                                                                       |
+| `next typegen`     | Next.js writes `next-env.d.ts` and the route types, as `next build` does before its own type-check, so the next step sees Next's types, its `declare module '*.css'` among them                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `tsc --noEmit`     | The library's TypeScript source type-checks under the app's `tsconfig.json`, with `--noUncheckedSideEffectImports` added on the command line: every module the package's entry reaches, so an import that resolves to nothing fails here, a side-effect-only `import 'x'` included, even in a module the page never uses. A side-effect import of a CSS file (`import 'x/style.css'`) still passes when the file is missing, because Next's `*.css` declaration accepts any. TypeScript checks a package's `.ts` files with the app's own options (`skipLibCheck` skips only `.d.ts` files) |
+| `next build`       | Next.js compiles the package's modules the page uses (`transpilePackages`) and prerenders the page, a server component that renders the library's client components. The package declares `sideEffects: false`, so modules the page does not use are left out of the build; covering the whole entry is the `tsc` step's part                                                                                                                                                                                                                                                               |
+| `built stylesheet` | The CSS `next build` wrote, through Panda's PostCSS plugin and the layer order in the app's global CSS, has the same two rules                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
-The first failure stops the run and prints that step's output. Each command has a time limit (10
-minutes for the install and for `tsc`, 15 for `next build`, 3 for each Panda command), after which
-it is stopped with everything it started. A pass removes the temporary folder unless `--keep` is
-given; after a failure the folder is left and its path printed. The app's own
-`pnpm-workspace.yaml` makes it a workspace of its own, so it never joins this one, and it denies
-Panda's `@parcel/watcher` its build script: pnpm refuses to install while a dependency's build
-script is neither allowed nor denied. The install goes through pnpm's shared store, so a package
+The first failure stops the run and prints that step's output. Each command has a time limit (5
+minutes for the pack, 10 for the install and for `tsc`, 15 for `next build`, 3 for each of the
+others), after which it is stopped with everything it started. Every command runs without the
+variables that carry a registry token or a workflow's credentials (`NODE_AUTH_TOKEN`, `NPM_TOKEN`,
+`GITHUB_TOKEN`, `GH_TOKEN`, the `ACTIONS_ID_TOKEN_REQUEST_*` pair, `ACTIONS_RUNTIME_TOKEN`, and any
+`npm_config_*` or `pnpm_config_*` setting of an `_auth` or `_authToken`) and with Next.js's
+telemetry off. A pass removes the temporary folder unless `--keep` is given; after a failure the
+folder is left and its path printed. The app's own `pnpm-workspace.yaml` makes it a workspace of
+its own, so it never joins this one, and it denies Panda's `@parcel/watcher` its build script:
+pnpm refuses to install while a dependency's build script is neither allowed nor denied. The
+fixture's `dev`, `build` and `typecheck` scripts run `panda codegen` first; the check runs its own
+commands one step at a time instead. The install goes through pnpm's shared store, so a package
 downloaded once is not downloaded again. A run takes about two and a half minutes on a laptop,
 cold store or warm: most of it is the two type-checks of the library's source, by `tsc` and by
 `next build`, about 70 seconds each. `pnpm lint` checks `scripts/release/fixture` with the
@@ -331,7 +338,8 @@ GitHub Actions runs seven jobs:
 - `check`: install, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, then the
   quick release check (`node scripts/release/check.mjs pack-check`)
 - `consumer`: after `check`, the full release check (`node scripts/release/consumer-check.mjs`,
-  see Testing). Its app installs from the npm registry, so the job needs network access
+  see Testing). Its app installs from the npm registry, so the job needs network access; its
+  checkout leaves no token in the git config (`persist-credentials: false`)
 - `e2e`: `pnpm build`, `pnpm e2e:install`, `pnpm test:e2e`
 - `container`: builds the image with the Containerfile for `linux/amd64` and `linux/arm64`, each on a
   runner of that architecture (Docker Buildx). On a push to `main` each build is pushed to GHCR by

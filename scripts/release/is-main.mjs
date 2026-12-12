@@ -3,7 +3,6 @@
 // no is the dangerous one: the CLI does nothing and exits 0, and a release check passes having
 // checked nothing.
 import fs from 'node:fs'
-import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /**
@@ -20,26 +19,20 @@ export function isMain(meta, argv1 = process.argv[1]) {
 /**
  * Whether `argv1`, the path node was given, names the module at `modulePath`. Node runs a main
  * module from its real path, so both sides are compared as real paths: through a symlinked
- * checkout or a symlinked folder such as macOS's /tmp, a plain comparison would answer no. Node
- * finds a main module given without its extension as CommonJS does (`.js`, `.json`, `.node`), so
- * the path with the module's own extension is tried too. A path that names nothing, or another
- * file, means node ran something else, which imported this module.
+ * checkout or a symlinked folder such as macOS's /tmp, a plain comparison would answer no. For an
+ * .mjs module the path node was given is the file itself: node's main-module lookup adds only
+ * `.js`, `.json` and `.node` to a path without an extension, so it never reaches an .mjs file that
+ * way (it fails with "Cannot find module" instead). A path that names nothing, or another file,
+ * means node ran something else, which imported this module.
  * @param {string} modulePath
  * @param {string | undefined} argv1
  */
 export function runsAsMain(modulePath, argv1) {
   if (!argv1) return false
-  const self = fs.realpathSync(modulePath)
-  for (const candidate of [argv1, `${argv1}${path.extname(modulePath)}`]) {
-    let real
-    try {
-      real = fs.realpathSync(candidate)
-    } catch (err) {
-      if (err.code === 'ENOENT' || err.code === 'ENOTDIR') continue
-      throw err
-    }
-    // A folder is not what node runs: it looks for the file beside it first.
-    if (fs.statSync(real).isFile()) return real === self
+  try {
+    return fs.realpathSync(argv1) === fs.realpathSync(modulePath)
+  } catch (err) {
+    if (err.code === 'ENOENT' || err.code === 'ENOTDIR') return false
+    throw err
   }
-  return false
 }

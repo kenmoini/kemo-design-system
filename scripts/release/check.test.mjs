@@ -6,6 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { packedTarball } from './check.mjs'
 import { REQUIRED_PEERS } from './rules.mjs'
 
 // The CLI as the release workflow runs it: `node scripts/release/check.mjs <command> …`, against
@@ -180,6 +181,16 @@ test('state exits 1 on an empty answer or an error other than E404, by argument 
       assert.match(result.stderr, message)
     }
   }
+})
+
+test('packedTarball finds the one tarball a pack wrote, and refuses none or two', () => {
+  const dir = fs.mkdtempSync(path.join(tmp, 'packed-'))
+  assert.throws(() => packedTarball(dir), /expected one tarball in .*, found 0/)
+  fs.writeFileSync(path.join(dir, 'kenmoini-ui-0.1.0.tgz'), '')
+  fs.writeFileSync(path.join(dir, 'notes.txt'), '')
+  assert.equal(packedTarball(dir), path.join(dir, 'kenmoini-ui-0.1.0.tgz'))
+  fs.writeFileSync(path.join(dir, 'other.tgz'), '')
+  assert.throws(() => packedTarball(dir), /found 2/)
 })
 
 test('the CLI runs when reached through a symlinked path', () => {

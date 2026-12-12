@@ -1,6 +1,11 @@
 {
   "name": "kenmoini-ui-consumer",
   "private": true,
+  "scripts": {
+    "dev": "panda codegen && next dev",
+    "build": "panda codegen && next build",
+    "typecheck": "panda codegen && next typegen && tsc --noEmit"
+  },
   "dependencies": {
     "@kenmoini/ui": "^0.1.0",
     "next": "^16.4.5",

@@ -8,8 +8,11 @@ import { fileURLToPath } from 'node:url'
 import {
   FIXTURE_DIR,
   STYLESHEET_RULES,
+  childEnv,
   fixtureManifest,
   hasClassRule,
+  libraryPeerProblems,
+  runCommand,
   stylesheetProblems,
 } from './consumer-check.mjs'
 
@@ -66,6 +69,134 @@ test("the fixture installs every peer the library declares, at this workspace's 
     const workspace = preview.dependencies?.[name] ?? preview.devDependencies?.[name]
     assert.equal(range, workspace, `${name}: the fixture has ${range}, the preview ${workspace}`)
   }
+})
+
+test("the fixture's scripts run panda codegen first, without pre-hooks", () => {
+  const { scripts } = readJson(path.join(FIXTURE_DIR, 'package.json'))
+  for (const name of ['dev', 'build', 'typecheck']) {
+    assert.match(scripts[name], /^panda codegen && /, name)
+  }
+  assert.deepEqual(
+    Object.keys(scripts).filter((name) => name.startsWith('pre')),
+    [],
+  )
+})
+
+test('every child gets the environment without registry and workflow credentials', () => {
+  const env = {
+    PATH: '/usr/bin',
+    HOME: '/home/someone',
+    CI: 'true',
+    NODE_AUTH_TOKEN: 'secret',
+    NPM_TOKEN: 'secret',
+    GITHUB_TOKEN: 'secret',
+    GH_TOKEN: 'secret',
+    ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'secret',
+    ACTIONS_ID_TOKEN_REQUEST_URL: 'https://example.invalid/token',
+    ACTIONS_RUNTIME_TOKEN: 'secret',
+    github_token: 'secret',
+    'npm_config_//registry.npmjs.org/:_authToken': 'secret',
+    'NPM_CONFIG_//npm.pkg.github.com/:_AUTHTOKEN': 'secret',
+    npm_config__auth: 'secret',
+    'pnpm_config_//npm.pkg.github.com/:_authToken': 'secret',
+    npm_config_registry: 'https://registry.npmjs.org/',
+    npm_config_store_dir: '/store',
+    pnpm_config_store_dir: '/store',
+  }
+  const before = { ...env }
+  assert.deepEqual(childEnv(env), {
+    PATH: '/usr/bin',
+    HOME: '/home/someone',
+    CI: 'true',
+    npm_config_registry: 'https://registry.npmjs.org/',
+    npm_config_store_dir: '/store',
+    pnpm_config_store_dir: '/store',
+    NEXT_TELEMETRY_DISABLED: '1',
+  })
+  assert.deepEqual(env, before)
+})
+
+// What `pnpm peers check --json` prints (pnpm 12.4), keyed by project folder.
+const peersReport = (bad = {}, missing = {}) => ({
+  '.': { bad, missing, conflicts: [], intersections: {} },
+})
+const library = { name: '@kenmoini/ui', version: '0.1.0' }
+const unmet = (parents, wantedRange, foundVersion, optional = false) => ({
+  parents,
+  optional,
+  wantedRange,
+  foundVersion,
+  resolvedFrom: [],
+})
+
+test("an unmet or missing peer range of the library is a problem; another package's is not", () => {
+  assert.deepEqual(libraryPeerProblems(peersReport()), [])
+  assert.deepEqual(
+    libraryPeerProblems(
+      peersReport({
+        '@pandacss/dev': [unmet([library], '^3', '2.7.0')],
+        react: [unmet([library], '>=20', '19.3.1')],
+      }),
+    ),
+    [
+      'unmet peer @pandacss/dev: @kenmoini/ui@0.1.0 wants ^3, the app has 2.7.0',
+      'unmet peer react: @kenmoini/ui@0.1.0 wants >=20, the app has 19.3.1',
+    ],
+  )
+  // The last parent is the package that declares the peer.
+  const thirdParty = { name: 'recharts', version: '3.10.1' }
+  assert.deepEqual(
+    libraryPeerProblems(
+      peersReport({
+        react: [unmet([library, thirdParty], '>=20', '19.3.1')],
+        'react-is': [unmet([thirdParty], '^18', '19.3.1')],
+      }),
+    ),
+    [],
+  )
+  assert.deepEqual(
+    libraryPeerProblems(
+      peersReport(
+        {},
+        {
+          'is-number': [{ parents: [library], optional: false, wantedRange: '^7.0.0' }],
+          'left-pad': [{ parents: [library], optional: true, wantedRange: '^1.0.0' }],
+        },
+      ),
+    ),
+    ['missing peer is-number: @kenmoini/ui@0.1.0 wants ^7.0.0, the app has none'],
+  )
+})
+
+test('a timeout stops the command and everything it started', async () => {
+  // A child that starts a grandchild, prints its pid and waits; both outlive the time limit.
+  const script = [
+    "const { spawn } = require('node:child_process')",
+    "const grandchild = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })",
+    'console.log(grandchild.pid)',
+    'setInterval(() => {}, 1000)',
+  ].join('\n')
+  const result = await runCommand(process.execPath, ['-e', script], {
+    cwd: os.tmpdir(),
+    env: process.env,
+    timeout: 800,
+  })
+  assert.equal(result.timedOut, true)
+  const grandchild = Number(result.output.trim())
+  assert.ok(grandchild > 0, result.output)
+  const alive = (pid) => {
+    try {
+      process.kill(pid, 0)
+      return true
+    } catch {
+      return false
+    }
+  }
+  for (let waited = 0; alive(grandchild) && waited < 2000; waited += 50) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+  assert.equal(alive(result.pid), false, 'the child is still running')
+  assert.equal(alive(grandchild), false, 'the grandchild is still running')
 })
 
 // What `panda cssgen` writes, cut down: unminified (as cssgen writes it) and minified (as the

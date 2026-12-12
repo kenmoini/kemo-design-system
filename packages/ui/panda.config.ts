@@ -73,6 +73,8 @@ export default defineConfig({
   // props, not style props: extracting them ships dead utilities and nested-property warnings.
   jsxMatchTag: [{ from: 'recharts', ignore: true }],
   // No staticCss: `panda lib` bakes this config into the preset every consumer loads; the preview app sets it.
+  // The consumer check relies on this (STYLESHEET_RULES in scripts/release/consumer-check.mjs): a
+  // staticCss here would make its `.button--size_2xl` assertion pass without the app's own code.
   // No prefix (pre-publish decision).
   conditions,
   globalCss: {
