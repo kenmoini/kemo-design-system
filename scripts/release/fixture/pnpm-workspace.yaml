@@ -1,0 +1,5 @@
+# pnpm refuses to install while a dependency's build script is neither allowed nor denied. Panda
+# depends on @parcel/watcher, whose script does nothing unless asked to build it from source: its
+# prebuilt binary comes in a package of its own.
+allowBuilds:
+  '@parcel/watcher': false

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   REQUIRED_FILES,
+  REQUIRED_PEERS,
   distTag,
   integrityOf,
   parseRegistryAnswer,
@@ -36,7 +37,13 @@ const MANIFEST = {
   scripts: { lib: 'panda codegen && panda lib' },
   dependencies: { 'react-hook-form': '^7.91.0' },
   devDependencies: { vitest: '^5.1.0' },
-  peerDependencies: { '@pandacss/dev': '^2.5.0', react: '>=19' },
+  peerDependencies: {
+    '@pandacss/dev': '^2.5.0',
+    '@pandacss/preset-base': '^2.5.0',
+    '@pandacss/preset-panda': '^2.5.0',
+    react: '>=19',
+    'react-dom': '>=19',
+  },
   exports: {
     '.': './src/index.ts',
     './panda/*': './dist/panda/*',
@@ -46,7 +53,12 @@ const MANIFEST = {
   },
 }
 
-const LIB = { name: '@kenmoini/ui', version: '0.1.0' }
+// `files` as `panda lib` writes them: relative to dist/, the folder above the manifest.
+const LIB = {
+  name: '@kenmoini/ui',
+  version: '0.1.0',
+  files: ['../src/index.ts', '../src/pages/about/about-page.tsx'],
+}
 
 test('a clean tarball has no problems', () => {
   assert.deepEqual(tarballProblems(GOOD, MANIFEST, LIB), [])
@@ -221,6 +233,52 @@ test('a manifest without a version is a problem', () => {
     'package.json has no version',
     'dist/panda/lib.json has no version',
   ])
+})
+
+test('every peer an app must install is declared', () => {
+  assert.deepEqual(REQUIRED_PEERS, [
+    'react',
+    'react-dom',
+    '@pandacss/dev',
+    '@pandacss/preset-base',
+    '@pandacss/preset-panda',
+  ])
+  for (const peer of REQUIRED_PEERS) {
+    const peerDependencies = { ...MANIFEST.peerDependencies }
+    delete peerDependencies[peer]
+    assert.deepEqual(tarballProblems(GOOD, { ...MANIFEST, peerDependencies }, LIB), [
+      `package.json does not declare the peer dependency ${peer}`,
+    ])
+  }
+  // A dependency is not a peer: the app would get a second copy instead of its own.
+  const { peerDependencies, ...noPeers } = MANIFEST
+  assert.deepEqual(
+    tarballProblems(GOOD, { ...noPeers, dependencies: peerDependencies }, LIB),
+    REQUIRED_PEERS.map((peer) => `package.json does not declare the peer dependency ${peer}`),
+  )
+})
+
+test('every file lib.json lists must be in the tarball', () => {
+  const lib = (...files) => ({ ...LIB, files: [...LIB.files, ...files] })
+  assert.deepEqual(tarballProblems(GOOD, MANIFEST, lib('../src/gone.tsx')), [
+    'dist/panda/lib.json lists 1 file the tarball lacks: ../src/gone.tsx',
+  ])
+  assert.deepEqual(
+    tarballProblems(
+      GOOD,
+      MANIFEST,
+      lib(...['a', 'b', 'c', 'd', 'e', 'f'].map((n) => `../src/${n}.ts`)),
+    ),
+    [
+      'dist/panda/lib.json lists 6 files the tarball lacks: ../src/a.ts, ../src/b.ts, ../src/c.ts, ../src/d.ts, ../src/e.ts and 1 more',
+    ],
+  )
+  // A path that leaves the package is missing by definition.
+  assert.deepEqual(tarballProblems(GOOD, MANIFEST, lib('../../outside.ts')), [
+    'dist/panda/lib.json lists 1 file the tarball lacks: ../../outside.ts',
+  ])
+  // A manifest without `files` gives Panda nothing to fall back on, but nothing to miss either.
+  assert.deepEqual(tarballProblems(GOOD, MANIFEST, { name: LIB.name, version: LIB.version }), [])
 })
 
 test('a workspace:, file:, link: or catalog: range in any dependency field is a problem', () => {

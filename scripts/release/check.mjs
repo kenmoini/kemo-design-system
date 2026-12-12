@@ -13,6 +13,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isMain } from './is-main.mjs'
 import {
   distTag,
   integrityOf,
@@ -161,19 +162,7 @@ function main(args) {
   }
 }
 
-/** Whether node was asked to run this file. Node runs a main module from its real path, so both
- * sides are compared as real paths: through a symlinked checkout or a symlinked folder such as
- * macOS's /tmp, a plain comparison would skip main() and exit 0 having checked nothing. */
-function isMain() {
-  if (!process.argv[1]) return false
-  try {
-    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
-  } catch {
-    return false
-  }
-}
-
-if (isMain()) {
+if (isMain(import.meta)) {
   try {
     if (!main(process.argv.slice(2))) process.exitCode = 1
   } catch (err) {

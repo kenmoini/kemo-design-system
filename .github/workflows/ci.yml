@@ -35,6 +35,26 @@ jobs:
       # temporary folder, and fail on a test file, a missing file or a wrong name in the tarball.
       - run: node scripts/release/check.mjs pack-check
 
+  # The full release check: pack @kenmoini/ui, install the tarball into a copy of the consuming
+  # guide's app (scripts/release/fixture) in a temporary folder outside the workspace, then run
+  # panda codegen and cssgen, tsc and next build there. The app installs from the npm registry, so
+  # the runner needs network access; it installs through the pnpm store that setup-node restores.
+  consumer:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # As in the other jobs; the pack's prepack (panda codegen && panda lib) builds it again.
+      - run: pnpm --filter @kenmoini/ui --fail-if-no-match lib
+      - run: node scripts/release/consumer-check.mjs
+
   e2e:
     needs: check
     runs-on: ubuntu-latest

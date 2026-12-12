@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { after, before, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import {
+  FIXTURE_DIR,
+  STYLESHEET_RULES,
+  fixtureManifest,
+  hasClassRule,
+  stylesheetProblems,
+} from './consumer-check.mjs'
+
+const CLI = fileURLToPath(new URL('./consumer-check.mjs', import.meta.url))
+const REPO = path.resolve(path.dirname(CLI), '../..')
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
+
+const TEMPLATE = {
+  name: 'kenmoini-ui-consumer',
+  private: true,
+  dependencies: { '@kenmoini/ui': '^0.1.0', next: '^16.4.5', react: '^19.3.1' },
+  devDependencies: { '@pandacss/dev': '^2.5.0', typescript: '~5.9.3' },
+}
+
+test('the rewritten manifest points @kenmoini/ui at the tarball and keeps every other field', () => {
+  const before = structuredClone(TEMPLATE)
+  const manifest = fixtureManifest(TEMPLATE, '/tmp/packs/kenmoini-ui-0.1.0.tgz')
+  assert.equal(manifest.dependencies['@kenmoini/ui'], 'file:/tmp/packs/kenmoini-ui-0.1.0.tgz')
+  assert.deepEqual(manifest, {
+    ...TEMPLATE,
+    dependencies: {
+      ...TEMPLATE.dependencies,
+      '@kenmoini/ui': 'file:/tmp/packs/kenmoini-ui-0.1.0.tgz',
+    },
+  })
+  // Same key order as the template, and the template itself untouched.
+  assert.deepEqual(Object.keys(manifest), Object.keys(TEMPLATE))
+  assert.deepEqual(Object.keys(manifest.dependencies), Object.keys(TEMPLATE.dependencies))
+  assert.deepEqual(TEMPLATE, before)
+})
+
+test('the rewrite refuses a relative tarball path and a template without the library', () => {
+  assert.throws(() => fixtureManifest(TEMPLATE, 'kenmoini-ui-0.1.0.tgz'), /absolute/)
+  const others = { ...TEMPLATE.dependencies }
+  delete others['@kenmoini/ui']
+  assert.throws(
+    () => fixtureManifest({ ...TEMPLATE, dependencies: others }, '/tmp/x.tgz'),
+    /@kenmoini\/ui/,
+  )
+  assert.throws(() => fixtureManifest({ name: 'x' }, '/tmp/x.tgz'), /@kenmoini\/ui/)
+})
+
+test("the fixture installs every peer the library declares, at this workspace's ranges", () => {
+  const fixture = readJson(path.join(FIXTURE_DIR, 'package.json'))
+  const ui = readJson(path.join(REPO, 'packages/ui/package.json'))
+  const preview = readJson(path.join(REPO, 'apps/preview/package.json'))
+  const installed = { ...fixture.dependencies, ...fixture.devDependencies }
+  assert.ok('@kenmoini/ui' in fixture.dependencies)
+  for (const peer of Object.keys(ui.peerDependencies)) {
+    assert.ok(peer in installed, `the fixture does not install the peer ${peer}`)
+  }
+  for (const [name, range] of Object.entries(installed)) {
+    if (name === '@kenmoini/ui') continue
+    const workspace = preview.dependencies?.[name] ?? preview.devDependencies?.[name]
+    assert.equal(range, workspace, `${name}: the fixture has ${range}, the preview ${workspace}`)
+  }
+})
+
+// What `panda cssgen` writes, cut down: unminified (as cssgen writes it) and minified (as the
+// --minify flag and next build write it).
+const RECIPE = '.button--size_2xl {\n    height: var(--sizes-16);\n  }'
+const ATOMIC = '.bg-grad_status {\n    background-image: var(--gradients-status);\n  }'
+const BASE =
+  '@layer reset, base, tokens, recipes, utilities;\n.button {\n  display: inline-flex;\n}'
+const sheet = (...rules) => [BASE, ...rules].join('\n')
+const minify = (css) => css.replace(/\s*([{};:,])\s*/g, '$1').replace(/\n/g, '')
+
+test('the stylesheet passes with the recipe rule and the library class, minified or not', () => {
+  assert.deepEqual(stylesheetProblems(sheet(RECIPE, ATOMIC)), [])
+  assert.deepEqual(stylesheetProblems(minify(sheet(RECIPE, ATOMIC))), [])
+  assert.deepEqual(stylesheetProblems(`@layer recipes{${RECIPE}}@layer utilities{${ATOMIC}}`), [])
+})
+
+test('the stylesheet fails without the recipe rule or without the library class', () => {
+  const [recipe, library] = STYLESHEET_RULES
+  const noRecipe = stylesheetProblems(sheet(ATOMIC))
+  assert.equal(noRecipe.length, 1)
+  assert.match(noRecipe[0], new RegExp(`^no rule for \\.${recipe.className}`))
+  const noLibrary = stylesheetProblems(minify(sheet(RECIPE)))
+  assert.equal(noLibrary.length, 1)
+  assert.match(noLibrary[0], new RegExp(`^no rule for \\.${library.className}`))
+  assert.equal(stylesheetProblems(sheet()).length, 2)
+  assert.equal(stylesheetProblems('').length, 2)
+})
+
+test('a class counts only as a whole class name in a selector', () => {
+  assert.equal(hasClassRule('.bg-grad_status{}', 'bg-grad_status'), true)
+  assert.equal(hasClassRule('.dark .bg-grad_status, .x{}', 'bg-grad_status'), true)
+  assert.equal(hasClassRule(':where(.bg-grad_status){}', 'bg-grad_status'), true)
+  assert.equal(hasClassRule('.bg-grad_statusbar{}', 'bg-grad_status'), false)
+  assert.equal(hasClassRule('.bg-grad_status-x{}', 'bg-grad_status'), false)
+  assert.equal(hasClassRule('.xbg-grad_status{}', 'bg-grad_status'), false)
+  assert.equal(hasClassRule('.bg-grad_status\\:hover{}', 'bg-grad_status'), false)
+  assert.equal(hasClassRule('div{content:"bg-grad_status"}', 'bg-grad_status'), false)
+  // Panda escapes the characters a class name may not hold: `fontSize: 'clamp(64px, 20vw, 140px)'`.
+  const clamp = 'fs_clamp(64px,_20vw,_140px)'
+  assert.equal(hasClassRule('.fs_clamp\\(64px\\,_20vw\\,_140px\\) {}', clamp), true)
+  assert.equal(hasClassRule('.fs_clamp\\(64px\\,_20vw\\,_140px\\){}', clamp), true)
+  assert.equal(hasClassRule('.fs_clamp(64px,_20vw,_140px){}', clamp), false)
+})
+
+// The CLI, without the network: everything here stops before a temporary folder is made.
+let tmp
+
+before(() => {
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'consumer-check-test-'))
+})
+
+after(() => {
+  fs.rmSync(tmp, { recursive: true, force: true })
+})
+
+const run = (args) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' })
+
+test('an unknown option or a second tarball prints the usage and exits 1', () => {
+  for (const args of [['--nope'], ['a.tgz', 'b.tgz'], ['--keep', 'a.tgz', 'b.tgz']]) {
+    const result = run(args)
+    assert.equal(result.status, 1, args.join(' '))
+    assert.match(result.stderr, /^Usage:/, args.join(' '))
+    assert.equal(result.stdout, '', args.join(' '))
+  }
+})
+
+test('a tarball that breaks the tarball rules fails before anything is installed', () => {
+  const dir = path.join(tmp, 'tree')
+  fs.mkdirSync(path.join(dir, 'package/src'), { recursive: true })
+  fs.writeFileSync(
+    path.join(dir, 'package/package.json'),
+    '{"name":"@kenmoini/ui","version":"0.1.0"}',
+  )
+  fs.writeFileSync(path.join(dir, 'package/src/index.ts'), 'export {}')
+  const file = path.join(tmp, 'broken.tgz')
+  execFileSync('tar', ['-czf', file, '-C', dir, 'package'], {
+    env: { ...process.env, COPYFILE_DISABLE: '1' },
+  })
+  const result = run([file])
+  assert.equal(result.status, 1)
+  assert.match(result.stdout, /^\[tarball rules\] /m)
+  assert.match(result.stderr, /\[tarball rules\] failed/)
+  assert.match(result.stderr, /missing: package\/dist\/panda\/buildinfo\.json/)
+  assert.doesNotMatch(result.stdout + result.stderr, /\[install\]/)
+  assert.doesNotMatch(result.stdout + result.stderr, /left at/)
+
+  const nowhere = run([path.join(tmp, 'no-such.tgz')])
+  assert.equal(nowhere.status, 1)
+  assert.match(nowhere.stderr, /\[tarball rules\] failed/)
+})

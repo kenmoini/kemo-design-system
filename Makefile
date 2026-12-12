@@ -6,7 +6,7 @@ IMAGE ?= kemo-design-system:local
 .DEFAULT_GOAL := help
 
 .PHONY: help install codegen lib dev build start pages-build pages-serve pages-e2e lint lint-fix format format-check typecheck test \
-	e2e e2e-install gallery check release-check-quick clean container-build container-run park-ui-add park-ui-port
+	e2e e2e-install gallery check release-check-quick release-check clean container-build container-run park-ui-add park-ui-port
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -69,6 +69,9 @@ check: lib lint format-check typecheck test ## Build the Panda manifest, then li
 
 release-check-quick: ## Pack @kenmoini/ui into a temporary folder and check the tarball's contents and names
 	node scripts/release/check.mjs pack-check
+
+release-check: ## Pack @kenmoini/ui, install it into a fresh Next.js app outside the repo and build it (network, minutes)
+	node scripts/release/consumer-check.mjs
 
 clean: ## Remove node_modules and generated output
 	$(PNPM) clean

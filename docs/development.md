@@ -60,6 +60,9 @@ network access.
 | `make check`               | Builds the Panda manifest (the unit tests read it), then lint, format check, typecheck and unit tests                            |
 | `make gallery`             | Builds, then captures the screenshot gallery into `docs/gallery` (see below); `pnpm gallery` captures against the existing build |
 | `make release-check-quick` | Packs `@kenmoini/ui` into a temporary folder and checks the tarball (see below)                                                  |
+| `make release-check`       | Packs `@kenmoini/ui`, installs it into a fresh Next.js app outside the repository and builds it; needs the network (see below)   |
+
+The release checks come in two levels: the quick one reads the tarball, the full one uses it.
 
 `make release-check-quick` runs `node scripts/release/check.mjs pack-check`: `pnpm pack` in
 `packages/ui` into a temporary folder (the package's `prepack`, `panda codegen && panda lib`,
@@ -67,16 +70,51 @@ regenerates `styled-system` and `dist/panda` first), then the tarball rules in
 `scripts/release/rules.mjs`. It fails on a test file, test set-up file or test fixture in the
 tarball; on an entry outside `package/` or with a `..` segment; on a missing `package.json`,
 `README.md`, `LICENSE`, `src/index.ts`, `styled-system/css/index.js`, `dist/panda/lib.json`,
-`dist/panda/preset.mjs` or `dist/panda/buildinfo.json`, or a missing file that the packed
-`package.json`'s `exports` points at (targets with a `*` are skipped); on a name other than
-`@kenmoini/ui` in `package.json` or in `lib.json`; on a version missing from either, or different
-between the two; and on a `scripts.prepack` or a `workspace:`, `catalog:`, `file:` or `link:`
-range left in the packed `package.json`. It does not reach a registry, and it removes the temporary
-folder. The `test-` prefix is reserved for test fixtures: the package's `files`, Panda's `exclude`
-and the tarball rule all treat a module under `src` named `test-…` as one, so a real module with
-that name would leave both the tarball and the manifest while `pack-check` stays green.
-`check.mjs` also has the `tarball`, `tag`, `dist-tag`, `integrity` and `state` commands a release
-uses; `node scripts/release/check.mjs` with no command prints what each does.
+`dist/panda/preset.mjs` or `dist/panda/buildinfo.json`, a missing file that the packed
+`package.json`'s `exports` points at (targets with a `*` are skipped), or a missing file that
+`lib.json` lists (the library's source files, which Panda extracts again when it cannot use
+`buildinfo.json`); on a name other than `@kenmoini/ui` in `package.json` or in `lib.json`; on a
+version missing from either, or different between the two; on a `peerDependencies` without
+`react`, `react-dom`, `@pandacss/dev`, `@pandacss/preset-base` or `@pandacss/preset-panda` (an app
+that installs them builds whether they are declared or not, so this rule is what notices one
+dropped); and on a `scripts.prepack` or a `workspace:`, `catalog:`, `file:` or `link:` range left
+in the packed `package.json`. It does not reach a registry, and it removes the temporary folder.
+The `test-` prefix is reserved for test fixtures: the package's `files`, Panda's `exclude` and the
+tarball rule all treat a module under `src` named `test-…` as one, so a real module with that name
+would leave both the tarball and the manifest while `pack-check` stays green. `check.mjs` also has
+the `tarball`, `tag`, `dist-tag`, `integrity` and `state` commands a release uses;
+`node scripts/release/check.mjs` with no command prints what each does.
+
+`make release-check` runs `node scripts/release/consumer-check.mjs`, the full check: whether the
+tarball works in an app outside this workspace. It packs `packages/ui` as the quick check does
+(`node scripts/release/consumer-check.mjs <file.tgz>` takes a tarball instead) and applies the same
+tarball rules. It then copies `scripts/release/fixture`, the app the
+[consuming guide](consuming.md) describes, into a new temporary folder outside the repository,
+writes the tarball's absolute path into the copy's `package.json` as the `@kenmoini/ui` dependency
+(`file:`), and runs these steps there, printing each one's name and how long it took:
+
+| Step               | What a pass shows                                                                                                                                                                                                                                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `install`          | `pnpm install` from the npm registry resolves the tarball's dependencies and peers for an app that installs only what the guide lists. The app has no lockfile, so it gets the newest versions its ranges allow, as a new consumer would; the step prints the Next.js, React, Panda and TypeScript versions it got            |
+| `panda codegen`    | Panda loads the design system from the installed package (`designSystem: '@kenmoini/ui'`) with no warning (`--max-warnings 0`). Panda only warns when it cannot use `dist/panda/buildinfo.json`, and extracts the library's shipped source instead, so a warning fails the step                                               |
+| `panda cssgen`     | The same, for the stylesheet (`styled-system/styles.css`)                                                                                                                                                                                                                                                                     |
+| `stylesheet`       | The stylesheet has a rule for `.button--size_2xl`, the button size the app's page passes and the library never does (Panda extracted the app's own code), and for `.bg-grad_status`, an atomic class only the library's `StatusLayout` uses (the library's build info reached the app)                                        |
+| `tsc --noEmit`     | The library's TypeScript source type-checks under the app's `tsconfig.json`: every module the package's entry reaches, so an import that does not resolve fails here even in a module the page never uses. TypeScript checks a package's `.ts` files with the app's own options (`skipLibCheck` skips only `.d.ts` files)     |
+| `next build`       | Next.js compiles the package's modules the page uses (`transpilePackages`) and prerenders the page, a server component that renders the library's client components. The package declares `sideEffects: false`, so modules the page does not use are left out of the build; covering the whole entry is the `tsc` step's part |
+| `built stylesheet` | The CSS `next build` wrote, through Panda's PostCSS plugin and the layer order in the app's global CSS, has the same two rules                                                                                                                                                                                                |
+
+The first failure stops the run and prints that step's output. Each command has a time limit (10
+minutes for the install and for `tsc`, 15 for `next build`, 3 for each Panda command), after which
+it is stopped with everything it started. A pass removes the temporary folder unless `--keep` is
+given; after a failure the folder is left and its path printed. The app's own
+`pnpm-workspace.yaml` makes it a workspace of its own, so it never joins this one, and it denies
+Panda's `@parcel/watcher` its build script: pnpm refuses to install while a dependency's build
+script is neither allowed nor denied. The install goes through pnpm's shared store, so a package
+downloaded once is not downloaded again. A run takes about two and a half minutes on a laptop,
+cold store or warm: most of it is the two type-checks of the library's source, by `tsc` and by
+`next build`, about 70 seconds each. `pnpm lint` checks `scripts/release/fixture` with the
+general JavaScript and TypeScript rules and `pnpm format:check` checks its formatting; it is not a
+workspace package and holds no tests, so `pnpm typecheck` and `pnpm test` do not reach it.
 
 The e2e suite loads every route (landing page, auth pages, component pages, dashboard, Access tabs,
 Deployments pages, FAQ, Blank page, blog pages and status pages) and fails on any console error or uncaught page error. It also checks the
@@ -288,10 +326,12 @@ in step with the mocks; an entry with a `heading` fails instead of saving a clie
 
 ## CI
 
-GitHub Actions runs six jobs:
+GitHub Actions runs seven jobs:
 
 - `check`: install, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, then the
   quick release check (`node scripts/release/check.mjs pack-check`)
+- `consumer`: after `check`, the full release check (`node scripts/release/consumer-check.mjs`,
+  see Testing). Its app installs from the npm registry, so the job needs network access
 - `e2e`: `pnpm build`, `pnpm e2e:install`, `pnpm test:e2e`
 - `container`: builds the image with the Containerfile for `linux/amd64` and `linux/arm64`, each on a
   runner of that architecture (Docker Buildx). On a push to `main` each build is pushed to GHCR by

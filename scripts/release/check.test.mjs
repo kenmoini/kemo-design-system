@@ -6,6 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { REQUIRED_PEERS } from './rules.mjs'
 
 // The CLI as the release workflow runs it: `node scripts/release/check.mjs <command> …`, against
 // small tarballs built here with `tar`. `pack-check` is left out: it runs the library's build.
@@ -45,6 +46,7 @@ const GOOD_FILES = {
   'package.json': {
     name: '@kenmoini/ui',
     version: VERSION,
+    peerDependencies: Object.fromEntries(REQUIRED_PEERS.map((peer) => [peer, '*'])),
     exports: {
       '.': './src/index.ts',
       './css': { types: './styled-system/css/index.d.ts', default: './styled-system/css/index.js' },

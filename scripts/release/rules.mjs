@@ -3,6 +3,7 @@
 // registry already has the bytes being sent. `check.mjs` is their command line; the release workflow
 // and `make release-check-quick` call it.
 import { createHash } from 'node:crypto'
+import path from 'node:path'
 
 export const PACKAGE_NAME = '@kenmoini/ui'
 
@@ -16,6 +17,20 @@ export const REQUIRED_FILES = [
   'package/dist/panda/lib.json',
   'package/dist/panda/preset.mjs',
   'package/dist/panda/buildinfo.json',
+]
+
+/**
+ * The peers an app must install beside the package, so the packed manifest must declare them: the
+ * source imports React and @pandacss/dev, and the shipped preset names the two Panda presets,
+ * which Panda resolves from the app's folder. An app that installs them builds whether or not they
+ * are declared (the consumer check's app does), so only this rule notices one going missing.
+ */
+export const REQUIRED_PEERS = [
+  'react',
+  'react-dom',
+  '@pandacss/dev',
+  '@pandacss/preset-base',
+  '@pandacss/preset-panda',
 ]
 
 // The guards that keep the export surface from shrinking (see their own comments).
@@ -104,6 +119,20 @@ export function tarballProblems(paths, manifest, libManifest) {
       missing.add(file)
     }
   }
+  // The source files lib.json lists, relative to dist/ (the folder above it): Panda extracts them
+  // again when it cannot use buildinfo.json, so one the tarball lacks is a style lost silently,
+  // and a sign that the package's `files` and Panda's `include` and `exclude` disagree.
+  const unshipped = (Array.isArray(libManifest?.files) ? libManifest.files : []).filter((entry) => {
+    const file = path.posix.normalize(`package/dist/${entry}`)
+    return !present.has(file) && !missing.has(file)
+  })
+  if (unshipped.length) {
+    const shown = unshipped.slice(0, 5).join(', ')
+    const more = unshipped.length > 5 ? ` and ${unshipped.length - 5} more` : ''
+    problems.push(
+      `dist/panda/lib.json lists ${unshipped.length} file${unshipped.length === 1 ? '' : 's'} the tarball lacks: ${shown}${more}`,
+    )
+  }
 
   if (manifest?.name !== PACKAGE_NAME) {
     problems.push(`package.json names ${JSON.stringify(manifest?.name)}, not "${PACKAGE_NAME}"`)
@@ -127,6 +156,13 @@ export function tarballProblems(paths, manifest, libManifest) {
     problems.push(
       `package.json keeps scripts.prepack (${JSON.stringify(prepack)}): pnpm pack strips it, so this tarball was packed another way`,
     )
+  }
+  if (manifest) {
+    for (const peer of REQUIRED_PEERS) {
+      if (!Object.hasOwn(manifest.peerDependencies ?? {}, peer)) {
+        problems.push(`package.json does not declare the peer dependency ${peer}`)
+      }
+    }
   }
   for (const field of DEPENDENCY_FIELDS) {
     for (const [name, range] of Object.entries(manifest?.[field] ?? {})) {
