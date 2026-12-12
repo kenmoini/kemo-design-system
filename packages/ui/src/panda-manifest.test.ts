@@ -16,7 +16,7 @@ interface Manifest {
 
 function load(): Manifest {
   if (!existsSync(MANIFEST)) {
-    throw new Error(`${MANIFEST} is missing: run \`pnpm --filter @kemo/ui lib\` first.`)
+    throw new Error(`${MANIFEST} is missing: run \`pnpm --filter @kenmoini/ui lib\` first.`)
   }
   return JSON.parse(readFileSync(MANIFEST, 'utf8')) as Manifest
 }
@@ -99,7 +99,7 @@ interface Preset {
 
 async function loadPreset(): Promise<Preset> {
   if (!existsSync(PRESET)) {
-    throw new Error(`${PRESET} is missing: run \`pnpm --filter @kemo/ui lib\` first.`)
+    throw new Error(`${PRESET} is missing: run \`pnpm --filter @kenmoini/ui lib\` first.`)
   }
   return ((await import(/* @vite-ignore */ PRESET)) as { default: Preset }).default
 }

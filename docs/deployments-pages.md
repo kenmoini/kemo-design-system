@@ -5,7 +5,7 @@ namespaces a reader picks, and a page per Deployment with Overview, YAML and Eve
 the design system its code editor, a CodeMirror 6 YAML editor with JSON Schema lint, hover and
 completion, and a schema browser that shows each field's type, description, enum and default.
 Presentational like the rest: the host fetches, derives and keeps every value, and gets every action
-back as a callback. Exports from `@kemo/ui`:
+back as a callback. Exports from `@kenmoini/ui`:
 
 Screenshots: [gallery](gallery/README.md#deployments-pages).
 
@@ -48,7 +48,12 @@ A host wires the list to its data and keeps the scope:
 
 ```tsx
 'use client'
-import { type DeploymentSummary, DeploymentsListPage, type ScopeValue, summarize } from '@kemo/ui'
+import {
+  type DeploymentSummary,
+  DeploymentsListPage,
+  type ScopeValue,
+  summarize,
+} from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { useState } from 'react'
 import { api, clusters, useDeployments } from './api' // your client
@@ -131,7 +136,7 @@ it; `pages/resources` imports nothing from `pages/deployments`) has the bundled 
 fields a Deployment author touches, every one with its description), and a host adds its own:
 
 ```ts
-import { defaultSchemaRegistry, schemaFor, type SchemaRegistry } from '@kemo/ui'
+import { defaultSchemaRegistry, schemaFor, type SchemaRegistry } from '@kenmoini/ui'
 import httpRouteSchema from './schemas/httproute.json'
 
 const registry: SchemaRegistry = {

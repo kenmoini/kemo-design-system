@@ -1,4 +1,4 @@
-import { Heading } from '@kemo/ui'
+import { Heading } from '@kenmoini/ui'
 import type { ReactNode } from 'react'
 import { Stack } from '../../styled-system/jsx'
 

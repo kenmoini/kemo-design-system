@@ -11,7 +11,7 @@ pnpm format
 ```
 
 The target runs `node scripts/park-ui/sync.mjs add dialog menu` followed by `panda codegen` in
-`@kemo/ui`. It needs network access. `pnpm park-ui init|add <ids...> [--force] [--with-colors]|port`
+`@kenmoini/ui`. It needs network access. `pnpm park-ui init|add <ids...> [--force] [--with-colors]|port`
 exposes the script directly. Existing files that differ from the registry are skipped unless you
 pass `--force`.
 
@@ -23,7 +23,7 @@ ever does, `pnpm park-ui init --force` will overwrite them.
 
 `init` and `add` print a line such as `note      card needs packages: @ark-ui/react, react` for
 each registry item with npm dependencies. The script does not install them: add any that
-`packages/ui/package.json` does not already list with `pnpm --filter @kemo/ui add <pkg>`.
+`packages/ui/package.json` does not already list with `pnpm --filter @kenmoini/ui add <pkg>`.
 
 Park's registry targets Panda v1, so the script ports each file to the v2 API:
 
@@ -117,7 +117,7 @@ with the `track` helper (which keeps the recipe's default name), and
 inline `style`.
 
 **Values have types.** A color picker's value is a `Color` and a date picker's a `DateValue`.
-`parseColor` and `parseDate` make them, and the two types are exported beside them from `@kemo/ui`,
+`parseColor` and `parseDate` make them, and the two types are exported beside them from `@kenmoini/ui`,
 so a host's state (`useState<Color>`, a `DateValue[]`) needs nothing from `@ark-ui/react`. Ark reads
 the real clock for the calendar's "today" marker with no override, so give a date picker a value when
 a page must not depend on the day.

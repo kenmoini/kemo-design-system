@@ -1,4 +1,4 @@
-import { Text } from '@kemo/ui'
+import { Text } from '@kenmoini/ui'
 import type { ReactNode } from 'react'
 import { HStack, Stack } from '../../../styled-system/jsx'
 

@@ -17,7 +17,7 @@ if (basePath !== '' && (!basePath.startsWith('/') || basePath.endsWith('/'))) {
 }
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@kemo/ui'],
+  transpilePackages: ['@kenmoini/ui'],
   output: outputMode,
   // GitHub Pages serves a folder's index.html, so the export writes every page as x/index.html.
   ...(outputMode === 'export' ? { trailingSlash: true } : {}),

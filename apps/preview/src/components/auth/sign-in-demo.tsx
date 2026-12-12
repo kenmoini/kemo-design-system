@@ -1,5 +1,5 @@
 'use client'
-import { SignInPage } from '@kemo/ui'
+import { SignInPage } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { MockFooter } from '@/components/auth/mock-footer'
 import { BrandMark } from '@/components/brand-mark'

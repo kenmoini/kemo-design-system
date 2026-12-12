@@ -2,17 +2,17 @@
 
 ## Dev workflow
 
-`make dev` first runs `pnpm --filter @kemo/ui lib`, then starts two watchers together with
+`make dev` first runs `pnpm --filter @kenmoini/ui lib`, then starts two watchers together with
 `concurrently`:
 
-- `pnpm --filter @kemo/ui watch` runs `panda codegen` once, then `panda codegen --watch` and
+- `pnpm --filter @kenmoini/ui watch` runs `panda codegen` once, then `panda codegen --watch` and
   `panda lib --watch` together. The lib watcher re-emits the manifest in `packages/ui/dist/panda`
   and the codegen watcher regenerates `styled-system`, so token and recipe changes are picked up
   without a restart.
 - `pnpm --filter @kemo/preview dev` runs Next.js (Turbopack) with the Panda PostCSS plugin.
 
 `lib` runs first because the preview's `panda codegen` reads the design-system manifest
-(`dist/panda/lib.json`) through `designSystem: '@kemo/ui'`. Without it Panda fails with
+(`dist/panda/lib.json`) through `designSystem: '@kenmoini/ui'`. Without it Panda fails with
 `design_system_manifest_not_found`. `pnpm install` only runs `panda codegen` in `packages/ui` (its
 `prepare` script), not `panda lib`, which is why `make install` also runs `lib`.
 
@@ -20,7 +20,7 @@ CSS from a change in `packages/ui` can lag: the edit is picked up by `panda lib`
 the manifest, and only then does the preview's Panda plugin regenerate CSS. Give it a moment
 before assuming a change did not apply.
 
-`make build` builds `@kemo/ui` and then the preview. `make start` runs `next start` on the result.
+`make build` builds `@kenmoini/ui` and then the preview. `make start` runs `next start` on the result.
 The preview uses `output: 'standalone'`, so `next start` prints a warning about it. It still
 serves; the container runs the real standalone server.
 

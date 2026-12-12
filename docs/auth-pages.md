@@ -1,6 +1,6 @@
 # Auth pages
 
-`@kemo/ui` exports `SignInPage`, `RegisterPage`, `ForgotPasswordPage` and `CompleteProfilePage`
+`@kenmoini/ui` exports `SignInPage`, `RegisterPage`, `ForgotPasswordPage` and `CompleteProfilePage`
 (client components), the `AuthLayout` shell they share, and their zod schemas. Each page is a
 full-viewport gradient with an always-open drawer on the start side that stays in dark mode whatever
 the host theme; it has no close button and Escape does not dismiss it.
@@ -32,7 +32,7 @@ Page-specific props are typed in `packages/ui/src/pages/auth/*-page.tsx`:
 Hosting notes:
 
 - The pages use the `fonts.body` token, so they need DM Sans as described in step 6 of
-  [Consuming @kemo/ui from another app](consuming.md) (`--font-dm-sans`).
+  [Consuming @kenmoini/ui from another app](consuming.md) (`--font-dm-sans`).
 - Links render as Park's `Link` with a plain `href`. Pass the router's link as `linkComponent` for
   client-side navigation; in Next.js that is `linkComponent={NextLink}` (`next/link`). It receives
   `href`, `className` and `children`.

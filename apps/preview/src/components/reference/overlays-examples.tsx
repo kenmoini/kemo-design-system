@@ -14,7 +14,7 @@ import {
   Portal,
   Text,
   Tooltip,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { ChevronDownIcon, InfoIcon } from 'lucide-react'
 import { useState } from 'react'
 import { notify, notifyTask } from '@/lib/notify'

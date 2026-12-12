@@ -16,7 +16,7 @@ const PRESET = join(import.meta.dirname, '../../dist/panda/preset.mjs')
 
 async function semanticColors(): Promise<Record<string, SemanticColor>> {
   if (!existsSync(PRESET)) {
-    throw new Error(`${PRESET} is missing: run \`pnpm --filter @kemo/ui lib\` first.`)
+    throw new Error(`${PRESET} is missing: run \`pnpm --filter @kenmoini/ui lib\` first.`)
   }
   const preset = (await import(/* @vite-ignore */ PRESET)) as {
     default: { theme: { extend: { semanticTokens: { colors: Record<string, SemanticColor> } } } }

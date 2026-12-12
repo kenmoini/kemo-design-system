@@ -14,7 +14,7 @@ import {
   Spinner,
   Splitter,
   Text,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { ComponentSection } from '@/components/reference/component-section'
 import { ExampleRow } from '@/components/reference/example-row'
 import { ReferenceShell } from '@/components/reference/reference-shell'

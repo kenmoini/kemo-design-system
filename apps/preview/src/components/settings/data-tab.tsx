@@ -14,7 +14,7 @@ import {
   RatingGroup,
   Switch,
   Text,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { CalendarIcon, ChevronDownIcon } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { Grid, HStack, Stack } from '../../../styled-system/jsx'

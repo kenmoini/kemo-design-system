@@ -1,5 +1,5 @@
 'use client'
-import { ForgotPasswordPage } from '@kemo/ui'
+import { ForgotPasswordPage } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { MockFooter } from '@/components/auth/mock-footer'
 import { BrandMark } from '@/components/brand-mark'

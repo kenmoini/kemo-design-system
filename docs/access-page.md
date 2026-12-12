@@ -56,7 +56,7 @@ A host wires an object tab to its own data and calls:
 
 ```tsx
 'use client'
-import { type AccessUser, AccessUsersTab, type Option } from '@kemo/ui'
+import { type AccessUser, AccessUsersTab, type Option } from '@kenmoini/ui'
 import { useState } from 'react'
 import { api } from './api' // your client
 

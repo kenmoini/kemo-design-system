@@ -5,7 +5,7 @@ import * as Clipboard from './clipboard'
 describe('Clipboard', () => {
   it('renders a trigger button named "Copy to clipboard"', () => {
     render(
-      <Clipboard.Root value="npm i @kemo/ui">
+      <Clipboard.Root value="npm i @kenmoini/ui">
         <Clipboard.Control>
           <Clipboard.Input />
           <Clipboard.Trigger>

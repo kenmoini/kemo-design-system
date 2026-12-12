@@ -5,7 +5,7 @@ import type {
   ForumTopic,
   ForumUser,
   ForumVariant,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 
 // The Kemo Community: static users, categories and topics for the preview's forum pages
 // (`/forum/*`). Every time is an offset from FORUM_NOW (no wall clock), so the server and client
@@ -609,7 +609,7 @@ export const forumTopics: ForumTopic[] = [
   }),
   topic({
     slug: 'gitops-dashboard-kemo-ui',
-    title: 'A GitOps dashboard built with @kemo/ui',
+    title: 'A GitOps dashboard built with @kenmoini/ui',
     excerpt:
       'Weekend project: Argo sync status, drift and rollout history on the same widgets the console uses. Source on GitHub.',
     categoryId: 'show-and-tell',
@@ -631,7 +631,7 @@ export const forumTopics: ForumTopic[] = [
             'Weekend project: Argo sync status, drift and rollout history on the same widgets the console uses. Source on GitHub.',
           ),
           para(
-            'It reads the Argo CD API and the clusters directly and renders with @kemo/ui: the table, the status badges and the Nightfall header. Drift opens in the same YAML editor the console uses, so the schema panel works there too.',
+            'It reads the Argo CD API and the clusters directly and renders with @kenmoini/ui: the table, the status badges and the Nightfall header. Drift opens in the same YAML editor the console uses, so the schema panel works there too.',
           ),
           list(
             'Sync status per app, grouped by cluster.',

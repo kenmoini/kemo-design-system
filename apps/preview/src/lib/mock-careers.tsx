@@ -5,7 +5,7 @@ import type {
   CareersLocation,
   CareersTeam,
   ProseBlock,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { CalendarDaysIcon, EuroIcon, PencilLineIcon } from 'lucide-react'
 
 // The Careers pages' copy, word for word from the approved playback

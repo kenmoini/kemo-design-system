@@ -12,7 +12,7 @@ browser's `File`) to `onSubmit`, and shows a failure or a confirmation from what
 
 Screenshots: [gallery](gallery/README.md#careers-pages).
 
-Exports from `@kemo/ui`: `CareersPage`, `CareersJobPage`, `CareersApplyForm`, `filterCareersJobs`,
+Exports from `@kenmoini/ui`: `CareersPage`, `CareersJobPage`, `CareersApplyForm`, `filterCareersJobs`,
 `careersLabels`, `careersApplyLabels`, `careersApplySchema`, `CAREERS_CV_MAX_BYTES` (5 MB, that is
 5 × 1024 × 1024 bytes) and `CAREERS_NOTE_MAX` (2000), and the types `CareersPageProps`,
 `CareersJobPageProps`, `CareersApplyFormProps`, `CareersContent`, `CareersTeam`, `CareersLocation`,

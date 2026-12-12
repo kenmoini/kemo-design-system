@@ -10,7 +10,7 @@ import {
   Select,
   SideNav,
   TopBar,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type ReactNode, useMemo, useState } from 'react'

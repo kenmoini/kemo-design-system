@@ -1,5 +1,5 @@
 'use client'
-import { FaqPage } from '@kemo/ui'
+import { FaqPage } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { ConsoleFrame } from '@/components/console/console-frame'
 import { faqTopics } from '@/lib/mock-faq'

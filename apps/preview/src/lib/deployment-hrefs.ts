@@ -1,4 +1,4 @@
-import type { DeploymentTab } from '@kemo/ui'
+import type { DeploymentTab } from '@kenmoini/ui'
 import { deployments } from '@/lib/mock-deployments'
 
 const seededIds = new Set(

@@ -8,7 +8,7 @@ import {
   type ForumVariant,
   Link,
   vocabulary,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { notFound, useRouter, useSearchParams } from 'next/navigation'
 import { Fragment, Suspense } from 'react'

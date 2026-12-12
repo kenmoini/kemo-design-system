@@ -6,7 +6,7 @@ import {
   type ScopeValue,
   scopedNamespaces,
   summarize,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import NextLink from 'next/link'
 import {
   createContext,

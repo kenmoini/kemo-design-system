@@ -1,4 +1,4 @@
-import type { DeploymentTab } from '@kemo/ui'
+import type { DeploymentTab } from '@kenmoini/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { DeploymentDetailDemo } from '@/components/deployments/deployment-detail-demo'

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Heading, Icon, Link, Text } from '@kemo/ui'
+import { Heading, Icon, Link, Text } from '@kenmoini/ui'
 import { BellIcon, HeartIcon, StarIcon } from 'lucide-react'
 import { ComponentSection } from '@/components/reference/component-section'
 import { ExampleRow } from '@/components/reference/example-row'

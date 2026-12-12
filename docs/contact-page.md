@@ -10,7 +10,7 @@ for a page of your own. The library sends nothing: the form validates, hands the
 
 Screenshots: [gallery](gallery/README.md#contact-page).
 
-Exports from `@kemo/ui`: `ContactPage`, `ContactForm`, `contactVariants`, `contactLabels`,
+Exports from `@kenmoini/ui`: `ContactPage`, `ContactForm`, `contactVariants`, `contactLabels`,
 `contactSchema` and `CONTACT_MESSAGE_MAX` (2000), and the types `ContactPageProps`,
 `ContactFormProps`, `ContactContent`, `ContactTopic`, `ContactAction`, `ContactVariant`,
 `ContactLabels` and `ContactValues`. The page brought two shared pieces, `RadioCardField` (forms)

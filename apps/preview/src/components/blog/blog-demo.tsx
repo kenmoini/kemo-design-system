@@ -1,5 +1,5 @@
 'use client'
-import { BlogIndexPage, BlogPostPage, type BlogComment, type BlogVariant } from '@kemo/ui'
+import { BlogIndexPage, BlogPostPage, type BlogComment, type BlogVariant } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { useState } from 'react'
 import { BrandMark } from '@/components/brand-mark'

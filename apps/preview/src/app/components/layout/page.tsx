@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { AbsoluteCenter, Button, Group, Span, Text } from '@kemo/ui'
+import { AbsoluteCenter, Button, Group, Span, Text } from '@kenmoini/ui'
 import { ComponentSection } from '@/components/reference/component-section'
 import { ExampleRow } from '@/components/reference/example-row'
 import { ReferenceShell } from '@/components/reference/reference-shell'

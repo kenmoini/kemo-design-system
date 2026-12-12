@@ -7,7 +7,7 @@ import {
   SegmentGroup,
   Text,
   ToggleGroup,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { BoldIcon, ItalicIcon, PlusIcon, UnderlineIcon } from 'lucide-react'
 import { ComponentSection } from '@/components/reference/component-section'
 import { ReferenceShell } from '@/components/reference/reference-shell'

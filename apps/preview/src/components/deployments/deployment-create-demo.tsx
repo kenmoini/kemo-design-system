@@ -11,7 +11,7 @@ import {
   ResourceYamlTab,
   schemaFor,
   SelectField,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'

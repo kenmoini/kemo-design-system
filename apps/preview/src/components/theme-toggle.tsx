@@ -1,5 +1,5 @@
 'use client'
-import { Switch } from '@kemo/ui'
+import { Switch } from '@kenmoini/ui'
 import { useTheme } from 'next-themes'
 import { useSyncExternalStore } from 'react'
 

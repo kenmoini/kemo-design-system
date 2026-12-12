@@ -1,4 +1,4 @@
-import { accessTabs } from '@kemo/ui'
+import { accessTabs } from '@kenmoini/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { AccessDemo } from '@/components/access/access-demo'

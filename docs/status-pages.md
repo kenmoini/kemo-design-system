@@ -29,7 +29,7 @@ Wiring Next.js's boundaries, as the preview does:
 ```tsx
 // app/error.tsx: Next renders this when a route below the root layout throws.
 'use client'
-import { ServerErrorPage } from '@kemo/ui'
+import { ServerErrorPage } from '@kenmoini/ui'
 import NextLink from 'next/link'
 
 type Props = { error: Error & { digest?: string }; reset: () => void }

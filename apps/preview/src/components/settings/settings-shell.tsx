@@ -1,5 +1,5 @@
 'use client'
-import { Button, Card, PageHeader, RouteTabs } from '@kemo/ui'
+import { Button, Card, PageHeader, RouteTabs } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import {

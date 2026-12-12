@@ -1,5 +1,5 @@
 'use client'
-import { ContactPage, type ContactVariant } from '@kemo/ui'
+import { ContactPage, type ContactVariant } from '@kenmoini/ui'
 import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
 import { contactContentFor, mockContactSubmit } from '@/lib/mock-contact'

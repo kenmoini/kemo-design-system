@@ -26,7 +26,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Build order: the ui lib must be built before anything in the preview
       # (its pre-hooks run panda codegen and the Panda ESLint plugin loads the ui config).
-      - run: pnpm --filter @kemo/ui lib
+      - run: pnpm --filter @kenmoini/ui lib
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
@@ -45,7 +45,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Build order: the ui lib must be built before anything in the preview.
-      - run: pnpm --filter @kemo/ui lib
+      - run: pnpm --filter @kenmoini/ui lib
       # next build downloads DM Sans from Google Fonts, so the runner needs network access.
       - run: pnpm --filter @kemo/preview build
       - name: Read the Playwright version
@@ -210,7 +210,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Build order: the ui lib must be built before anything in the preview.
-      - run: pnpm --filter @kemo/ui lib
+      - run: pnpm --filter @kenmoini/ui lib
       # next build downloads DM Sans from Google Fonts, so the runner needs network access.
       # The base path is the same value as PAGES_BASE_PATH in the Makefile.
       - run: pnpm --filter @kemo/preview build

@@ -1,4 +1,4 @@
-import { type ContactVariant, contactVariants } from '@kemo/ui'
+import { type ContactVariant, contactVariants } from '@kenmoini/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ContactDemo } from '@/components/contact/contact-demo'

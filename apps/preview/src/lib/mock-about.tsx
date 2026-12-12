@@ -1,4 +1,4 @@
-import type { AboutContent } from '@kemo/ui'
+import type { AboutContent } from '@kenmoini/ui'
 import { CircleDotIcon, ContrastIcon, FlagIcon, PencilLineIcon } from 'lucide-react'
 import { css } from '../../styled-system/css'
 

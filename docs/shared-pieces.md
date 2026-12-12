@@ -3,7 +3,7 @@
 Pieces that more than one page family uses live outside the families, in three places inside
 `packages/ui/src`: `components/` (one folder per piece; most have an `index.ts`, but `host-link`,
 `copy-link-button`, `tab-strip-scroller` and `blog-cover` do not), `layouts/` (page chrome) and
-`lib/` (hooks and helpers). Everything below is exported from `@kemo/ui`. The blog, forum, Access,
+`lib/` (hooks and helpers). Everything below is exported from `@kenmoini/ui`. The blog, forum, Access,
 Deployments, About, Contact and Careers pages are built from these pieces, and a page of your own
 can use them the same way. Every piece is presentational: data in through props, the host supplies
 the routes (`linkComponent`), the clock and what happens on an action.
@@ -80,7 +80,7 @@ the full width.
 
 ### Internal helpers
 
-These are shared between modules inside `@kemo/ui` and are **not** exported. Do not import them from a host.
+These are shared between modules inside `@kenmoini/ui` and are **not** exported. Do not import them from a host.
 
 | Helper                                                                | Used by                                                                                                                                                                                                                                                                                                                               |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -102,7 +102,7 @@ These are shared between modules inside `@kemo/ui` and are **not** exported. Do 
 
 `createListCollection` and `Portal` (for `Select` and `Combobox`), the two value parsers `parseColor`
 (for `ColorPicker`) and `parseDate` (for `DatePicker`), and the types of the values they make, `Color`
-and `DateValue`, are exported from `@kemo/ui`, so a host never imports `@ark-ui/react`. Toasts are
+and `DateValue`, are exported from `@kenmoini/ui`, so a host never imports `@ark-ui/react`. Toasts are
 Park's `Toaster` and `toaster`: the host mounts the `Toaster` once and fires toasts itself; library
 pages never fire them.
 

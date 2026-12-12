@@ -6,7 +6,7 @@ import {
   ServerErrorPage,
   UnauthorizedPage,
   UnavailablePage,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { BrandMark } from '@/components/brand-mark'
 import {

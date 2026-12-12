@@ -1,4 +1,4 @@
-import type { ForumVariant } from '@kemo/ui'
+import type { ForumVariant } from '@kenmoini/ui'
 import { forumSlugs } from '@/lib/mock-forum'
 
 /** The front page of a variation. */

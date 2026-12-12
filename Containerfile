@@ -16,7 +16,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 # so this stage requires outbound network access.
 FROM deps AS build
 COPY --chown=1001:0 . .
-RUN pnpm --filter @kemo/ui lib && pnpm --filter @kemo/preview build
+RUN pnpm --filter @kenmoini/ui lib && pnpm --filter @kemo/preview build
 
 FROM registry.access.redhat.com/ubi9/nodejs-24-minimal:latest AS runtime
 WORKDIR /opt/app-root/src

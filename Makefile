@@ -12,18 +12,18 @@ help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 install: ## Install dependencies and build the design-system manifest
-	$(PNPM) install && $(PNPM) --filter @kemo/ui lib
+	$(PNPM) install && $(PNPM) --filter @kenmoini/ui lib
 
-codegen: ## Run Panda codegen for @kemo/ui
-	$(PNPM) --filter @kemo/ui codegen
+codegen: ## Run Panda codegen for @kenmoini/ui
+	$(PNPM) --filter @kenmoini/ui codegen
 
-lib: ## Build the @kemo/ui Panda manifest (dist/panda)
-	$(PNPM) --filter @kemo/ui lib
+lib: ## Build the @kenmoini/ui Panda manifest (dist/panda)
+	$(PNPM) --filter @kenmoini/ui lib
 
 dev: ## Run the UI watcher and the preview app (http://localhost:3000)
 	$(PNPM) dev
 
-build: ## Build @kemo/ui, then the preview app
+build: ## Build @kenmoini/ui, then the preview app
 	$(PNPM) build
 
 start: ## Serve the built preview app (next start)
@@ -78,7 +78,7 @@ container-run: ## Run the container image on port 8080
 
 park-ui-add: ## Add Park UI components: make park-ui-add COMPONENTS="dialog menu"
 	@test -n "$(COMPONENTS)" || { echo "COMPONENTS is required, e.g. make park-ui-add COMPONENTS=\"dialog menu\"" >&2; exit 1; }
-	node scripts/park-ui/sync.mjs add $(COMPONENTS) && $(PNPM) --filter @kemo/ui codegen
+	node scripts/park-ui/sync.mjs add $(COMPONENTS) && $(PNPM) --filter @kenmoini/ui codegen
 
 park-ui-port: ## Re-apply the Panda v2 port to the vendored Park UI components
 	node scripts/park-ui/sync.mjs port

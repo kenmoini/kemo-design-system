@@ -1,4 +1,4 @@
-import { type BlogVariant, blogVariants } from '@kemo/ui'
+import { type BlogVariant, blogVariants } from '@kenmoini/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { BlogDemo } from '@/components/blog/blog-demo'

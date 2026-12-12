@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, DatePicker, IconButton } from '@kemo/ui'
+import { Button, DatePicker, IconButton } from '@kenmoini/ui'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 type View = 'day' | 'month' | 'year'

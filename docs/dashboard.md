@@ -1,6 +1,6 @@
 # Application shell and dashboard widgets
 
-`@kemo/ui` also ships the signed-in surface of an app. Everything is presentational: data in through
+`@kenmoini/ui` also ships the signed-in surface of an app. Everything is presentational: data in through
 props, nothing fetched.
 
 Screenshots: [gallery](gallery/README.md#dashboard).
@@ -30,7 +30,7 @@ Using the shell in an app:
 
 ```tsx
 'use client'
-import { AppShell, type NavGroup, PageFooter, PageHeader, SideNav, TopBar } from '@kemo/ui'
+import { AppShell, type NavGroup, PageFooter, PageHeader, SideNav, TopBar } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -70,4 +70,4 @@ message. `EventStream` with `live` has a Pause / Resume toggle (`paused` and `on
 host that owns it; the list also holds while the pointer or focus is on it) and `AlertBanner` takes a `status`. The other controls are inert: the selects (environment, workspace, time
 range, service), the table tabs and the pager hold local state, and the buttons do nothing. The
 demo builds its selects from Park's `Select` with `createListCollection` and `Portal`, which
-`@kemo/ui` re-exports from Ark so a consumer needs no direct `@ark-ui/react` dependency.
+`@kenmoini/ui` re-exports from Ark so a consumer needs no direct `@ark-ui/react` dependency.

@@ -18,7 +18,7 @@
     "gallery": "playwright test -c playwright.gallery.config.ts"
   },
   "dependencies": {
-    "@kemo/ui": "workspace:*",
+    "@kenmoini/ui": "workspace:*",
     "lucide-react": "^1.70.0",
     "next": "^16.4.5",
     "next-themes": "^0.4.6",

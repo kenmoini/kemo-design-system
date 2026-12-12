@@ -10,7 +10,7 @@ import {
   Slider,
   Text,
   ToggleGroup,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { type CSSProperties, useId, useState } from 'react'
 import { Grid, Stack, styled } from '../../../styled-system/jsx'
 import {

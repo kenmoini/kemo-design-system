@@ -1,6 +1,6 @@
 # Settings demo
 
-A five-tab Settings page for the preview app, built to exercise the Park UI components that the earlier example families do not use: inputs with addons, an editable field, a file upload with an avatar and an image, clipboards, a pin input, a hover card, a popover, toggle groups, a color picker, a radio card group, a slider, a combobox, date pickers, an accordion of switches, a collapsible, a radio group, a rating group, a confirm dialog and toasts. It lives only in `apps/preview` and is not exported from `@kemo/ui`. Copy what you need from it; do not import it.
+A five-tab Settings page for the preview app, built to exercise the Park UI components that the earlier example families do not use: inputs with addons, an editable field, a file upload with an avatar and an image, clipboards, a pin input, a hover card, a popover, toggle groups, a color picker, a radio card group, a slider, a combobox, date pickers, an accordion of switches, a collapsible, a radio group, a rating group, a confirm dialog and toasts. It lives only in `apps/preview` and is not exported from `@kenmoini/ui`. Copy what you need from it; do not import it.
 
 Screenshots: [gallery](gallery/README.md#settings-demo).
 

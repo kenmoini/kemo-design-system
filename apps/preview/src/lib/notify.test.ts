@@ -4,7 +4,7 @@ import { notify, notifyTask } from './notify'
 const { toaster } = vi.hoisted(() => ({
   toaster: { create: vi.fn(() => 'toast-1'), update: vi.fn() },
 }))
-vi.mock('@kemo/ui', () => ({ toaster }))
+vi.mock('@kenmoini/ui', () => ({ toaster }))
 
 const text = { loading: 'Saving', success: 'Saved', error: 'Failed' }
 

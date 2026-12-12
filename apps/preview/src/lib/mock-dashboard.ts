@@ -8,7 +8,7 @@ import type {
   StatusTone,
   TableData,
   TopBarProps,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import {
   BoxesIcon,
   CircleHelpIcon,

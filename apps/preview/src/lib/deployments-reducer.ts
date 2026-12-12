@@ -4,7 +4,7 @@ import {
   type K8sMeta,
   parseYaml,
   type ScopeValue,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import {
   availableCondition,
   clusters,

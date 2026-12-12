@@ -1,4 +1,4 @@
-import { type DeploymentResource, deploymentStatus, toYaml } from '@kemo/ui'
+import { type DeploymentResource, deploymentStatus, toYaml } from '@kenmoini/ui'
 import { describe, expect, it } from 'vitest'
 import {
   CLOCK_TICK_MS,

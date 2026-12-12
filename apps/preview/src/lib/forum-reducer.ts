@@ -9,7 +9,7 @@ import {
   paragraphsOf,
   type ReactionEmoji,
   type VoteDirection,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { FORUM_NOW, forumCategories, forumTopics, shiftTime, viewer } from './mock-forum'
 
 // The forum demo's in-memory state. Every change goes through `forumReducer`, so it stays pure and

@@ -17,7 +17,7 @@ import type {
   ServiceAccount,
   ServiceAccountValues,
   UserValues,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import {
   DEMO_NOW,
   demoTime,

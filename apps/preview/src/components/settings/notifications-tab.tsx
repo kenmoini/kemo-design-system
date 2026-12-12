@@ -12,7 +12,7 @@ import {
   Switch,
   Text,
   ToggleGroup,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { CalendarIcon } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { Grid, Stack } from '../../../styled-system/jsx'

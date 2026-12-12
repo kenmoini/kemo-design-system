@@ -1,5 +1,5 @@
 'use client'
-import { LinkButton, type SiteChrome } from '@kemo/ui'
+import { LinkButton, type SiteChrome } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { BrandMark } from '@/components/brand-mark'
 import { useCurrentPath } from '@/lib/current-path'

@@ -199,7 +199,7 @@ importers:
 
   apps/preview:
     dependencies:
-      '@kemo/ui':
+      '@kenmoini/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       lucide-react:

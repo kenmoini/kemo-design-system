@@ -277,7 +277,9 @@ test.describe('component reference pages', () => {
 
     await trigger.click()
     await expect(trigger).toHaveAttribute('data-copied', '')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm install @kemo/ui')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'npm install @kenmoini/ui',
+    )
   })
 
   test('/components/data-display badges and code pick up their colour palette', async ({

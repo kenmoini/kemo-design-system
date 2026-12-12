@@ -1,5 +1,5 @@
 'use client'
-import { BlankPage } from '@kemo/ui'
+import { BlankPage } from '@kenmoini/ui'
 import { ConsoleFrame } from '@/components/console/console-frame'
 import { Box } from '../../../styled-system/jsx'
 

@@ -1,5 +1,5 @@
 'use client'
-import { AboutPage } from '@kemo/ui'
+import { AboutPage } from '@kenmoini/ui'
 import { aboutContent } from '@/lib/mock-about'
 import { useSiteChrome } from '@/lib/site-chrome'
 

@@ -1,5 +1,5 @@
 'use client'
-import { CompleteProfilePage } from '@kemo/ui'
+import { CompleteProfilePage } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { MockFooter } from '@/components/auth/mock-footer'
 import { BrandMark } from '@/components/brand-mark'

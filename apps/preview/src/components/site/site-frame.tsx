@@ -1,5 +1,5 @@
 'use client'
-import { SiteLayout } from '@kemo/ui'
+import { SiteLayout } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import type { ReactNode } from 'react'
 import { BrandMark } from '@/components/brand-mark'

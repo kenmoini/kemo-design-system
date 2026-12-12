@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { DM_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
-import { Toaster } from '@kemo/ui'
+import { Toaster } from '@kenmoini/ui'
 import { HydrationMarker } from '@/components/hydration-marker'
 import { InPageLinkHistory } from '@/components/in-page-link-history'
 import { PreviewPanel } from '@/components/preview-panel'
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: '%s · kemo-design-system preview',
     default: 'kemo-design-system preview',
   },
-  description: 'Live preview of @kemo/ui: component pages and auth pages.',
+  description: 'Live preview of @kenmoini/ui: component pages and auth pages.',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

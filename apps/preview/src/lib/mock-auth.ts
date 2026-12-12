@@ -1,4 +1,4 @@
-import type { AuthProvider } from '@kemo/ui'
+import type { AuthProvider } from '@kenmoini/ui'
 
 // Mock data and behaviour for the preview's auth pages. Nothing here talks to a server, and nothing
 // here needs the client: the stateful wiring is `useMockSubmit` in `./use-mock-submit`.

@@ -15,7 +15,7 @@ Screenshots: [gallery](gallery/README.md#forum-pages).
 | `discussions` | Discussions feed | One feed with filter chips and "Load more", beside a rail          | The original post as a card with reactions, replies nested once |
 | `qa`          | Q&A desk         | Search hero, four category cards, Needs an answer and Trending     | Votes and comments, the accepted answer first, "Your answer"    |
 
-Exports from `@kemo/ui`: `ForumIndexPage`, `ForumCategoryPage`, `ForumTopicPage` and
+Exports from `@kenmoini/ui`: `ForumIndexPage`, `ForumCategoryPage`, `ForumTopicPage` and
 `ForumComposerPage` (each renders the variation named by `variant`; the composer is one page in the
 variation's words), `ForumLayout` (the top bar and footer), `ReplyComposer` (the reply form, or the
 one-line comment form), `forumVariants` (the ids, titles and descriptions above), `vocabulary` (each
@@ -187,7 +187,7 @@ page loads the data and `now` and renders it.
 
 ```tsx
 'use client'
-import { type ForumChromeProps, type ForumUser, ForumIndexPage, ForumTopicPage } from '@kemo/ui'
+import { type ForumChromeProps, type ForumUser, ForumIndexPage, ForumTopicPage } from '@kenmoini/ui'
 import NextLink from 'next/link'
 
 // `now` comes from the server page (when it loaded the data), so both renders print the same ages.

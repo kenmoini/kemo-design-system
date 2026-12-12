@@ -12,7 +12,7 @@ Screenshots: [gallery](gallery/README.md#blog-pages).
 | `magazine-grid`  | Magazine grid       | Hero, topic tabs, three-column cards, paginate | Cover banner, share and copy link    |
 | `journal-rail`   | Journal with a rail | Rail (topics, subscribe) beside a feed         | Rail with "On this page" and details |
 
-Exports from `@kemo/ui`: `BlogIndexPage` and `BlogPostPage` (each renders the variation named by
+Exports from `@kenmoini/ui`: `BlogIndexPage` and `BlogPostPage` (each renders the variation named by
 `variant`), `BlogLayout` (the top bar and footer), `BlogComments`, `SubscribeForm`, `BlogCover`,
 `BlogProse`, `blogVariants` (the ids, titles and descriptions above) and the types `BlogVariant`,
 `BlogPost`, `BlogBlock`, `BlogComment`, `BlogAuthor`, `BlogTopic`, `BlogCoverSpec`,
@@ -46,7 +46,7 @@ a client one. A server page can load the posts and render that component.
 
 ```tsx
 'use client'
-import { BlogIndexPage, BlogPostPage, type BlogChromeProps } from '@kemo/ui'
+import { BlogIndexPage, BlogPostPage, type BlogChromeProps } from '@kenmoini/ui'
 import NextLink from 'next/link'
 
 const chrome: BlogChromeProps = {

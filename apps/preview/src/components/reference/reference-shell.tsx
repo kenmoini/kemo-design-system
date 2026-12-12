@@ -1,6 +1,6 @@
 'use client'
 
-import { Heading, OnThisPage, RouteTabs, Text } from '@kemo/ui'
+import { Heading, OnThisPage, RouteTabs, Text } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import type { ReactNode } from 'react'
 import { componentGroups, sectionId } from '@/lib/component-groups'

@@ -1,4 +1,4 @@
-import { isSolved } from '@kemo/ui'
+import { isSolved } from '@kenmoini/ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   CLOCK_TICK_MS,

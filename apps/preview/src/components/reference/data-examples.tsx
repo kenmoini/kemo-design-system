@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Clipboard, DisplayValue, IconButton, Input, Text } from '@kemo/ui'
+import { Button, Clipboard, DisplayValue, IconButton, Input, Text } from '@kenmoini/ui'
 import { Stack } from '../../../styled-system/jsx'
 import { ExampleRow } from './example-row'
 
@@ -46,7 +46,7 @@ export function ClipboardExamples() {
   return (
     <Stack gap="4" maxWidth="md">
       <ExampleRow label="Input and icon trigger">
-        <Clipboard.Root value="npm install @kemo/ui" width="full">
+        <Clipboard.Root value="npm install @kenmoini/ui" width="full">
           <Clipboard.Label>Install command</Clipboard.Label>
           <Clipboard.Control display="flex" gap="2" width="full">
             <Clipboard.Input asChild>

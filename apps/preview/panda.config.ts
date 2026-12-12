@@ -2,7 +2,7 @@ import { defineConfig } from '@pandacss/dev'
 
 export default defineConfig({
   // Tokens, recipes, conditions, globalCss and presets arrive with the design system's lib preset.
-  designSystem: '@kemo/ui',
+  designSystem: '@kenmoini/ui',
   preflight: true,
   include: ['./src/**/*.{ts,tsx}'],
   outdir: 'styled-system',

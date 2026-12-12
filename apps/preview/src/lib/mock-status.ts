@@ -1,4 +1,4 @@
-import type { StatusAction, StatusPageProps } from '@kemo/ui'
+import type { StatusAction, StatusPageProps } from '@kenmoini/ui'
 
 // Static props for the preview's status pages (`/maintenance`, `/errors/*`, and the real
 // `not-found` and `error` boundaries). Actions are merged into each page's defaults by label: the

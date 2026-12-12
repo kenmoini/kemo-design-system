@@ -1,4 +1,4 @@
-import { toaster } from '@kemo/ui'
+import { toaster } from '@kenmoini/ui'
 
 type NotifyType = 'info' | 'success' | 'warning' | 'error'
 

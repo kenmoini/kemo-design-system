@@ -24,7 +24,7 @@ import {
   StatCard,
   StatusGrid,
   Text,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { PlusIcon } from 'lucide-react'
 import { type ComponentProps, type FocusEvent, type ReactNode, useState } from 'react'
 import { Box, Grid, HStack, Stack, styled } from '../../../styled-system/jsx'

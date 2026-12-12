@@ -8,7 +8,7 @@ import {
   type BlogVariant,
   Code,
   Link,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 
 // Static posts, comments and mock behaviour for the preview's blog pages (`/blog/*`). Nothing here
 // talks to a server. An address or comment containing "fail" is rejected, like the auth pages.

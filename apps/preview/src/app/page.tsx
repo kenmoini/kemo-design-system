@@ -1,4 +1,4 @@
-import { Heading, Text } from '@kemo/ui'
+import { Heading, Text } from '@kenmoini/ui'
 import { CenteredPage } from '@/components/centered-page'
 
 export default function HomePage() {

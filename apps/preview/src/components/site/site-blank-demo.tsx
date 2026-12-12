@@ -1,5 +1,5 @@
 'use client'
-import { EmptyState, Heading } from '@kemo/ui'
+import { EmptyState, Heading } from '@kenmoini/ui'
 import { SiteFrame } from '@/components/site/site-frame'
 import { Box, Stack } from '../../../styled-system/jsx'
 

@@ -1,5 +1,5 @@
 'use client'
-import { ServerErrorPage } from '@kemo/ui'
+import { ServerErrorPage } from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { BrandMark } from '@/components/brand-mark'
 import { statusDemoProps } from '@/lib/mock-status'

@@ -12,7 +12,7 @@ import {
   Input,
   InputAddon,
   Text,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { PencilIcon } from 'lucide-react'
 import { type ComponentProps, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { css } from '../../../styled-system/css'

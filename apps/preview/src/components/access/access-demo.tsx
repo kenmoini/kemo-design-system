@@ -19,7 +19,7 @@ import {
   type EventStreamEvent,
   type OidcProviderValues,
   Text,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import NextLink from 'next/link'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import {

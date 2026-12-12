@@ -11,7 +11,7 @@ import {
   Progress,
   Table,
   Text,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { ComponentSection } from '@/components/reference/component-section'
 import { ClipboardExamples, DisplayValueExamples } from '@/components/reference/data-examples'
 import { ExampleRow } from '@/components/reference/example-row'

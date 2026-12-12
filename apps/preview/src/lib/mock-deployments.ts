@@ -9,7 +9,7 @@ import {
   type RelatedObjects,
   type ServiceRef,
   type Volume,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 
 // Mock data for the preview's Deployments pages (`/deployments/*`). Every Deployment is generated
 // from the seed lists below and a string hash (no `Math.random`, no wall clock), so the server and

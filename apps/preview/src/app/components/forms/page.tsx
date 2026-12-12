@@ -19,7 +19,7 @@ import {
   TagsInput,
   Text,
   Textarea,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { ComponentSection } from '@/components/reference/component-section'
 import { ReferenceShell } from '@/components/reference/reference-shell'

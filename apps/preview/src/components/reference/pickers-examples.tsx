@@ -15,7 +15,7 @@ import {
   Select,
   Slider,
   Text,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { CalendarIcon } from 'lucide-react'
 import { Box, Stack } from '../../../styled-system/jsx'
 import { DatePickerCalendar } from '../date-picker-calendar'

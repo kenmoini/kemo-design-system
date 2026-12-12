@@ -1,4 +1,4 @@
-import type { FaqTopic } from '@kemo/ui'
+import type { FaqTopic } from '@kenmoini/ui'
 
 // Static questions for the preview's FAQ page (`/faq`). Topic and question ids must be unique across
 // the page: they become the anchors `#topic-{id}` and `#q-{id}`.

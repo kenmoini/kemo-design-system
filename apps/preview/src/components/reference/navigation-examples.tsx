@@ -1,6 +1,6 @@
 'use client'
 
-import { Breadcrumb, IconButton, Pagination, Tabs, Text } from '@kemo/ui'
+import { Breadcrumb, IconButton, Pagination, Tabs, Text } from '@kenmoini/ui'
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react'
 import { Stack } from '../../../styled-system/jsx'
 import { ExampleRow } from './example-row'

@@ -1,11 +1,11 @@
 # kemo-design-system
 
-A React design system and the live preview app used to design with it. `@kemo/ui` is a Park UI
+A React design system and the live preview app used to design with it. `@kenmoini/ui` is a Park UI
 component library (Ark UI headless components styled with Panda CSS recipes) with a fixed theme.
 `@kemo/preview` is a Next.js app that renders the components on standalone pages and the first
 page set, the auth pages: Login, Forgot Password, Register and Complete Profile (for OIDC logins
 whose scopes or mappers leave the profile incomplete). Other Kemo apps are meant to consume
-`@kemo/ui` so a token or component change lands everywhere.
+`@kenmoini/ui` so a token or component change lands everywhere.
 
 This repository holds the tooling, theme, components, the page sets (auth, the application shell
 and dashboard widgets, status and console pages, the Access page and its `DataTable`, the
@@ -37,7 +37,7 @@ container use; the repo requires Node >= 24 and works on newer releases.
 
 ```
 apps/preview/        @kemo/preview: component pages, auth, dashboard and blog demos, Playwright e2e suite
-packages/ui/         @kemo/ui: theme, Park UI components, Panda config (`panda lib` output in dist/)
+packages/ui/         @kenmoini/ui: theme, Park UI components, Panda config (`panda lib` output in dist/)
 scripts/park-ui/     Park UI registry sync and the Panda v2 port transform (with tests)
 docs/                Guides for each part of the repo; docs/gallery/ the screenshots; docs/superpowers/ the specs and plans
 Makefile             Front door for every task below
@@ -63,7 +63,7 @@ and the theme toggle. `make help` lists every target. Every target is a thin wra
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [Development](docs/development.md)                                           | The dev loop (`make dev`, codegen vs `lib`), testing, CI, GitHub Pages and the container             |
 | [Adding Park UI components](docs/park-ui.md)                                 | The registry sync script, the Panda v2 port and composing the components                             |
-| [Consuming @kemo/ui from another app](docs/consuming.md)                     | Wiring the design system into another Next.js app                                                    |
+| [Consuming @kenmoini/ui from another app](docs/consuming.md)                 | Wiring the design system into another Next.js app                                                    |
 | [Auth pages](docs/auth-pages.md)                                             | Login, Register, Forgot Password and Complete Profile                                                |
 | [Application shell and dashboard widgets](docs/dashboard.md)                 | `AppShell`, the widget family and the chart rules                                                    |
 | [Status pages and console pages](docs/status-pages.md)                       | 401, 403, 404, 500, 503, Maintenance, FAQ and the Blank page                                         |
@@ -84,30 +84,30 @@ Design specs and implementation plans for each phase live under `docs/superpower
 
 1. Done: design phase for the four auth pages (Login, Forgot Password, Register, Complete
    Profile); spec in `docs/superpowers/specs/2026-11-09-auth-pages-design.md`.
-2. Done: page templates under `packages/ui/src/pages/auth`, exported from `@kemo/ui` (see
+2. Done: page templates under `packages/ui/src/pages/auth`, exported from `@kenmoini/ui` (see
    [Auth pages](docs/auth-pages.md)).
-3. Done: application shell and overview dashboard widgets, exported from `@kemo/ui`, with the
+3. Done: application shell and overview dashboard widgets, exported from `@kenmoini/ui`, with the
    `/dashboard` demo in the preview (see
    [Application shell and dashboard widgets](docs/dashboard.md)); spec in
    `docs/superpowers/specs/2026-11-10-dashboard-design.md`.
 4. Done: status pages (401, 403, 404, 500, 503, Maintenance) and console pages (FAQ, Blank page),
-   exported from `@kemo/ui`, with preview routes and the preview's `not-found` and `error`
+   exported from `@kenmoini/ui`, with preview routes and the preview's `not-found` and `error`
    boundaries wired to them (see [Status pages and console pages](docs/status-pages.md));
    spec in `docs/superpowers/specs/2026-11-11-status-and-console-pages-design.md`.
 5. Done: the Access page (ten tabs: Overview, six object tables, Audit, OIDC, Settings) and the
-   `DataTable` widget on TanStack Table v9, exported from `@kemo/ui`, with the `/access` demo in the
+   `DataTable` widget on TanStack Table v9, exported from `@kenmoini/ui`, with the `/access` demo in the
    preview (see [Access page and DataTable](docs/access-page.md)); spec in
    `docs/superpowers/specs/2026-11-11-access-page-design.md`.
 6. Done: blog pages in three variations (Editorial list, Magazine grid, Journal with a rail) with
-   comments, exported from `@kemo/ui`, with the `/blog` demos in the preview (see
+   comments, exported from `@kenmoini/ui`, with the `/blog` demos in the preview (see
    [Blog pages](docs/blog-pages.md)); spec in `docs/superpowers/specs/2026-11-12-blog-pages-design.md`.
 7. Done: the Deployments pages (list with cluster and namespace scope; detail with Overview, YAML
    and Events), the CodeMirror `YamlEditor`, the `SchemaBrowser` and the kind-agnostic resource
-   tabs, exported from `@kemo/ui`, with the `/deployments` demo in the preview (see
+   tabs, exported from `@kenmoini/ui`, with the `/deployments` demo in the preview (see
    [Deployments pages, YamlEditor and SchemaBrowser](docs/deployments-pages.md));
    spec in `docs/superpowers/specs/2026-11-11-deployments-page-design.md`.
 8. Done: the forum pages in three variations (Boards, Discussions feed, Q&A desk), each a front
-   page, a category page, a topic page and a composer, exported from `@kemo/ui`, with the `/forum`
+   page, a category page, a topic page and a composer, exported from `@kenmoini/ui`, with the `/forum`
    demos in the preview (see [Forum pages](docs/forum-pages.md)); spec in
    `docs/superpowers/specs/2026-11-12-forum-pages-design.md`.
 9. Next: fifteen more example families, one at a time after a shared-foundations phase: the
@@ -124,4 +124,4 @@ Design specs and implementation plans for each phase live under `docs/superpower
    `/careers/[job]`, with `FileField` and the send, failure and confirmation pieces lifted from
    Contact's form (`useFormSend`, `FormFailure`, `FormConfirmation`) (see
    [Careers pages](docs/careers-pages.md)).
-10. Publishing `@kemo/ui`, once the package prefix is decided.
+10. Publishing `@kenmoini/ui`, once the package prefix is decided.

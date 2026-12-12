@@ -23,7 +23,7 @@ Screenshots: [gallery](gallery/README.md#about-page).
 | 9   | Timeline     | `timeline`    | `SectionHeading` and `Timeline`             | `timeline.items` has an item                            |
 | 10  | Closing band | `cta`         | `CtaBand` (night)                           | `cta` is given and so is `careersHref` or `contactHref` |
 
-Exports from `@kemo/ui`: `AboutPage`, `aboutLabels` (the three button labels) and the types
+Exports from `@kenmoini/ui`: `AboutPage`, `aboutLabels` (the three button labels) and the types
 `AboutPageProps`, `AboutContent` and `AboutLabels`; the twelve marketing sections in the table
 below with their prop types and the item types `StatsBandItem`, `LogoCloudItem`, `FeatureGridItem`,
 `MediaCarouselSlide`, `TeamPerson` and `TimelineItem`; and from the site layout `SiteHeroEnd` and
@@ -143,7 +143,7 @@ page's.
 
 ```tsx
 'use client'
-import { AboutPage, LinkButton, type SiteChrome } from '@kemo/ui'
+import { AboutPage, LinkButton, type SiteChrome } from '@kenmoini/ui'
 import NextLink from 'next/link'
 
 const chrome: SiteChrome = {

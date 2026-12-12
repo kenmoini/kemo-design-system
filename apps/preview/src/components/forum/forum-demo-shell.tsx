@@ -1,5 +1,5 @@
 'use client'
-import type { ForumTopic, ReactionEmoji, VoteDirection } from '@kemo/ui'
+import type { ForumTopic, ReactionEmoji, VoteDirection } from '@kenmoini/ui'
 import {
   createContext,
   type ReactNode,

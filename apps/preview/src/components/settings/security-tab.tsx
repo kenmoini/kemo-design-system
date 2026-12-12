@@ -9,7 +9,7 @@ import {
   Popover,
   Portal,
   Text,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 import { ShieldCheckIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { css } from '../../../styled-system/css'

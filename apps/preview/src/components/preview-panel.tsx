@@ -1,5 +1,5 @@
 'use client'
-import { CloseButton, Drawer, Heading, IconButton, Link } from '@kemo/ui'
+import { CloseButton, Drawer, Heading, IconButton, Link } from '@kenmoini/ui'
 import { PanelRightOpenIcon } from 'lucide-react'
 import NextLink from 'next/link'
 import { type ReactNode, useEffect, useState } from 'react'

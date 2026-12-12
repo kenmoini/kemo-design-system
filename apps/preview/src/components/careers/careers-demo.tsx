@@ -1,5 +1,5 @@
 'use client'
-import { type CareersFilters, type CareersJob, CareersJobPage, CareersPage } from '@kemo/ui'
+import { type CareersFilters, type CareersJob, CareersJobPage, CareersPage } from '@kenmoini/ui'
 import { notFound, useSearchParams } from 'next/navigation'
 import { Suspense, useMemo } from 'react'
 import {

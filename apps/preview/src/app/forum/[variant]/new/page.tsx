@@ -1,4 +1,4 @@
-import { type ForumVariant, forumVariants, vocabulary } from '@kemo/ui'
+import { type ForumVariant, forumVariants, vocabulary } from '@kenmoini/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ForumComposerFromUrl } from '@/components/forum/forum-demo'

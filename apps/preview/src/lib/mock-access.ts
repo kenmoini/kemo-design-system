@@ -12,7 +12,7 @@ import type {
   Option,
   ServiceAccount,
   StatCardProps,
-} from '@kemo/ui'
+} from '@kenmoini/ui'
 
 // Static mock data for the preview's Access page (`/access/*`). Every row is written out or
 // generated from fixed lists by index, and every date is a fixed ISO string, so the server and

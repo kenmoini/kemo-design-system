@@ -1,4 +1,4 @@
-import type { ContactContent, ContactVariant } from '@kemo/ui'
+import type { ContactContent, ContactVariant } from '@kenmoini/ui'
 import { CircleHelpIcon, KeyRoundIcon, MessagesSquareIcon } from 'lucide-react'
 import { css } from '../../styled-system/css'
 
