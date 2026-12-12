@@ -13,14 +13,14 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test && pnpm test:scripts",
-    "test:scripts": "node --test \"scripts/park-ui/*.test.mjs\" \"scripts/pages/*.test.mjs\"",
+    "test:scripts": "node --test \"scripts/park-ui/*.test.mjs\" \"scripts/pages/*.test.mjs\" \"scripts/release/*.test.mjs\"",
     "park-ui": "node scripts/park-ui/sync.mjs",
     "clean": "find . -type d \\( -name node_modules -o -name styled-system -o -name dist -o -name .next -o -name out -o -name playwright-report -o -name test-results \\) -prune -exec rm -rf {} +",
-    "dev": "pnpm --filter @kenmoini/ui lib && concurrently -k -n ui,preview -c blue,green \"pnpm --filter @kenmoini/ui watch\" \"pnpm --filter @kemo/preview dev\"",
-    "build": "pnpm --filter @kenmoini/ui lib && pnpm --filter @kemo/preview build",
-    "test:e2e": "pnpm --filter @kemo/preview test:e2e",
-    "gallery": "pnpm --filter @kemo/preview gallery",
-    "e2e:install": "pnpm --filter @kemo/preview exec playwright install --with-deps chromium"
+    "dev": "pnpm --filter @kenmoini/ui --fail-if-no-match lib && concurrently -k -n ui,preview -c blue,green \"pnpm --filter @kenmoini/ui --fail-if-no-match watch\" \"pnpm --filter @kemo/preview --fail-if-no-match dev\"",
+    "build": "pnpm --filter @kenmoini/ui --fail-if-no-match lib && pnpm --filter @kemo/preview --fail-if-no-match build",
+    "test:e2e": "pnpm --filter @kemo/preview --fail-if-no-match test:e2e",
+    "gallery": "pnpm --filter @kemo/preview --fail-if-no-match gallery",
+    "e2e:install": "pnpm --filter @kemo/preview --fail-if-no-match exec playwright install --with-deps chromium"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -63,8 +63,10 @@ export default defineConfig({
   plugins: [removePandaPresetColors],
   preflight: true,
   include: ['./src/**/*.{ts,tsx}'],
-  // Keep tests out of the shipped manifest (buildinfo.json) so consumers get no test-only styles.
-  exclude: ['./src/**/*.test.{ts,tsx}', './src/test/**'],
+  // Keep tests, their set-up and their fixtures (`test-content.tsx`, `test-posts.tsx`, `test-data.ts`,
+  // `test-fixtures.ts`) out of the shipped manifest (buildinfo.json) so consumers get no test-only
+  // styles. The package's `files` leaves the same files out of the tarball.
+  exclude: ['./src/**/*.test.{ts,tsx}', './src/test/**', './src/**/test-*.{ts,tsx}'],
   outdir: 'styled-system',
   jsxFramework: 'react',
   // Recharts props such as stroke, fill, width and cursor share CSS property names but are SVG/Recharts

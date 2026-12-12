@@ -1,0 +1,275 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  REQUIRED_FILES,
+  distTag,
+  integrityOf,
+  parseRegistryAnswer,
+  registryState,
+  tagMatchesVersion,
+  tarballProblems,
+  versionForTag,
+} from './rules.mjs'
+
+// A packed file list as `tar -tzf` prints it, with every required file and two names that only look
+// like tests (`testimonial.tsx`, `contest.ts`).
+const GOOD = [
+  'package/LICENSE',
+  'package/README.md',
+  'package/CHANGELOG.md',
+  'package/package.json',
+  'package/dist/panda/buildinfo.json',
+  'package/dist/panda/lib.json',
+  'package/dist/panda/preset.mjs',
+  'package/src/index.ts',
+  'package/src/components/marketing/testimonial.tsx',
+  'package/src/lib/contest.ts',
+  'package/src/pages/about/about-page.tsx',
+  'package/styled-system/css/index.d.ts',
+  'package/styled-system/css/index.js',
+]
+
+const MANIFEST = {
+  name: '@kenmoini/ui',
+  version: '0.1.0',
+  scripts: { lib: 'panda codegen && panda lib' },
+  dependencies: { 'react-hook-form': '^7.91.0' },
+  devDependencies: { vitest: '^5.1.0' },
+  peerDependencies: { '@pandacss/dev': '^2.5.0', react: '>=19' },
+}
+
+const LIB = { name: '@kenmoini/ui', version: '0.1.0' }
+
+test('a clean tarball has no problems', () => {
+  assert.deepEqual(tarballProblems(GOOD, MANIFEST, LIB), [])
+})
+
+test('every test file and fixture is caught and named by its kind', () => {
+  const cases = [
+    ['package/src/index.test.ts', /^a test file: package\/src\/index\.test\.ts$/],
+    [
+      'package/src/components/forms/text-field.test.tsx',
+      /^a test file: package\/src\/components\/forms\/text-field\.test\.tsx$/,
+    ],
+    [
+      'package/src/pages/about/test-content.tsx',
+      /^a test fixture: package\/src\/pages\/about\/test-content\.tsx$/,
+    ],
+    [
+      'package/src/pages/forum/test-data.ts',
+      /^a test fixture: package\/src\/pages\/forum\/test-data\.ts$/,
+    ],
+    ['package/src/test/setup.ts', /^a test set-up file: package\/src\/test\/setup\.ts$/],
+    [
+      'package/src/public-exports.test.ts',
+      /^a public-surface guard test: package\/src\/public-exports\.test\.ts$/,
+    ],
+    [
+      'package/src/public-types.test.ts',
+      /^a public-surface guard test: package\/src\/public-types\.test\.ts$/,
+    ],
+  ]
+  for (const [file, message] of cases) {
+    const problems = tarballProblems([...GOOD, file], MANIFEST, LIB)
+    assert.equal(problems.length, 1, `${file}: ${problems.join('; ')}`)
+    assert.match(problems[0], message)
+  }
+})
+
+test('a directory entry is not a file (a tarball made by tar lists its folders)', () => {
+  const folders = ['package/', 'package/src/', 'package/src/test/', 'package/src/pages/about/']
+  assert.deepEqual(tarballProblems([...folders, ...GOOD], MANIFEST, LIB), [])
+  assert.deepEqual(
+    tarballProblems([...folders, ...GOOD, 'package/src/test/setup.ts'], MANIFEST, LIB),
+    ['a test set-up file: package/src/test/setup.ts'],
+  )
+})
+
+test('every test file is reported, not only the first', () => {
+  const problems = tarballProblems(
+    [...GOOD, 'package/src/a.test.ts', 'package/src/b.test.tsx'],
+    MANIFEST,
+    LIB,
+  )
+  assert.deepEqual(problems, [
+    'a test file: package/src/a.test.ts',
+    'a test file: package/src/b.test.tsx',
+  ])
+})
+
+test('each required file is required', () => {
+  assert.deepEqual(REQUIRED_FILES, [
+    'package/package.json',
+    'package/README.md',
+    'package/LICENSE',
+    'package/src/index.ts',
+    'package/styled-system/css/index.js',
+    'package/dist/panda/lib.json',
+    'package/dist/panda/preset.mjs',
+    'package/dist/panda/buildinfo.json',
+  ])
+  for (const file of REQUIRED_FILES) {
+    const problems = tarballProblems(
+      GOOD.filter((f) => f !== file),
+      MANIFEST,
+      LIB,
+    )
+    assert.deepEqual(problems, [`missing: ${file}`])
+  }
+})
+
+test('a wrong name in either manifest is a problem', () => {
+  assert.deepEqual(tarballProblems(GOOD, { ...MANIFEST, name: '@kemo/ui' }, LIB), [
+    'package.json names "@kemo/ui", not "@kenmoini/ui"',
+  ])
+  assert.deepEqual(tarballProblems(GOOD, MANIFEST, { ...LIB, name: '@kemo/ui' }), [
+    'dist/panda/lib.json names "@kemo/ui", not "@kenmoini/ui"',
+  ])
+})
+
+test('a missing manifest is reported as missing and as unnamed', () => {
+  assert.deepEqual(
+    tarballProblems(
+      GOOD.filter((f) => f !== 'package/dist/panda/lib.json'),
+      MANIFEST,
+      null,
+    ),
+    [
+      'missing: package/dist/panda/lib.json',
+      'dist/panda/lib.json names undefined, not "@kenmoini/ui"',
+    ],
+  )
+})
+
+test('the two manifests must carry the same version', () => {
+  assert.deepEqual(tarballProblems(GOOD, MANIFEST, { ...LIB, version: '0.0.0' }), [
+    'package.json is version 0.1.0 but dist/panda/lib.json is 0.0.0',
+  ])
+})
+
+test('a workspace: range left in any dependency field is a problem', () => {
+  for (const field of [
+    'dependencies',
+    'devDependencies',
+    'peerDependencies',
+    'optionalDependencies',
+  ]) {
+    const manifest = { ...MANIFEST, [field]: { ...MANIFEST[field], '@kemo/x': 'workspace:*' } }
+    assert.deepEqual(tarballProblems(GOOD, manifest, LIB), [
+      `package.json keeps a workspace range: ${field}["@kemo/x"] is "workspace:*"`,
+    ])
+  }
+})
+
+test('a scripts.prepack left in the packed manifest is a problem', () => {
+  const manifest = { ...MANIFEST, scripts: { ...MANIFEST.scripts, prepack: 'panda lib' } }
+  assert.deepEqual(tarballProblems(GOOD, manifest, LIB), [
+    'package.json keeps scripts.prepack ("panda lib"): pnpm pack strips it, so this tarball was packed another way',
+  ])
+})
+
+test('versionForTag reads a release tag and nothing else', () => {
+  assert.equal(versionForTag('v0.1.0'), '0.1.0')
+  assert.equal(versionForTag('v0.2.0-beta.1'), '0.2.0-beta.1')
+  assert.equal(versionForTag('v1.2.3-rc.1'), '1.2.3-rc.1')
+  assert.equal(versionForTag('v10.20.30'), '10.20.30')
+  for (const tag of [
+    '0.1.0',
+    'vfoo',
+    'v1.2',
+    'v1.2.3.4',
+    'v01.2.3',
+    'v1.2.3-',
+    'v1.2.3+build.1',
+    'refs/tags/v1.2.3',
+    ' v1.2.3',
+    'V1.2.3',
+    '',
+  ]) {
+    assert.equal(versionForTag(tag), null, tag)
+  }
+})
+
+test('tagMatchesVersion compares the tag without its v to the version', () => {
+  assert.equal(tagMatchesVersion('v0.1.0', '0.1.0'), true)
+  assert.equal(tagMatchesVersion('v1.2.3-rc.1', '1.2.3-rc.1'), true)
+  assert.equal(tagMatchesVersion('v0.1.0', '0.1.1'), false)
+  assert.equal(tagMatchesVersion('v1.2.3-rc.1', '1.2.3'), false)
+  assert.equal(tagMatchesVersion('0.1.0', '0.1.0'), false)
+  assert.equal(tagMatchesVersion('vfoo', 'foo'), false)
+  assert.equal(tagMatchesVersion('v1.2', '1.2'), false)
+})
+
+test('distTag is next for a pre-release and latest otherwise', () => {
+  assert.equal(distTag('0.1.0'), 'latest')
+  assert.equal(distTag('1.0.0'), 'latest')
+  assert.equal(distTag('0.2.0-beta.1'), 'next')
+  assert.equal(distTag('1.0.0-rc.0'), 'next')
+  assert.throws(() => distTag('1.2'), /not a version/)
+  assert.throws(() => distTag('v1.2.3'), /not a version/)
+})
+
+test('registryState compares the live integrity with the artifact', () => {
+  const ours = 'sha512-AAAA'
+  assert.equal(registryState(null, ours), 'absent')
+  assert.equal(registryState({ integrity: ours }, ours), 'same')
+  assert.equal(registryState({ integrity: 'sha512-BBBB' }, ours), 'different')
+  assert.equal(registryState({}, ours), 'different')
+  assert.throws(() => registryState(null, ''), /artifact's integrity/)
+})
+
+test('integrityOf is sha512- and the base64 SHA-512 of the bytes', () => {
+  // FIPS 180-2's SHA-512 test vector for "abc", converted from hex to base64.
+  const abc = Buffer.from(
+    'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a' +
+      '2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f',
+    'hex',
+  ).toString('base64')
+  assert.equal(integrityOf(Buffer.from('abc')), `sha512-${abc}`)
+})
+
+test('parseRegistryAnswer reads what npm view --json prints', () => {
+  const integrity =
+    'sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng=='
+  // Nothing at all, and npm 11's E404 for a missing version or a missing package: absent.
+  assert.equal(parseRegistryAnswer(''), null)
+  assert.equal(parseRegistryAnswer('  \n'), null)
+  const e404 = (summary) =>
+    JSON.stringify(
+      { error: { code: 'E404', summary, detail: 'The requested resource …' } },
+      null,
+      2,
+    )
+  assert.equal(parseRegistryAnswer(e404('No match found for version 99.0.0')), null)
+  assert.equal(
+    parseRegistryAnswer(e404('Not Found - GET https://registry.npmjs.org/x - Not found')),
+    null,
+  )
+  // The version's document, its dist object, or the dist.integrity field alone.
+  const doc = {
+    name: 'is-number',
+    version: '7.0.0',
+    dist: { integrity, shasum: 'x', tarball: 'y' },
+  }
+  assert.deepEqual(parseRegistryAnswer(JSON.stringify(doc, null, 2)), { integrity })
+  assert.deepEqual(parseRegistryAnswer(JSON.stringify(doc.dist)), { integrity })
+  assert.deepEqual(parseRegistryAnswer(JSON.stringify(integrity)), { integrity })
+  // A version that is there without a hash stays a live entry (registryState calls it different).
+  assert.deepEqual(parseRegistryAnswer(JSON.stringify({ name: 'x', dist: { shasum: 'x' } })), {
+    integrity: undefined,
+  })
+})
+
+test('parseRegistryAnswer refuses any other error or answer instead of calling it absent', () => {
+  const error = (code) => JSON.stringify({ error: { code, summary: `${code} summary` } })
+  assert.throws(
+    () => parseRegistryAnswer(error('ECONNREFUSED')),
+    /ECONNREFUSED: ECONNREFUSED summary/,
+  )
+  assert.throws(() => parseRegistryAnswer(error('E401')), /E401/)
+  assert.throws(() => parseRegistryAnswer(JSON.stringify({ error: {} })), /an error/)
+  assert.throws(() => parseRegistryAnswer('npm error code E404'), /not JSON/)
+  assert.throws(() => parseRegistryAnswer('[]'), /not a version/)
+  assert.throws(() => parseRegistryAnswer('null'), /not a version/)
+  assert.throws(() => parseRegistryAnswer('{"name":"x"}'), /not a version/)
+})

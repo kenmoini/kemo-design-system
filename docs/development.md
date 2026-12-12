@@ -2,14 +2,15 @@
 
 ## Dev workflow
 
-`make dev` first runs `pnpm --filter @kenmoini/ui lib`, then starts two watchers together with
-`concurrently`:
+`make dev` first runs `pnpm --filter @kenmoini/ui --fail-if-no-match lib`, then starts two watchers
+together with `concurrently`:
 
-- `pnpm --filter @kenmoini/ui watch` runs `panda codegen` once, then `panda codegen --watch` and
-  `panda lib --watch` together. The lib watcher re-emits the manifest in `packages/ui/dist/panda`
-  and the codegen watcher regenerates `styled-system`, so token and recipe changes are picked up
-  without a restart.
-- `pnpm --filter @kemo/preview dev` runs Next.js (Turbopack) with the Panda PostCSS plugin.
+- `pnpm --filter @kenmoini/ui --fail-if-no-match watch` runs `panda codegen` once, then
+  `panda codegen --watch` and `panda lib --watch` together. The lib watcher re-emits the manifest in
+  `packages/ui/dist/panda` and the codegen watcher regenerates `styled-system`, so token and recipe
+  changes are picked up without a restart.
+- `pnpm --filter @kemo/preview --fail-if-no-match dev` runs Next.js (Turbopack) with the Panda
+  PostCSS plugin.
 
 `lib` runs first because the preview's `panda codegen` reads the design-system manifest
 (`dist/panda/lib.json`) through `designSystem: '@kenmoini/ui'`. Without it Panda fails with
@@ -23,6 +24,13 @@ before assuming a change did not apply.
 `make build` builds `@kenmoini/ui` and then the preview. `make start` runs `next start` on the result.
 The preview uses `output: 'standalone'`, so `next start` prints a warning about it. It still
 serves; the container runs the real standalone server.
+
+Every command in the root scripts, the Makefile, the Containerfile and CI that picks a package
+with `--filter` also passes `--fail-if-no-match`. Without it, pnpm runs nothing and exits 0 when
+the name matches no package (a typo, or a package renamed under the command); with it, pnpm exits 1
+with "No projects matched the filters". pnpm 12.4 has no setting that makes this the default (a
+`failIfNoMatch` key in `pnpm-workspace.yaml` or `fail-if-no-match` in `.npmrc` is ignored), so each
+command carries the flag.
 
 The preview's root layout (`apps/preview/src/app/layout.tsx`) mounts `InPageLinkHistory`
 (`apps/preview/src/components/in-page-link-history.tsx`) for every page. A plain in-page link
@@ -42,15 +50,28 @@ network access.
 
 ## Testing
 
-| Command                   | What it runs                                                                                                                     |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `make test` (`pnpm test`) | Vitest in `packages/ui` and `apps/preview`, then Node's test runner for `scripts/`                                               |
-| `pnpm test:scripts`       | Only the `scripts/` tests (`scripts/park-ui` and the Pages server in `scripts/pages`)                                            |
-| `make e2e-install`        | Once: installs Chromium for Playwright (`pnpm e2e:install`)                                                                      |
-| `make e2e`                | Builds, then runs the Playwright suite on port 3100; `pnpm test:e2e` alone needs a prior build                                   |
-| `make pages-e2e`          | Builds the static export, then runs the Pages smoke suite on port 3101 (see GitHub Pages below)                                  |
-| `make check`              | Builds the Panda manifest (the unit tests read it), then lint, format check, typecheck and unit tests                            |
-| `make gallery`            | Builds, then captures the screenshot gallery into `docs/gallery` (see below); `pnpm gallery` captures against the existing build |
+| Command                    | What it runs                                                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `make test` (`pnpm test`)  | Vitest in `packages/ui` and `apps/preview`, then Node's test runner for `scripts/`                                               |
+| `pnpm test:scripts`        | Only the `scripts/` tests (`scripts/park-ui`, the Pages server in `scripts/pages` and the release rules in `scripts/release`)    |
+| `make e2e-install`         | Once: installs Chromium for Playwright (`pnpm e2e:install`)                                                                      |
+| `make e2e`                 | Builds, then runs the Playwright suite on port 3100; `pnpm test:e2e` alone needs a prior build                                   |
+| `make pages-e2e`           | Builds the static export, then runs the Pages smoke suite on port 3101 (see GitHub Pages below)                                  |
+| `make check`               | Builds the Panda manifest (the unit tests read it), then lint, format check, typecheck and unit tests                            |
+| `make gallery`             | Builds, then captures the screenshot gallery into `docs/gallery` (see below); `pnpm gallery` captures against the existing build |
+| `make release-check-quick` | Packs `@kenmoini/ui` into a temporary folder and checks the tarball (see below)                                                  |
+
+`make release-check-quick` runs `node scripts/release/check.mjs pack-check`: `pnpm pack` in
+`packages/ui` into a temporary folder (the package's `prepack`, `panda codegen && panda lib`,
+regenerates `styled-system` and `dist/panda` first), then the tarball rules in
+`scripts/release/rules.mjs`. It fails on a test file, test set-up file or test fixture in the
+tarball; on a missing `package.json`, `README.md`, `LICENSE`, `src/index.ts`,
+`styled-system/css/index.js`, `dist/panda/lib.json`, `dist/panda/preset.mjs` or
+`dist/panda/buildinfo.json`; on a name other than `@kenmoini/ui` in `package.json` or in `lib.json`;
+on a version that differs between the two; and on a `scripts.prepack` or a `workspace:` range left
+in the packed `package.json`. It does not reach a registry, and it removes the temporary folder.
+`check.mjs` also has the `tarball`, `tag`, `dist-tag`, `integrity` and `state` commands a release
+uses; `node scripts/release/check.mjs` with no command prints what each does.
 
 The e2e suite loads every route (landing page, auth pages, component pages, dashboard, Access tabs,
 Deployments pages, FAQ, Blank page, blog pages and status pages) and fails on any console error or uncaught page error. It also checks the
@@ -264,7 +285,8 @@ in step with the mocks; an entry with a `heading` fails instead of saving a clie
 
 GitHub Actions runs six jobs:
 
-- `check`: install, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`
+- `check`: install, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, then the
+  quick release check (`node scripts/release/check.mjs pack-check`)
 - `e2e`: `pnpm build`, `pnpm e2e:install`, `pnpm test:e2e`
 - `container`: builds the image with the Containerfile for `linux/amd64` and `linux/arm64`, each on a
   runner of that architecture (Docker Buildx). On a push to `main` each build is pushed to GHCR by
@@ -273,8 +295,9 @@ GitHub Actions runs six jobs:
   `ghcr.io/<owner>/<repository>` (lowercased), tagged `main`, the commit hash (short and long) and
   `latest`
 - `pages-build`: the static export with `NEXT_OUTPUT=export` and
-  `NEXT_PUBLIC_BASE_PATH=/kemo-design-system`, then `pnpm --filter @kemo/preview test:e2e:pages`.
-  On a push to `main` it also uploads `apps/preview/out` as the Pages artifact
+  `NEXT_PUBLIC_BASE_PATH=/kemo-design-system`, then
+  `pnpm --filter @kemo/preview --fail-if-no-match test:e2e:pages`. On a push to `main` it also
+  uploads `apps/preview/out` as the Pages artifact
 - `pages-deploy`: on a push to `main`, after `check`, `e2e` and `pages-build`, deploys that artifact
   to the `github-pages` environment
 
@@ -296,11 +319,11 @@ builds two ways, chosen by two environment variables read in `apps/preview/next.
 Any other `NEXT_OUTPUT` value, or a base path that does not start with `/` or ends with `/`, fails
 the build. With both unset the build is the standalone one.
 
-| Command            | What it does                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------ |
-| `make pages-build` | Builds the export under `PAGES_BASE_PATH` (default `/kemo-design-system`) into `apps/preview/out`      |
-| `make pages-serve` | Serves `apps/preview/out` on port 3101 the way Pages does: `http://localhost:3101/kemo-design-system/` |
-| `make pages-e2e`   | `make pages-build`, then the smoke suite (`pnpm --filter @kemo/preview test:e2e:pages`)                |
+| Command            | What it does                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `make pages-build` | Builds the export under `PAGES_BASE_PATH` (default `/kemo-design-system`) into `apps/preview/out`          |
+| `make pages-serve` | Serves `apps/preview/out` on port 3101 the way Pages does: `http://localhost:3101/kemo-design-system/`     |
+| `make pages-e2e`   | `make pages-build`, then the smoke suite (`pnpm --filter @kemo/preview --fail-if-no-match test:e2e:pages`) |
 
 `make pages-build` runs `next build`, which writes `.next` too, replacing the standalone build there.
 Run `make build` again before `make start`, `pnpm test:e2e` or `pnpm gallery`, which use the build
