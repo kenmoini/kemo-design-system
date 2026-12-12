@@ -7,6 +7,7 @@
 //   node scripts/release/check.mjs tag <tag>
 //   node scripts/release/check.mjs dist-tag <version>
 //   node scripts/release/check.mjs integrity <file.tgz>
+//   node scripts/release/check.mjs npm-stage <npm-version>
 //   node scripts/release/check.mjs state <answer | -> <file.tgz>
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -15,8 +16,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isMain } from './is-main.mjs'
 import {
+  NPM_STAGE_MINIMUM,
   distTag,
   integrityOf,
+  npmCanStage,
   parseRegistryAnswer,
   registryState,
   tagMatchesVersion,
@@ -32,11 +35,12 @@ const USAGE = `Usage:
   node scripts/release/check.mjs tag <tag>                prints the version when the tag (vX.Y.Z) names packages/ui's version, else exit 1
   node scripts/release/check.mjs dist-tag <version>       prints latest, or next for a pre-release
   node scripts/release/check.mjs integrity <file.tgz>     prints the sha512- integrity string npm records for the file
+  node scripts/release/check.mjs npm-stage <npm-version>  prints the version when that npm has npm stage publish (${NPM_STAGE_MINIMUM} or later), else exit 1
   node scripts/release/check.mjs state <answer|-> <file.tgz>
       prints absent, same or different. <answer> is what \`npm view <name>@<version> --json\` printed
       on stdout, passed as one argument, or - to read it from stdin. The release workflow passes that
       whole version document, never a single field. npm's E404 error is absent; an empty answer
-      (npm printed nothing) and any other error exit 1.`
+      (npm printed nothing), any other error and a live version without a sha512 integrity exit 1.`
 
 /** The file list of a tarball, as `tar -tzf` prints it. */
 export function listTarball(file) {
@@ -170,6 +174,17 @@ function main(args) {
       const [file] = need(1)
       console.log(integrityOf(fs.readFileSync(file)))
       return true
+    }
+    case 'npm-stage': {
+      const [version] = need(1)
+      if (npmCanStage(version)) {
+        console.log(version)
+        return true
+      }
+      console.error(
+        `npm ${version} cannot stage: npm stage publish needs npm ${NPM_STAGE_MINIMUM} or later. Install a newer npm before staging (npm install --global npm@<version>)`,
+      )
+      return false
     }
     case 'state': {
       const [answer, file] = need(2)

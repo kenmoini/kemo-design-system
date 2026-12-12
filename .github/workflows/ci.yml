@@ -35,10 +35,12 @@ jobs:
       # temporary folder, and fail on a test file, a missing file or a wrong name in the tarball.
       - run: node scripts/release/check.mjs pack-check
 
-  # The full release check: pack @kenmoini/ui, install the tarball into a copy of the consuming
-  # guide's app (scripts/release/fixture) in a temporary folder outside the workspace, then run
-  # panda codegen and cssgen, tsc and next build there. The app installs from the npm registry, so
-  # the runner needs network access; it installs through the pnpm store that setup-node restores.
+  # The full release check: pack @kenmoini/ui and apply the tarball rules, install the tarball into a
+  # copy of the consuming guide's app (scripts/release/fixture) in a temporary folder outside the
+  # workspace with a check of the package's peer ranges, then run panda codegen and cssgen, check the
+  # stylesheet, and run next typegen, tsc and next build there, checking the built stylesheet last.
+  # The app installs from the npm registry, so the runner needs network access; it installs through
+  # the pnpm store that setup-node restores.
   consumer:
     needs: check
     runs-on: ubuntu-latest

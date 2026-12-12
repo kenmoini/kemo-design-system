@@ -5,6 +5,7 @@ import {
   REQUIRED_PEERS,
   distTag,
   integrityOf,
+  npmCanStage,
   parseRegistryAnswer,
   registryState,
   tagMatchesVersion,
@@ -353,8 +354,40 @@ test('registryState compares the live integrity with the artifact', () => {
   assert.equal(registryState(null, ours), 'absent')
   assert.equal(registryState({ integrity: ours }, ours), 'same')
   assert.equal(registryState({ integrity: 'sha512-BBBB' }, ours), 'different')
-  assert.equal(registryState({}, ours), 'different')
+  // An integrity string may list several hashes: one sha512 equal to the artifact's is the same bytes.
+  assert.equal(registryState({ integrity: `sha1-x ${ours}` }, ours), 'same')
+  assert.equal(registryState({ integrity: 'sha512-BBBB sha1-x' }, ours), 'different')
   assert.throws(() => registryState(null, ''), /artifact's integrity/)
+})
+
+test('registryState refuses a live version without a sha512 integrity: its bytes cannot be compared', () => {
+  const ours = 'sha512-AAAA'
+  for (const live of [
+    {},
+    { integrity: undefined },
+    { integrity: '' },
+    { integrity: '  ' },
+    { integrity: 'sha1-x' },
+    { integrity: 42 },
+  ]) {
+    assert.throws(
+      () => registryState(live, ours),
+      /has this version, but its answer carries no sha512 integrity \(dist\.integrity\), so it cannot be proved to hold the artifact's bytes/,
+      JSON.stringify(live),
+    )
+  }
+})
+
+test('npmCanStage is true from npm 11.15.0, the first npm with npm stage publish', () => {
+  for (const version of ['11.15.0', '11.15.1', '11.19.1', '11.21.3', '12.0.0', '11.16.0-rc.0']) {
+    assert.equal(npmCanStage(version), true, version)
+  }
+  for (const version of ['11.14.9', '11.3.0', '10.99.99', '11.15.0-pre.1', '9.0.0']) {
+    assert.equal(npmCanStage(version), false, version)
+  }
+  for (const version of ['', 'v11.15.0', '11.15', 'eleven', undefined]) {
+    assert.throws(() => npmCanStage(version), /not a version/, String(version))
+  }
 })
 
 test('integrityOf is sha512- and the base64 SHA-512 of the bytes', () => {
@@ -391,7 +424,7 @@ test('parseRegistryAnswer reads what npm view --json prints', () => {
   assert.deepEqual(parseRegistryAnswer(JSON.stringify(doc, null, 2)), { integrity })
   assert.deepEqual(parseRegistryAnswer(JSON.stringify(doc.dist)), { integrity })
   assert.deepEqual(parseRegistryAnswer(JSON.stringify(integrity)), { integrity })
-  // A version that is there without a hash stays a live entry (registryState calls it different).
+  // A version that is there without a hash stays a live entry (registryState refuses it).
   assert.deepEqual(parseRegistryAnswer(JSON.stringify({ name: 'x', dist: { shasum: 'x' } })), {
     integrity: undefined,
   })

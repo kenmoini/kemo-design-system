@@ -270,7 +270,10 @@ export function parseRegistryAnswer(answer) {
 
 /**
  * Whether the registry has this version, and with these bytes: `absent` (send it), `same` (already
- * there: nothing to do) or `different` (other bytes under this version, or no hash to compare).
+ * there: nothing to do) or `different` (other bytes under this version). A live version whose
+ * answer carries no sha512 hash throws: neither `same` nor `different` can be proved, and only a
+ * person comparing the live tarball with the artifact can tell. An integrity string may list
+ * several hashes (`sha512-… sha1-…`); any sha512 one equal to the artifact's is the same bytes.
  * @param {{ integrity?: string } | null} live
  * @param {string} artifactIntegrity
  * @returns {'absent' | 'same' | 'different'}
@@ -280,5 +283,34 @@ export function registryState(live, artifactIntegrity) {
     throw new Error("the artifact's integrity is empty")
   }
   if (live == null) return 'absent'
-  return live.integrity === artifactIntegrity ? 'same' : 'different'
+  const hashes = (typeof live.integrity === 'string' ? live.integrity.split(/\s+/) : []).filter(
+    (hash) => hash.startsWith('sha512-'),
+  )
+  if (!hashes.length) {
+    throw new Error(
+      `the registry has this version, but its answer carries no sha512 integrity (dist.integrity), so it cannot be proved to hold the artifact's bytes (${artifactIntegrity}): nothing is sent. Compare the live tarball with the artifact by hand`,
+    )
+  }
+  return hashes.includes(artifactIntegrity) ? 'same' : 'different'
+}
+
+/** The first npm with `npm stage publish`. */
+export const NPM_STAGE_MINIMUM = '11.15.0'
+
+/**
+ * Whether an npm version (what `npm --version` prints) has `npm stage publish`: 11.15.0 or later,
+ * in SemVer order (a pre-release of 11.15.0 comes before it).
+ * @param {string} npmVersion
+ */
+export function npmCanStage(npmVersion) {
+  if (typeof npmVersion !== 'string' || !VERSION.test(npmVersion)) {
+    throw new Error(`${JSON.stringify(npmVersion)} is not a version (X.Y.Z or X.Y.Z-pre.N)`)
+  }
+  const [core, pre] = npmVersion.split(/-(.*)/s)
+  const have = core.split('.').map(Number)
+  const need = NPM_STAGE_MINIMUM.split('.').map(Number)
+  for (let at = 0; at < 3; at++) {
+    if (have[at] !== need[at]) return have[at] > need[at]
+  }
+  return pre === undefined
 }

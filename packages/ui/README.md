@@ -23,7 +23,8 @@ JavaScript, so the app's bundler must transpile the package: in Next.js, with
 `transpilePackages: ['@kenmoini/ui']`.
 
 [Consuming @kenmoini/ui](https://github.com/kenmoini/kemo-design-system/blob/main/docs/consuming.md)
-in the repository walks through wiring it into an app: Panda, PostCSS, transpiling and the font.
+in the repository walks through installing it from npm or GitHub Packages and wiring it into an app:
+Panda, PostCSS, transpiling, the TypeScript options and the font.
 
 ## Licence
 

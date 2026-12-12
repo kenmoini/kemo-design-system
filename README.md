@@ -5,7 +5,9 @@ component library (Ark UI headless components styled with Panda CSS recipes) wit
 `@kemo/preview` is a Next.js app that renders the components on standalone pages and the first
 page set, the auth pages: Login, Forgot Password, Register and Complete Profile (for OIDC logins
 whose scopes or mappers leave the profile incomplete). Other Kemo apps are meant to consume
-`@kenmoini/ui` so a token or component change lands everywhere.
+`@kenmoini/ui` so a token or component change lands everywhere. A tag releases it to npm and to
+GitHub Packages: [Consuming](docs/consuming.md) shows how to install it and wire it into an app, and
+[Releasing](docs/releasing.md) how a release is cut.
 
 This repository holds the tooling, theme, components, the page sets (auth, the application shell
 and dashboard widgets, status and console pages, the Access page and its `DataTable`, the
@@ -63,7 +65,8 @@ and the theme toggle. `make help` lists every target. Every target is a thin wra
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [Development](docs/development.md)                                           | The dev loop (`make dev`, codegen vs `lib`), testing, CI, GitHub Pages and the container             |
 | [Adding Park UI components](docs/park-ui.md)                                 | The registry sync script, the Panda v2 port and composing the components                             |
-| [Consuming @kenmoini/ui from another app](docs/consuming.md)                 | Wiring the design system into another Next.js app                                                    |
+| [Consuming @kenmoini/ui from another app](docs/consuming.md)                 | Installing from npm or GitHub Packages and wiring the library into a Next.js app with Panda          |
+| [Releasing @kenmoini/ui](docs/releasing.md)                                  | The release workflow, the one-time setup on each registry, cutting, approving and retrying a release |
 | [Auth pages](docs/auth-pages.md)                                             | Login, Register, Forgot Password and Complete Profile                                                |
 | [Application shell and dashboard widgets](docs/dashboard.md)                 | `AppShell`, the widget family and the chart rules                                                    |
 | [Status pages and console pages](docs/status-pages.md)                       | 401, 403, 404, 500, 503, Maintenance, FAQ and the Blank page                                         |
@@ -124,4 +127,13 @@ Design specs and implementation plans for each phase live under `docs/superpower
    `/careers/[job]`, with `FileField` and the send, failure and confirmation pieces lifted from
    Contact's form (`useFormSend`, `FormFailure`, `FormConfirmation`) (see
    [Careers pages](docs/careers-pages.md)).
-10. Publishing `@kenmoini/ui`, once the package prefix is decided.
+10. Publishing `@kenmoini/ui`, in three pieces, each with its own design; spec of the first in
+    `docs/superpowers/specs/2026-12-11-publishing-design.md`:
+    1. Done: the rename to `@kenmoini/ui` and the release pipeline. A tag publishes one checked
+       tarball on GitHub Packages and stages it on npm for the owner's approval (see
+       [Releasing](docs/releasing.md) and [Consuming](docs/consuming.md)); the first release is the
+       owner's to cut.
+    2. A compiled build: prebuilt JavaScript with type declarations and a prebuilt stylesheet, for any
+       bundler, Panda or not.
+    3. A static distribution: the stylesheet in parts, usable from a CDN, with a class reference and
+       copyable HTML per component.

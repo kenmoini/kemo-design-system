@@ -1,0 +1,386 @@
+name: Release
+
+# A tag vX.Y.Z (or vX.Y.Z-pre.N) naming packages/ui/package.json's version sends one tarball of
+# @kenmoini/ui to two registries: it is published on GitHub Packages and staged on npm, where the
+# owner approves it with two-factor authentication before it can be installed. A manual run is a
+# dry run: it checks and packs, asks both registries for the version and rehearses both sends with
+# --dry-run, without a token. See docs/releasing.md.
+#
+# Only a push of a tag reaches a step that sends anything: each such step's `if:` asks for the push
+# event and a refs/tags/v ref, every other run reaches the --dry-run step instead. Expressions reach
+# scripts through `env:` only, and no step enables shell tracing or prints a token.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  workflow_dispatch:
+
+# One run per tag (or per branch for a manual run). A second run waits for the first instead of
+# cancelling it, so a publish is never stopped half-way.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # bash -eo pipefail: a failing command fails the step.
+    shell: bash
+
+env:
+  PACKAGE: '@kenmoini/ui'
+
+jobs:
+  # The tag, the version and the check chain CI runs, on the tagged commit.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      dist-tag: ${{ steps.version.outputs.dist-tag }}
+    steps:
+      # Every branch and the whole history, for the check that the tagged commit is on main. No
+      # step in this workflow restores a cache, and no checkout keeps a token in the git config.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: The tagged commit is on main
+        if: github.event_name == 'push'
+        run: |
+          if ! git rev-parse --verify --quiet refs/remotes/origin/main >/dev/null; then
+            echo "::error::origin/main is missing from the checkout, so the tag cannot be checked against it"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::$GITHUB_REF_NAME points at $(git rev-parse HEAD), which is not on main. Delete the tag and tag a commit of main (docs/releasing.md)"
+            exit 1
+          fi
+      - name: The version and its dist-tag
+        id: version
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # Prints the version, or exits 1 unless the tag is v and packages/ui/package.json's version.
+            version=$(node scripts/release/check.mjs tag "$GITHUB_REF_NAME")
+          else
+            version=$(node -p 'require("./packages/ui/package.json").version')
+          fi
+          dist_tag=$(node scripts/release/check.mjs dist-tag "$version")
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "dist-tag=$dist_tag" >>"$GITHUB_OUTPUT"
+          echo "$PACKAGE@$version goes out under the dist-tag $dist_tag." >>"$GITHUB_STEP_SUMMARY"
+      - run: pnpm install --frozen-lockfile
+      # Build order: the ui lib must be built before anything in the preview.
+      - run: pnpm --filter @kenmoini/ui --fail-if-no-match lib
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  # Packs the one tarball every later job sends, records its integrity and uploads it, then runs the
+  # full consumer check against a copy. No write permission, no OIDC and no registry token: the
+  # install and the consumer check's app run third-party code.
+  pack:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tarball: ${{ steps.pack.outputs.tarball }}
+      integrity: ${{ steps.integrity.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      # The package's prepack (panda codegen && panda lib) regenerates styled-system and dist/panda.
+      - name: Pack @kenmoini/ui
+        id: pack
+        working-directory: packages/ui
+        run: |
+          mkdir "$RUNNER_TEMP/pack"
+          pnpm pack --pack-destination "$RUNNER_TEMP/pack"
+          shopt -s nullglob
+          tarballs=("$RUNNER_TEMP"/pack/*.tgz)
+          if [ "${#tarballs[@]}" -ne 1 ]; then
+            echo "::error::expected one tarball in $RUNNER_TEMP/pack, found ${#tarballs[@]}"
+            exit 1
+          fi
+          echo "tarball=$(basename "${tarballs[0]}")" >>"$GITHUB_OUTPUT"
+      - name: Tarball rules
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: node scripts/release/check.mjs tarball "$RUNNER_TEMP/pack/$TARBALL"
+      - name: Integrity
+        id: integrity
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          integrity=$(node scripts/release/check.mjs integrity "$RUNNER_TEMP/pack/$TARBALL")
+          echo "integrity=$integrity" >>"$GITHUB_OUTPUT"
+          {
+            echo "Tarball \`$TARBALL\`, integrity:"
+            echo
+            echo "\`$integrity\`"
+          } >>"$GITHUB_STEP_SUMMARY"
+      # Uploaded before the consumer check runs third-party code. A re-run of this job replaces the
+      # artifact of the attempt before it (overwrite); the publishing jobs compare whatever a
+      # registry already holds with the integrity recorded above.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/pack/
+          if-no-files-found: error
+          overwrite: true
+      # On a copy, so nothing the app's install or build does can reach the uploaded file. The
+      # check installs from the npm registry (network) and takes minutes.
+      - name: Consumer check
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cp "$RUNNER_TEMP/pack/$TARBALL" "$RUNNER_TEMP/consumer/"
+          node scripts/release/consumer-check.mjs "$RUNNER_TEMP/consumer/$TARBALL"
+
+  # Publishes the artifact on GitHub Packages with the workflow's token, unless that version is
+  # already there with the same bytes. A manual run asks the registry, then publishes with --dry-run.
+  publish-github:
+    needs: [verify, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      REGISTRY: https://npm.pkg.github.com
+      VERSION: ${{ needs.verify.outputs.version }}
+      DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
+      TARBALL: ${{ needs.pack.outputs.tarball }}
+      INTEGRITY: ${{ needs.pack.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # registry-url writes $RUNNER_TEMP/.npmrc (NPM_CONFIG_USERCONFIG) with
+      # //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN} and, for this registry, the line
+      # @<owner>:registry=https://npm.pkg.github.com/. Each npm command below names the registry for
+      # the package's scope as well, so no .npmrc line can send it elsewhere.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/release
+      - name: The tarball is the one the pack job recorded
+        run: |
+          actual=$(node scripts/release/check.mjs integrity "$RUNNER_TEMP/release/$TARBALL")
+          if [ -z "$INTEGRITY" ] || [ "$actual" != "$INTEGRITY" ]; then
+            echo "::error::the downloaded $TARBALL is $actual, but the pack job recorded '$INTEGRITY': nothing is sent"
+            exit 1
+          fi
+      # The whole version document, never one field: a field the answer lacks would print nothing.
+      # npm exits 1 with an E404 document on stdout when the version or the package is absent; the
+      # state command reads absent from that, exits 1 on any other error or an empty answer, and on a
+      # live version without a sha512 integrity.
+      - name: Ask GitHub Packages for this version
+        id: state
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          answer="$RUNNER_TEMP/registry-answer.json"
+          viewed=0
+          npm view "$PACKAGE@$VERSION" --json --registry "$REGISTRY" "--${PACKAGE%%/*}:registry=$REGISTRY" >"$answer" || viewed=$?
+          state=$(node scripts/release/check.mjs state - "$RUNNER_TEMP/release/$TARBALL" <"$answer")
+          if [ "$viewed" -ne 0 ] && [ "$state" != absent ]; then
+            echo "::error::npm view exited $viewed, yet its answer reads as $state"
+            exit 1
+          fi
+          case "$state" in
+            different)
+              echo "::error::$PACKAGE@$VERSION is already on $REGISTRY with other bytes than this run's tarball ($INTEGRITY): nothing is sent. A version is never published twice; see Retrying in docs/releasing.md"
+              exit 1
+              ;;
+            same) echo "$PACKAGE@$VERSION is already on $REGISTRY with these bytes: nothing to send." >>"$GITHUB_STEP_SUMMARY" ;;
+            absent) echo "$PACKAGE@$VERSION is not on $REGISTRY yet." >>"$GITHUB_STEP_SUMMARY" ;;
+          esac
+          echo "state=$state" >>"$GITHUB_OUTPUT"
+      - name: Publish (dry run)
+        if: steps.state.outputs.state == 'absent' && !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+        env:
+          NODE_AUTH_TOKEN: ''
+        run: |
+          npm publish "$RUNNER_TEMP/release/$TARBALL" --dry-run --registry "$REGISTRY" "--${PACKAGE%%/*}:registry=$REGISTRY" --tag "$DIST_TAG"
+          echo "Dry run: nothing was published." >>"$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        if: steps.state.outputs.state == 'absent' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          npm publish "$RUNNER_TEMP/release/$TARBALL" --registry "$REGISTRY" "--${PACKAGE%%/*}:registry=$REGISTRY" --tag "$DIST_TAG"
+          echo "Published $PACKAGE@$VERSION on $REGISTRY under the dist-tag $DIST_TAG." >>"$GITHUB_STEP_SUMMARY"
+
+  # Stages the artifact on npm, unless that version is already live with the same bytes. Staging
+  # never makes it installable: the owner approves it with two-factor authentication. The credential
+  # is a trusted publisher (OIDC, id-token: write) or, until one exists, the NPM_TOKEN secret (empty
+  # when the secret does not exist). A manual run asks the registry, then stages with --dry-run.
+  stage-npm:
+    needs: [verify, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGISTRY: https://registry.npmjs.org
+      NPM_VERSION: 11.19.1
+      VERSION: ${{ needs.verify.outputs.version }}
+      DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
+      TARBALL: ${{ needs.pack.outputs.tarball }}
+      INTEGRITY: ${{ needs.pack.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # registry-url writes $RUNNER_TEMP/.npmrc (NPM_CONFIG_USERCONFIG) with
+      # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN} and registry=https://registry.npmjs.org/.
+      # Steps that need no token set NODE_AUTH_TOKEN empty, so npm sends none.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      # npm stage publish needs npm 11.15.0 or later, and Node 24 bundled an older npm until 24.18.0;
+      # which 24.x the runner has cached is not fixed. So the job installs a pinned npm, without a
+      # token, and the next step checks it.
+      - name: Install npm ${{ env.NPM_VERSION }}
+        env:
+          NODE_AUTH_TOKEN: ''
+        run: npm install --global "npm@$NPM_VERSION"
+      - name: npm can stage
+        run: node scripts/release/check.mjs npm-stage "$(npm --version)"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/release
+      - name: The tarball is the one the pack job recorded
+        run: |
+          actual=$(node scripts/release/check.mjs integrity "$RUNNER_TEMP/release/$TARBALL")
+          if [ -z "$INTEGRITY" ] || [ "$actual" != "$INTEGRITY" ]; then
+            echo "::error::the downloaded $TARBALL is $actual, but the pack job recorded '$INTEGRITY': nothing is sent"
+            exit 1
+          fi
+      # As in publish-github. A version that is staged and not yet approved may answer E404 here
+      # (absent): npm then refuses the stage below, and that failure is the answer (docs/releasing.md).
+      - name: Ask npm for this version
+        id: state
+        env:
+          NODE_AUTH_TOKEN: ''
+        run: |
+          answer="$RUNNER_TEMP/registry-answer.json"
+          viewed=0
+          npm view "$PACKAGE@$VERSION" --json --registry "$REGISTRY" "--${PACKAGE%%/*}:registry=$REGISTRY" >"$answer" || viewed=$?
+          state=$(node scripts/release/check.mjs state - "$RUNNER_TEMP/release/$TARBALL" <"$answer")
+          if [ "$viewed" -ne 0 ] && [ "$state" != absent ]; then
+            echo "::error::npm view exited $viewed, yet its answer reads as $state"
+            exit 1
+          fi
+          case "$state" in
+            different)
+              echo "::error::$PACKAGE@$VERSION is already live on $REGISTRY with other bytes than this run's tarball ($INTEGRITY): nothing is staged. A version is never published twice; see Retrying in docs/releasing.md"
+              exit 1
+              ;;
+            same) echo "$PACKAGE@$VERSION is already live on $REGISTRY with these bytes: nothing to stage." >>"$GITHUB_STEP_SUMMARY" ;;
+            absent) echo "$PACKAGE@$VERSION is not live on $REGISTRY." >>"$GITHUB_STEP_SUMMARY" ;;
+          esac
+          echo "state=$state" >>"$GITHUB_OUTPUT"
+      # No OIDC either: npm asks for the job's OIDC token and exchanges it for a publish token even
+      # on a dry run, unless these two variables are gone.
+      - name: Stage (dry run)
+        if: steps.state.outputs.state == 'absent' && !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+        env:
+          NODE_AUTH_TOKEN: ''
+        run: |
+          env -u ACTIONS_ID_TOKEN_REQUEST_URL -u ACTIONS_ID_TOKEN_REQUEST_TOKEN \
+            npm stage publish "$RUNNER_TEMP/release/$TARBALL" --dry-run --registry "$REGISTRY" \
+            "--${PACKAGE%%/*}:registry=$REGISTRY" --access public --tag "$DIST_TAG"
+          echo "Dry run: nothing was staged (npm's own output says \"staged\" on a dry run too)." >>"$GITHUB_STEP_SUMMARY"
+      - name: Stage
+        if: steps.state.outputs.state == 'absent' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm stage publish "$RUNNER_TEMP/release/$TARBALL" --registry "$REGISTRY" "--${PACKAGE%%/*}:registry=$REGISTRY" --access public --tag "$DIST_TAG"
+          echo "$PACKAGE@$VERSION is staged on npm: approve it with two-factor authentication (npm stage approve, or Staged Packages on npmjs.com)." >>"$GITHUB_STEP_SUMMARY"
+
+  # The GitHub release for the tag, with generated notes and the tarball, once both registries have
+  # it. Tags only; a release that already exists whole is left as it is.
+  release:
+    needs: [verify, pack, publish-github, stage-npm]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
+      TARBALL: ${{ needs.pack.outputs.tarball }}
+      INTEGRITY: ${{ needs.pack.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/release
+      - name: The tarball is the one the pack job recorded
+        run: |
+          actual=$(node scripts/release/check.mjs integrity "$RUNNER_TEMP/release/$TARBALL")
+          if [ -z "$INTEGRITY" ] || [ "$actual" != "$INTEGRITY" ]; then
+            echo "::error::the downloaded $TARBALL is $actual, but the pack job recorded '$INTEGRITY': nothing is attached"
+            exit 1
+          fi
+      # gh release view finds a draft too. A release that exists whole (published, with the
+      # tarball) is success, so a re-run passes; one that is a draft or lacks the tarball fails
+      # instead of being changed (an immutable release refuses changes, and --clobber deletes an
+      # asset before uploading it again).
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json tagName >/dev/null 2>&1; then
+            draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
+            assets=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+            if [ "$draft" = false ] && grep -Fxq "$TARBALL" <<<"$assets"; then
+              echo "The release $GITHUB_REF_NAME already exists with $TARBALL: nothing to do." >>"$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "::error::the release $GITHUB_REF_NAME exists but is a draft or lacks $TARBALL: finish or delete it on GitHub, then re-run this job"
+            exit 1
+          fi
+          notes="On npm, $PACKAGE@$VERSION waits for the owner's approval before it can be installed; GitHub Packages has it now.
+
+          Tarball integrity: \`$INTEGRITY\`"
+          prerelease=()
+          if [ "$DIST_TAG" = next ]; then prerelease=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/release/$TARBALL" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --generate-notes --notes "$notes" "${prerelease[@]}"

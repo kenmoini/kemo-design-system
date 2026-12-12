@@ -82,6 +82,8 @@ test('no command, an unknown command or a wrong argument count prints the usage 
     ['tarball'],
     ['integrity'],
     ['dist-tag'],
+    ['npm-stage'],
+    ['npm-stage', '11.15.0', 'extra'],
     ['state', '{}'],
     ['pack-check', 'extra'],
   ]) {
@@ -133,6 +135,24 @@ test('dist-tag prints latest or next, and exits 1 for a non-version', () => {
   assert.match(wrong.stderr, /not a version/)
 })
 
+test('npm-stage prints an npm version that can stage, and exits 1 for an older one', () => {
+  const ok = run(['npm-stage', '11.15.0'])
+  assert.equal(ok.status, 0, ok.stderr)
+  assert.equal(ok.stdout, '11.15.0\n')
+
+  const old = run(['npm-stage', '11.12.1'])
+  assert.equal(old.status, 1)
+  assert.equal(old.stdout, '')
+  assert.match(
+    old.stderr,
+    /npm 11\.12\.1 cannot stage: npm stage publish needs npm 11\.15\.0 or later/,
+  )
+
+  const wrong = run(['npm-stage', 'eleven'])
+  assert.equal(wrong.status, 1)
+  assert.match(wrong.stderr, /not a version/)
+})
+
 test('integrity prints sha512- and the base64 SHA-512 of the file', () => {
   const file = path.join(tmp, 'abc.bin')
   fs.writeFileSync(file, 'abc')
@@ -165,12 +185,14 @@ test('state reads the answer from its argument or from stdin', () => {
   }
 })
 
-test('state exits 1 on an empty answer or an error other than E404, by argument or stdin', () => {
+test('state exits 1 on an empty answer, an error other than E404 or a live version without a hash, by argument or stdin', () => {
   const refused = JSON.stringify({ error: { code: 'ECONNREFUSED', summary: 'connect refused' } })
+  const noHash = JSON.stringify({ name: '@kenmoini/ui', version: VERSION, dist: { shasum: 'x' } })
   for (const [answer, message] of [
     ['', /the registry's answer is empty/],
     [' \n', /the registry's answer is empty/],
     [refused, /ECONNREFUSED: connect refused/],
+    [noHash, /carries no sha512 integrity \(dist\.integrity\), so it cannot be proved/],
   ]) {
     for (const result of [
       run(['state', answer, good]),
