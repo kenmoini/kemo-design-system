@@ -11,6 +11,7 @@
 //   node scripts/release/check.mjs state <answer | -> <file.tgz>
 //   node scripts/release/check.mjs earlier-artifact <answer | ->
 //   node scripts/release/check.mjs repack <earlier.tgz> <file.tgz>
+//   node scripts/release/check.mjs earlier-sends <true|false> <jobs.json>...
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -22,6 +23,7 @@ import {
   RELEASE_ARTIFACT,
   distTag,
   earlierArtifact,
+  earlierSends,
   integrityOf,
   npmCanStage,
   parseRegistryAnswer,
@@ -52,7 +54,13 @@ const USAGE = `Usage:
       GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts?name=${RELEASE_ARTIFACT} returned, or - for
       stdin. An answer that is not a whole artifact list, an expired artifact or several exit 1.
   node scripts/release/check.mjs repack <earlier.tgz> <file.tgz>
-      prints same when the two tarballs have the same integrity, else names both and exits 1.`
+      prints same when the two tarballs have the same integrity, else names both and exits 1.
+  node scripts/release/check.mjs earlier-sends <true|false> <jobs.json>...
+      for a later attempt that found no earlier tarball: each file is what
+      GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{n}/jobs returned for an earlier
+      attempt, attempt 1 first; true when this run is a release (a tag push). Prints none, or notes
+      a dry run's earlier sends; exits 1 when a release's earlier attempt sent (a sending job
+      succeeded or never completed), and on an answer that is not a whole job list.`
 
 /** The file list of a tarball, as `tar -tzf` prints it. */
 export function listTarball(file) {
@@ -212,6 +220,26 @@ function main(args) {
       console.log(registryState(live, integrityOf(fs.readFileSync(file)), { name, version }))
       return true
     }
+    case 'earlier-sends': {
+      const [flag, ...files] = rest
+      if (!['true', 'false'].includes(flag) || files.length === 0) throw new Error(USAGE)
+      const release = flag === 'true'
+      const { sends, refuse } = earlierSends(
+        files.map((file) => fs.readFileSync(file, 'utf8')),
+        release,
+      )
+      const listed = sends.map(({ attempt, job }) => `attempt ${attempt}'s ${job}`).join(', ')
+      if (refuse) {
+        console.error(
+          `${listed} succeeded, so a registry may hold an earlier attempt's tarball, and this attempt (${files.length + 1}) has no earlier tarball to compare its pack with ("Re-run all jobs" removes it): it uploads and sends nothing. A re-run cannot finish this release; finish it by hand or release the next version (Retrying in docs/releasing.md)`,
+        )
+        return false
+      }
+      console.log(
+        sends.length ? `dry run: ${listed} succeeded, and a dry run sends nothing` : 'none',
+      )
+      return true
+    }
     case 'earlier-artifact': {
       const [answer] = need(1)
       const artifact = earlierArtifact(answer === '-' ? fs.readFileSync(0, 'utf8') : answer)
@@ -227,7 +255,7 @@ function main(args) {
         return true
       }
       console.error(
-        `this attempt packed ${packed}, but an earlier attempt of this run uploaded ${earlier}. That attempt may already have sent its bytes to a registry, so this attempt uploads and sends nothing. See Retrying in docs/releasing.md: confirm on both registries that nothing was sent before deleting the run's ${RELEASE_ARTIFACT} artifact, or release a new version`,
+        `this attempt packed ${packed}, but an earlier attempt of this run uploaded ${earlier}. That attempt may already have sent its bytes to a registry, so this attempt uploads and sends nothing. A re-run hits this again; see Retrying in docs/releasing.md for the one case where deleting the run's ${RELEASE_ARTIFACT} artifact is safe, and for finishing the release by hand or releasing the next version`,
       )
       return false
     }

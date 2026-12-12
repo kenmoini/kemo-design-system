@@ -88,6 +88,9 @@ test('no command, an unknown command or a wrong argument count prints the usage 
     ['earlier-artifact'],
     ['earlier-artifact', '-', 'extra'],
     ['repack', 'a.tgz'],
+    ['earlier-sends'],
+    ['earlier-sends', 'true'],
+    ['earlier-sends', 'maybe', 'jobs.json'],
     ['repack', 'a.tgz', 'b.tgz', 'c.tgz'],
     ['pack-check', 'extra'],
   ]) {
@@ -273,6 +276,47 @@ test('repack prints same for equal bytes, and exits 1 naming both integrities wh
   const nowhere = run(['repack', path.join(tmp, 'no-such.tgz'), good])
   assert.equal(nowhere.status, 1)
   assert.notEqual(nowhere.stderr, '')
+})
+
+test('earlier-sends prints none, notes a dry run, or refuses a release after an earlier send', () => {
+  const jobs = (github, npm) =>
+    JSON.stringify({
+      total_count: 3,
+      jobs: [
+        { id: 1, name: 'pack', status: 'completed', conclusion: 'success' },
+        { id: 2, name: 'publish-github', status: 'completed', conclusion: github },
+        { id: 3, name: 'stage-npm', status: 'completed', conclusion: npm },
+      ],
+    })
+  const file = (name, text) => {
+    const at = path.join(tmp, name)
+    fs.writeFileSync(at, text)
+    return at
+  }
+  const nothing = file('jobs-nothing.json', jobs('failure', 'skipped'))
+  const sent = file('jobs-sent.json', jobs('success', 'failure'))
+
+  const none = run(['earlier-sends', 'true', nothing])
+  assert.equal(none.status, 0, none.stderr)
+  assert.equal(none.stdout, 'none\n')
+
+  const refused = run(['earlier-sends', 'true', sent, nothing])
+  assert.equal(refused.status, 1)
+  assert.equal(refused.stdout, '')
+  assert.match(refused.stderr, /attempt 1's publish-github succeeded/)
+  assert.match(refused.stderr, /uploads and sends nothing/)
+  assert.match(refused.stderr, /docs\/releasing\.md/)
+
+  const dry = run(['earlier-sends', 'false', sent])
+  assert.equal(dry.status, 0, dry.stderr)
+  assert.match(
+    dry.stdout,
+    /^dry run: attempt 1's publish-github succeeded, and a dry run sends nothing\n$/,
+  )
+
+  const broken = run(['earlier-sends', 'true', file('jobs-broken.json', '{"message":"Not Found"}')])
+  assert.equal(broken.status, 1)
+  assert.match(broken.stderr, /not a job list/)
 })
 
 test('packedTarball finds the one tarball a pack wrote, and refuses none or two', () => {

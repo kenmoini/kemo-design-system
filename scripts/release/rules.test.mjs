@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { test } from 'node:test'
 import {
   REQUIRED_FILES,
   REQUIRED_PEERS,
+  SENDING_JOBS,
   distTag,
   earlierArtifact,
+  earlierSends,
   integrityOf,
   npmCanStage,
   parseRegistryAnswer,
@@ -548,4 +551,120 @@ test('parseRegistryAnswer refuses any other error or answer instead of calling i
   assert.throws(() => parseRegistryAnswer('[]'), /not a version/)
   assert.throws(() => parseRegistryAnswer('null'), /not a version/)
   assert.throws(() => parseRegistryAnswer('{"name":"x"}'), /not a version/)
+})
+
+// What GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{n}/jobs?per_page=100 answers.
+const jobList = (jobs, total = jobs.length) => JSON.stringify({ total_count: total, jobs })
+const job = (name, conclusion, status = 'completed') => ({ id: 1, name, status, conclusion })
+const attempt = (sends = {}) =>
+  jobList([
+    job('verify', 'success'),
+    job('pack', sends.pack ?? 'success'),
+    job('publish-github', sends.github ?? 'skipped'),
+    job('stage-npm', sends.npm ?? 'skipped'),
+    job('release', 'skipped'),
+  ])
+
+test('earlierSends finds the sending jobs that succeeded in earlier attempts', () => {
+  assert.deepEqual(earlierSends([attempt({ pack: 'failure' })], true), { sends: [], refuse: false })
+  assert.deepEqual(earlierSends([attempt({ github: 'failure', npm: 'failure' })], true), {
+    sends: [],
+    refuse: false,
+  })
+  assert.deepEqual(earlierSends([attempt({ github: 'success', npm: 'failure' })], true), {
+    sends: [{ attempt: 1, job: 'publish-github' }],
+    refuse: true,
+  })
+  assert.deepEqual(earlierSends([attempt({ github: 'failure', npm: 'success' })], true), {
+    sends: [{ attempt: 1, job: 'stage-npm' }],
+    refuse: true,
+  })
+  // Attempt 1 sent, attempt 2's pack failed: attempt 3 still finds attempt 1's send.
+  assert.deepEqual(
+    earlierSends(
+      [attempt({ github: 'success', npm: 'success' }), attempt({ pack: 'failure' })],
+      true,
+    ),
+    {
+      sends: [
+        { attempt: 1, job: 'publish-github' },
+        { attempt: 1, job: 'stage-npm' },
+      ],
+      refuse: true,
+    },
+  )
+  // A sending job that never completed cannot be told apart from one that sent.
+  assert.deepEqual(earlierSends([jobList([job('stage-npm', null, 'in_progress')])], true), {
+    sends: [{ attempt: 1, job: 'stage-npm' }],
+    refuse: true,
+  })
+})
+
+test('earlierSends never refuses a dry run: a manual run sends nothing', () => {
+  assert.deepEqual(earlierSends([attempt({ github: 'success', npm: 'success' })], false), {
+    sends: [
+      { attempt: 1, job: 'publish-github' },
+      { attempt: 1, job: 'stage-npm' },
+    ],
+    refuse: false,
+  })
+  for (const release of ['true', 1, undefined]) {
+    assert.throws(() => earlierSends([attempt()], release), /release must be true or false/)
+  }
+})
+
+test('earlierSends matches the sending jobs by exact name', () => {
+  for (const name of ['Publish-github', 'publish-github (x)', 'stage-npm ', 'stage']) {
+    assert.deepEqual(earlierSends([jobList([job(name, 'success')])], true), {
+      sends: [],
+      refuse: false,
+    })
+  }
+})
+
+test('earlierSends refuses an answer it cannot read whole, so a failed lookup never reads as nothing sent', () => {
+  for (const [answers, message] of [
+    [[], /no earlier attempt's job list/],
+    [[''], /attempt 1's job list is empty/],
+    [['Not Found'], /attempt 1's job list is not JSON/],
+    [['{"message":"Not Found"}'], /attempt 1's answer is not a job list/],
+    [[JSON.stringify({ jobs: [] })], /attempt 1's answer is not a job list/],
+    [
+      [attempt(), jobList([job('verify', 'success')], 120)],
+      /attempt 2's answer lists 1 of 120 jobs/,
+    ],
+    [
+      [jobList([{ id: 1, conclusion: 'success', status: 'completed' }])],
+      /attempt 1 lists a job without a name/,
+    ],
+  ]) {
+    assert.throws(() => earlierSends(answers, true), message, JSON.stringify(answers))
+  }
+})
+
+test("the sending jobs' names are the names release.yml gives its publishing jobs", () => {
+  // A job's `name:` is what the jobs API answers with; a renamed job would leave the guard blind.
+  const workflow = fs.readFileSync(
+    new URL('../../.github/workflows/release.yml', import.meta.url),
+    'utf8',
+  )
+  const lines = workflow.split('\n')
+  const jobsAt = lines.indexOf('jobs:')
+  assert.notEqual(jobsAt, -1)
+  const names = new Map()
+  let current = null
+  for (const line of lines.slice(jobsAt + 1)) {
+    const id = /^ {2}([a-z][\w-]*):\s*$/.exec(line)
+    if (id) current = id[1]
+    const name = /^ {4}name: (.+)$/.exec(line)
+    if (current && name) names.set(current, name[1].trim())
+  }
+  for (const sending of SENDING_JOBS) {
+    assert.equal(
+      names.get(sending),
+      sending,
+      `release.yml's ${sending} job must be named ${sending}`,
+    )
+  }
+  assert.deepEqual(SENDING_JOBS, ['publish-github', 'stage-npm'])
 })

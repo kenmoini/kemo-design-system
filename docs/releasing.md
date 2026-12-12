@@ -168,7 +168,7 @@ stage it again (`npm help stage`).
 
 ## Retrying
 
-Use "Re-run failed jobs" on the failed run.
+Use "Re-run failed jobs" on the failed run; never "Re-run all jobs".
 
 - "Re-run failed jobs" runs the failed jobs again with the jobs that depend on them; the jobs that
   passed keep their outputs, and the run keeps the same commit and ref (GitHub's documentation), so
@@ -180,29 +180,44 @@ Use "Re-run failed jobs" on the failed run.
   default.
 - Each registry job asks its registry before sending. A registry that already has the version with
   the same bytes is success, so re-running a job that already sent its half is safe.
-- Re-running `pack`, on its own or through "Re-run failed jobs" after it failed, is guarded. On a
-  later attempt of the run, before it uploads anything, `pack` asks GitHub for the run's `tarball`
-  artifact (`GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts?name=tarball`, read by
-  `check.mjs earlier-artifact`). None means no earlier attempt uploaded one, so no registry job of
-  the run has sent anything (both download it), and the attempt goes on. One means the new pack must
-  have its integrity (`check.mjs repack`): then the attempt goes on and replaces it with the same
-  bytes; otherwise the job fails before uploading, naming both integrities, and nothing is sent. A
-  lookup that fails, an expired artifact or several of that name fail the job too; they never count
-  as none. The guard has never run on GitHub.
-- Never "Re-run all jobs". It removes the run's earlier artifacts (GitHub Support, quoted in the
-  community forum's discussion 17854; GitHub's documentation does not say), so the guard finds none
-  and the new pack goes ahead even when an earlier attempt sent its tarball. Two packs of the same
-  commit on the same machine gave identical bytes here, but nothing guarantees it on another runner
-  image. If the bytes differ, a registry that already has the version answers with another integrity
-  and its job fails, while the other registry can take the new bytes, leaving the two with different
-  tarballs under one version. While npm's version is only staged, the check before approving
-  (Cutting a release, step 4) catches that.
-- Never delete a release tag and push it again to retry: the new run is a first attempt, with no
-  earlier artifact to compare, and it packs again.
-- When the guard refuses, find out whether anything was sent before overriding it. GitHub Packages
-  (with the token of [Consuming](consuming.md) in your user `~/.npmrc`) and npm each answer E404
-  for a version they do not have live, and npm's staging queue lists any staged version (a staged
-  version may answer E404 to `npm view`, so all three are needed):
+- Every attempt after the first packs again, so `pack` runs a guard before it uploads anything. It
+  asks GitHub for the run's `tarball` artifact
+  (`GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts?name=tarball`, read by
+  `check.mjs earlier-artifact`), and then:
+  1. **An earlier attempt's tarball is still there** (`pack` re-run on its own, or "Re-run failed
+     jobs" after `pack` failed): the new pack must have its integrity (`check.mjs repack`). Equal, the
+     attempt goes on and replaces the artifact with the same bytes; different, it is refused.
+  2. **No earlier tarball, and no earlier attempt's sending job succeeded**: `pack` reads each
+     earlier attempt's jobs (`GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{n}/jobs`,
+     read by `check.mjs earlier-sends`). If neither `publish-github` nor `stage-npm` succeeded in
+     any of them, nothing can have been sent, and the attempt goes on as a first one.
+  3. **No earlier tarball, and an earlier attempt's sending job succeeded** (or never completed): on
+     a tag push the attempt is refused, since what that job sent cannot be compared with the new
+     pack. A sending job succeeds only when its registry has the version (it sent it, or found it
+     already there); one that failed sent nothing, or its registry's own check catches what it did
+     send. A manual run is never refused for this: its earlier sends were dry runs.
+
+  A refusal fails `pack` before it uploads anything, so this attempt sends nothing, and its message
+  names what it found. A lookup that fails, an answer that is not a whole list, an expired artifact or
+  several of that name fail the job too; none of them reads as "nothing was sent". The guard has
+  never run on GitHub.
+
+- "Re-run all jobs" removes the run's earlier artifacts (GitHub Support, quoted in the community
+  forum's discussion 17854; GitHub's documentation does not say), so it always lands in case 2 or 3:
+  after an earlier send it is refused, which leaves the run unable to go on.
+- After a refusal, re-running cannot finish the run: the job that refused is `pack`, and "Re-run
+  failed jobs" runs it into the same refusal. One exception: a case 1 refusal when no earlier
+  attempt's sending job succeeded (an earlier `pack` failed after uploading, so the registry jobs
+  never ran). Confirm with the commands below that neither registry has the version, delete the
+  run's `tarball` artifact (the run's summary page, Artifacts, the trash icon beside it; a deleted
+  artifact cannot be restored) and re-run the failed jobs: the guard is then in case 2. Otherwise
+  finish the release by hand, as follows, or release the next version.
+- Never delete a release tag and push it again to retry: the new run is a first attempt, which
+  checks nothing against what an earlier run sent, and it packs again.
+- To finish a release by hand, first see what each registry holds. GitHub Packages (with the token
+  of [Consuming](consuming.md) in your user `~/.npmrc`) and npm each answer E404 for a version they
+  do not have live, and npm's staging queue lists any staged version (a staged version may answer
+  E404 to `npm view`, so all three are needed):
 
   ```sh
   npm view @kenmoini/ui@<version> --json --registry https://npm.pkg.github.com --@kenmoini:registry=https://npm.pkg.github.com
@@ -210,23 +225,21 @@ Use "Re-run failed jobs" on the failed run.
   npm stage list @kenmoini/ui      # or the Staged Packages tab on npmjs.com
   ```
 
-  If all three show nothing for the version, nothing was sent: delete the run's `tarball` artifact
-  (the run's summary page, Artifacts, the trash icon beside it; a deleted artifact cannot be
-  restored) and re-run the failed jobs. The guard then finds none. If any registry has it, keep the
-  artifact and see the next point.
+  - GitHub Packages has it and npm has nothing: download GitHub Packages' tarball (`npm pack` as in
+    Cutting a release, step 4) and stage that file by hand, logged in with npm 11.15.0 or later:
+    `npm stage publish <file> --access public --tag <dist-tag>`; then check and approve as in step 4.
+  - npm has staged it with other bytes than GitHub Packages': reject it with
+    `npm stage reject <stage-id>`, which asks for two-factor authentication and permanently deletes
+    the staged tarball (`npm help stage`; npm documents rejecting and staging again), then stage
+    GitHub Packages' bytes by hand as above.
+  - npm has staged it and GitHub Packages has nothing: reject the staged version so it never goes
+    live alone, and release the next version.
+  - Both hold the same bytes (`cmp` as in step 4): approve the staged version, and create the GitHub
+    release by hand if the run made none:
+    `gh release create v<version> <that tarball> --generate-notes --verify-tag`.
+  - A version already live on a registry with other bytes than the other's cannot be replaced:
+    release the next version.
 
-- When something was sent and the registries now disagree, or the guard refused after a send:
-  - A version staged on npm with other bytes than GitHub Packages' or the release's: reject it
-    (`npm stage reject <stage-id>`, which asks for two-factor authentication and permanently deletes
-    the staged tarball, `npm help stage`). npm documents rejecting and staging again for a staged
-    version. To give npm GitHub Packages' bytes, download them (`npm pack` as in step 4) and stage
-    that file by hand: `npm stage publish <file> --access public --tag <dist-tag>`, logged in with
-    npm 11.15.0 or later; then check and approve as in step 4. When the run made no GitHub release
-    (it needs both registry jobs to pass), compare with GitHub Packages only.
-  - A version that is only staged on npm can always be rejected. When GitHub Packages does not have
-    the version and npm has only staged it, rejecting it leaves neither registry with it, and the
-    override above (delete the artifact, re-run the failed jobs) applies.
-  - A version already live on a registry cannot be replaced: release the next version.
 - A job that fails with "already on … with other bytes" found the version live with another
   integrity. Nothing was sent, and the version cannot be published again with these bytes: release
   the next version.
@@ -234,17 +247,13 @@ Use "Re-run failed jobs" on the failed run.
   could not be checked. A re-run of `stage-npm` after a successful stage then tries to stage again,
   and npm refuses, because a staged version holds its version number (`npm help stage`). That
   failure means the version is already waiting in npm's staging queue: check it as in step 4 and
-  approve it (a re-run of the failed jobs then finds it live, and the job passes), or reject it and
-  re-run the failed jobs to stage the run's tarball. The workflow never asks npm's staging queue
-  itself: a trusted publisher's token cannot run `npm stage list`.
+  approve it (a re-run of the failed jobs then finds it live, and the job passes). The workflow never
+  asks npm's staging queue itself: a trusted publisher's token cannot run `npm stage list`.
 - `release` fails, without changing anything, when the tag's release exists as a draft or without
   the tarball: finish or delete that release on GitHub, then re-run the failed jobs.
 - A half-done release that needs a change to `release.yml` cannot be finished by a re-run, which
-  uses the tagged commit's file. The owner can stage the run's own tarball by hand: download the
-  run's `tarball` artifact (the run's summary page, Artifacts), check that the tarball in it is the
-  one GitHub Packages holds (`cmp` with GitHub Packages' copy, as in step 4), and stage it with
-  `npm stage publish <file> --access public --tag <dist-tag>`; otherwise release the next version
-  with the fixed workflow.
+  uses the tagged commit's file: finish it by hand as above, or release the next version with the
+  fixed workflow.
 
 ## What the workflow never does
 
@@ -286,11 +295,15 @@ and the `.npmrc` that `actions/setup-node` writes. Not verified, until the first
 - `gh release create` with `--generate-notes` and `--notes` together, and `--verify-tag`.
 - Whether a partial re-run keeps the first attempt's artifact, and whether a full re-run removes it
   (see Retrying): neither is in GitHub's documentation.
-- The repack guard: run locally against a stand-in `gh` for a later attempt with no earlier
-  artifact, an equal one, a different one, a failed lookup, an unreadable answer, a failed download
-  and an archive without the tarball, but never on GitHub. GitHub's documentation lists the run
-  artifacts endpoint and the archive download under the "Actions" read permission; that `gh api`
-  follows the download's redirect was read in gh's source, not tried.
+- The repack guard: run locally against a stand-in `gh` (a later attempt with an equal, a different
+  or no earlier tarball; no earlier send, an earlier `publish-github` or `stage-npm` success, a third
+  attempt after a send and a failed pack, a manual run; a failed or unreadable lookup, a failed
+  download, an archive without the tarball), but never on GitHub. Its three endpoints (the run's
+  artifacts, an artifact's archive, an attempt's jobs) are listed under the "Actions" read
+  permission in GitHub's documentation and have never been called from this workflow. That
+  `gh api` follows the archive's redirect was read in gh's source, not tried. That the jobs endpoint
+  names a job by its `name:` (`publish-github`, `stage-npm`, pinned by a test) is how GitHub shows
+  job names; its documentation does not say it.
 - Whether GitHub Packages ever answers for the `@kenmoini` scope with npmjs.com's document of a
   version while holding no copy of its own.
 - The check before approving (Cutting a release, step 4): `npm stage download`, `npm pack` from

@@ -364,6 +364,71 @@ export function earlierArtifact(answer) {
 }
 
 /**
+ * The release workflow's jobs that send the tarball to a registry, as the jobs API names them: the
+ * `name:` release.yml gives each (a test pins the two together).
+ */
+export const SENDING_JOBS = ['publish-github', 'stage-npm']
+
+/**
+ * Whether a later attempt of a release run that finds no earlier tarball (an earlier attempt never
+ * uploaded one, or "Re-run all jobs" removed it) may pack and send anew. `answers` are what
+ * `GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{n}/jobs?per_page=100` returned for each
+ * earlier attempt, attempt 1 first. A sending job that succeeded, or never completed, in any of them
+ * is a send: on a release (`release` true, a tag push) the attempt is refused, since what was sent
+ * cannot be compared with a new pack. Success is the signal because a sending job succeeds only
+ * when its registry has the version (it sent it, or found it already there); a job that failed sent
+ * nothing, or its registry's own check catches what it did send. A dry run (`release` false) sends
+ * nothing, so it is never refused. Only whole, well-formed answers count: a failed lookup throws.
+ * @param {string[]} answers
+ * @param {boolean} release
+ * @returns {{ sends: { attempt: number, job: string }[], refuse: boolean }}
+ */
+export function earlierSends(answers, release) {
+  if (typeof release !== 'boolean') throw new Error('release must be true or false')
+  if (!Array.isArray(answers) || answers.length === 0) {
+    throw new Error("no earlier attempt's job list was given")
+  }
+  const sends = []
+  answers.forEach((answer, index) => {
+    const attempt = index + 1
+    const text = String(answer ?? '').trim()
+    if (text === '') {
+      throw new Error(`attempt ${attempt}'s job list is empty: the lookup printed nothing`)
+    }
+    const shown = text.length > 200 ? `${text.slice(0, 200)}…` : text
+    let value
+    try {
+      value = JSON.parse(text)
+    } catch {
+      throw new Error(`attempt ${attempt}'s job list is not JSON: ${shown}`)
+    }
+    if (
+      !value ||
+      typeof value !== 'object' ||
+      !Array.isArray(value.jobs) ||
+      typeof value.total_count !== 'number'
+    ) {
+      throw new Error(`attempt ${attempt}'s answer is not a job list: ${shown}`)
+    }
+    if (value.jobs.length < value.total_count) {
+      throw new Error(
+        `attempt ${attempt}'s answer lists ${value.jobs.length} of ${value.total_count} jobs, so it cannot say whether a sending job ran`,
+      )
+    }
+    for (const job of value.jobs) {
+      if (typeof job?.name !== 'string') {
+        throw new Error(`attempt ${attempt} lists a job without a name: ${shown}`)
+      }
+      if (!SENDING_JOBS.includes(job.name)) continue
+      if (job.conclusion === 'success' || job.status !== 'completed') {
+        sends.push({ attempt, job: job.name })
+      }
+    }
+  })
+  return { sends, refuse: release && sends.length > 0 }
+}
+
+/**
  * Whether a later attempt of a release run packed the same bytes as the tarball an earlier attempt
  * uploaded: `same`, or `different`, in which case the earlier bytes may already be on a registry
  * and this attempt must not send its own.

@@ -138,24 +138,36 @@ jobs:
             echo
             echo "\`$integrity\`"
           } >>"$GITHUB_STEP_SUMMARY"
-      # The repack guard, on a later attempt only. An earlier attempt of this run may have uploaded a
-      # tarball and sent it to a registry (this job re-run on its own, or "Re-run failed jobs" after
-      # it failed), so a new pack must be the same bytes, or this job fails before uploading: then
-      # nothing is sent. In those re-runs, no earlier tarball means no earlier attempt's sending job
-      # ran (both need it). A lookup that fails fails the step; only a whole artifact list can say
-      # none. "Re-run all jobs" removes the earlier attempts' artifacts, so the guard finds none
-      # there and cannot compare: docs/releasing.md says never to use it.
+      # The repack guard, on a later attempt only: an earlier attempt of this run may have sent its
+      # tarball to a registry, and this attempt has packed again. If the run still holds an earlier
+      # attempt's tarball (this job re-run on its own, or "Re-run failed jobs" after it failed), the
+      # new pack must be the same bytes. If it holds none (no earlier attempt uploaded one, or "Re-run
+      # all jobs" removed it), the earlier attempts' jobs are read: on a release, a sending job that
+      # succeeded in any of them refuses this attempt, since what it sent cannot be compared. A refusal
+      # fails the job before it uploads anything, so nothing is sent. A lookup that fails fails the
+      # step; only whole answers can say none. A dry run is never refused for an earlier send.
       - name: An earlier attempt's tarball is the same
         if: github.run_attempt != '1'
         env:
           GH_TOKEN: ${{ github.token }}
           TARBALL: ${{ steps.pack.outputs.tarball }}
+          RELEASE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
         run: |
           answer="$RUNNER_TEMP/earlier-artifacts.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=tarball&per_page=100" >"$answer"
           id=$(node scripts/release/check.mjs earlier-artifact - <"$answer")
           if [ "$id" = none ]; then
-            echo "Attempt $GITHUB_RUN_ATTEMPT: no earlier attempt of this run left a tarball." >>"$GITHUB_STEP_SUMMARY"
+            jobs=()
+            for ((attempt = 1; attempt < GITHUB_RUN_ATTEMPT; attempt++)); do
+              file="$RUNNER_TEMP/earlier-jobs-$attempt.json"
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs?per_page=100" >"$file"
+              jobs+=("$file")
+            done
+            if ! verdict=$(node scripts/release/check.mjs earlier-sends "$RELEASE" "${jobs[@]}" 2>&1); then
+              echo "::error::$verdict"
+              exit 1
+            fi
+            echo "Attempt $GITHUB_RUN_ATTEMPT: no earlier tarball in the run; earlier sends: $verdict." >>"$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           mkdir "$RUNNER_TEMP/earlier"
@@ -192,6 +204,9 @@ jobs:
   # Publishes the artifact on GitHub Packages with the workflow's token, unless that version is
   # already there with the same bytes. A manual run asks the registry, then publishes with --dry-run.
   publish-github:
+    # The name is what the jobs API reports; the repack guard looks for it (SENDING_JOBS in
+    # scripts/release/rules.mjs, pinned by a test).
+    name: publish-github
     needs: [verify, pack]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -278,6 +293,8 @@ jobs:
   # is a trusted publisher (OIDC, id-token: write) or, until one exists, the NPM_TOKEN secret (empty
   # when the secret does not exist). A manual run asks the registry, then stages with --dry-run.
   stage-npm:
+    # As publish-github: the repack guard looks for this name.
+    name: stage-npm
     needs: [verify, pack]
     runs-on: ubuntu-latest
     timeout-minutes: 10
