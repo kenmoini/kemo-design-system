@@ -700,4 +700,33 @@ test.describe('forum routes', () => {
     await expect(dialog).toBeHidden()
     await expect(open).toBeFocused()
   })
+
+  test('/forum/discussions moves Sign in from the bar to its menu at 375px, and it navigates', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto('/forum/discussions')
+    await hydrated(page)
+
+    // Below `sm` the bar keeps its Sign in, hidden, and shows the primary action beside the button.
+    const banner = page.getByRole('banner')
+    const barSignIn = banner.getByRole('link', {
+      name: 'Sign in',
+      exact: true,
+      includeHidden: true,
+    })
+    await expect(barSignIn).toHaveCount(1)
+    await expect(barSignIn).toBeHidden()
+    await expect(banner.getByRole('link', { name: 'New discussion', exact: true })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Menu' })
+    await expect(dialog).toBeVisible()
+    const signIn = dialog.getByRole('link', { name: 'Sign in', exact: true })
+    await expect(signIn).toBeVisible()
+    await expect(signIn).toHaveAttribute('href', '/login')
+    await signIn.click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(dialog).toBeHidden()
+  })
 })
