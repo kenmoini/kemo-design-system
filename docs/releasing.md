@@ -28,6 +28,9 @@ started for (a re-run keeps the run's commit and ref, GitHub's documentation), s
 
 ## One-time setup
 
+For the first release, follow The first release below for the order: it comes back here for each
+part, and creates the npm token last, because the token should live only a few days.
+
 ### npm
 
 1. The package is published under `@kenmoini`, the owner's user scope on npmjs.com (`kenmoini` is
@@ -184,8 +187,9 @@ The release workflow has never run, and CI has not run on any commit of the work
    `npm stage download` writes the staged tarball as the registry holds it, and `npm pack` of a
    registry version writes that version's tarball as downloaded (both read in npm 11.19.1's
    source); `cmp` prints nothing and exits 0 for identical files. The `npm stage` commands here
-   always ask the default registry, npmjs.org, so a `@kenmoini:registry` line in your `~/.npmrc`
-   does not divert them (read in the same source). If a `cmp` reports a difference, do not approve:
+   always ask the default registry, so a `@kenmoini:registry` line in your `~/.npmrc` does not
+   divert them (read in the same source); the default is npmjs.org unless your `~/.npmrc` sets a
+   `registry=` line, in which case add `--registry https://registry.npmjs.org` to each. If a `cmp` reports a difference, do not approve:
    see Retrying. The Staged Packages tab on npmjs.com approves too. Approving is the step
    that makes the version installable from npm. A trusted publisher's short-lived token cannot run
    any `npm stage` subcommand, so the workflow can never approve.
@@ -328,7 +332,7 @@ Use "Re-run failed jobs" on the failed run; never "Re-run all jobs".
     npm 11.19.1's source, and shown with an offline dry run):
 
     ```sh
-    npm stage publish github-packages/kenmoini-ui-<version>.tgz --registry https://registry.npmjs.org --@kenmoini:registry=https://registry.npmjs.org --access public --tag <dist-tag>
+    npm stage publish ./github-packages/kenmoini-ui-<version>.tgz --registry https://registry.npmjs.org --@kenmoini:registry=https://registry.npmjs.org --access public --tag <dist-tag>
     ```
 
     `<dist-tag>` is `latest`, or `next` for a pre-release. Staging asks for no two-factor
@@ -336,6 +340,24 @@ Use "Re-run failed jobs" on the failed run; never "Re-run all jobs".
     `npm stage list`, `npm stage download` and first `cmp` lines: GitHub Packages' copy is already
     in this folder), approve it, and create the GitHub release (the last case below): the run made
     none, since `release` waits for `stage-npm`.
+
+    The `./` matters: npm reads `github-packages/<file>` without it as the GitHub repository of
+    that name, not as a file (checked with npm 11.19.1's own argument parser), and would try to
+    fetch and build it.
+
+    If npm refuses this stage too because the package does not exist on npm yet (see What could not
+    be rehearsed), the package has to be created by one ordinary publish of the same file, which
+    goes live at once with no staging step and no approval; every later version stages. The
+    file is GitHub Packages' copy: `node scripts/release/check.mjs integrity <file>`, run from a
+    checkout, prints its integrity, which should be the one in the run's summary. Then:
+
+    ```sh
+    npm publish ./github-packages/kenmoini-ui-<version>.tgz --registry https://registry.npmjs.org --@kenmoini:registry=https://registry.npmjs.org --access public --tag <dist-tag>
+    ```
+
+    npm asks for two-factor authentication when the account requires it for publishing. Then use
+    "Re-run failed jobs": `stage-npm` finds the version live with the same bytes and passes, and
+    `release` creates the GitHub release. This fallback was never run.
 
   - npm has staged it with other bytes than GitHub Packages': reject it with
     `npm stage reject <stage-id>`, which asks for two-factor authentication and permanently deletes
