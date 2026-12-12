@@ -86,11 +86,15 @@ jobs:
 
   # Packs the one tarball every later job sends, records its integrity and uploads it, then runs the
   # full consumer check against a copy. No write permission, no OIDC and no registry token: the
-  # install and the consumer check's app run third-party code.
+  # install and the consumer check's app run third-party code. `actions: read` is for the repack
+  # guard's lookup, the one step that is given the token.
   pack:
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     outputs:
       tarball: ${{ steps.pack.outputs.tarball }}
       integrity: ${{ steps.integrity.outputs.integrity }}
@@ -134,9 +138,41 @@ jobs:
             echo
             echo "\`$integrity\`"
           } >>"$GITHUB_STEP_SUMMARY"
-      # Uploaded before the consumer check runs third-party code. A re-run of this job replaces the
-      # artifact of the attempt before it (overwrite); the publishing jobs compare whatever a
-      # registry already holds with the integrity recorded above.
+      # The repack guard, on a later attempt only. An earlier attempt of this run may have uploaded a
+      # tarball and sent it to a registry (this job re-run on its own, or "Re-run failed jobs" after
+      # it failed), so a new pack must be the same bytes, or this job fails before uploading: then
+      # nothing is sent. In those re-runs, no earlier tarball means no earlier attempt's sending job
+      # ran (both need it). A lookup that fails fails the step; only a whole artifact list can say
+      # none. "Re-run all jobs" removes the earlier attempts' artifacts, so the guard finds none
+      # there and cannot compare: docs/releasing.md says never to use it.
+      - name: An earlier attempt's tarball is the same
+        if: github.run_attempt != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          answer="$RUNNER_TEMP/earlier-artifacts.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=tarball&per_page=100" >"$answer"
+          id=$(node scripts/release/check.mjs earlier-artifact - <"$answer")
+          if [ "$id" = none ]; then
+            echo "Attempt $GITHUB_RUN_ATTEMPT: no earlier attempt of this run left a tarball." >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mkdir "$RUNNER_TEMP/earlier"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" >"$RUNNER_TEMP/earlier/artifact.zip"
+          unzip -q "$RUNNER_TEMP/earlier/artifact.zip" -d "$RUNNER_TEMP/earlier/files"
+          earlier="$RUNNER_TEMP/earlier/files/$TARBALL"
+          if [ ! -f "$earlier" ]; then
+            echo "::error::the earlier attempt's tarball artifact ($id) holds no $TARBALL: nothing is uploaded"
+            exit 1
+          fi
+          if ! verdict=$(node scripts/release/check.mjs repack "$earlier" "$RUNNER_TEMP/pack/$TARBALL" 2>&1); then
+            echo "::error::$verdict"
+            exit 1
+          fi
+          echo "Attempt $GITHUB_RUN_ATTEMPT packed the same bytes as the earlier attempt's tarball (artifact $id)." >>"$GITHUB_STEP_SUMMARY"
+      # Uploaded before the consumer check runs third-party code. On a later attempt the guard above
+      # has passed, so overwrite replaces the earlier attempt's artifact with the same bytes.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tarball
@@ -216,6 +252,10 @@ jobs:
               ;;
             same) echo "$PACKAGE@$VERSION is already on $REGISTRY with these bytes: nothing to send." >>"$GITHUB_STEP_SUMMARY" ;;
             absent) echo "$PACKAGE@$VERSION is not on $REGISTRY yet." >>"$GITHUB_STEP_SUMMARY" ;;
+            *)
+              echo "::error::check.mjs state printed '$state', which is none of absent, same or different: nothing is sent"
+              exit 1
+              ;;
           esac
           echo "state=$state" >>"$GITHUB_OUTPUT"
       - name: Publish (dry run)
@@ -305,6 +345,10 @@ jobs:
               ;;
             same) echo "$PACKAGE@$VERSION is already live on $REGISTRY with these bytes: nothing to stage." >>"$GITHUB_STEP_SUMMARY" ;;
             absent) echo "$PACKAGE@$VERSION is not live on $REGISTRY." >>"$GITHUB_STEP_SUMMARY" ;;
+            *)
+              echo "::error::check.mjs state printed '$state', which is none of absent, same or different: nothing is staged"
+              exit 1
+              ;;
           esac
           echo "state=$state" >>"$GITHUB_OUTPUT"
       # No OIDC either: npm asks for the job's OIDC token and exchanges it for a publish token even
@@ -377,7 +421,7 @@ jobs:
             echo "::error::the release $GITHUB_REF_NAME exists but is a draft or lacks $TARBALL: finish or delete it on GitHub, then re-run this job"
             exit 1
           fi
-          notes="On npm, $PACKAGE@$VERSION waits for the owner's approval before it can be installed; GitHub Packages has it now.
+          notes="On npm, $PACKAGE@$VERSION can be installed only once the owner has approved its staged version with two-factor authentication; GitHub Packages has it now.
 
           Tarball integrity: \`$INTEGRITY\`"
           prerelease=()

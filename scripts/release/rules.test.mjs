@@ -4,10 +4,12 @@ import {
   REQUIRED_FILES,
   REQUIRED_PEERS,
   distTag,
+  earlierArtifact,
   integrityOf,
   npmCanStage,
   parseRegistryAnswer,
   registryState,
+  repackState,
   tagMatchesVersion,
   tarballProblems,
   versionForTag,
@@ -349,29 +351,55 @@ test('distTag is next for a pre-release and latest otherwise', () => {
   assert.throws(() => distTag('v1.2.3'), /not a version/)
 })
 
+// The artifact registryState compares an answer with, and a live answer for it.
+const OURS = { name: '@kenmoini/ui', version: '0.1.0' }
+const liveAs = (integrity, identity = OURS) => ({ ...identity, integrity })
+
 test('registryState compares the live integrity with the artifact', () => {
   const ours = 'sha512-AAAA'
-  assert.equal(registryState(null, ours), 'absent')
-  assert.equal(registryState({ integrity: ours }, ours), 'same')
-  assert.equal(registryState({ integrity: 'sha512-BBBB' }, ours), 'different')
-  // An integrity string may list several hashes: one sha512 equal to the artifact's is the same bytes.
-  assert.equal(registryState({ integrity: `sha1-x ${ours}` }, ours), 'same')
-  assert.equal(registryState({ integrity: 'sha512-BBBB sha1-x' }, ours), 'different')
-  assert.throws(() => registryState(null, ''), /artifact's integrity/)
+  assert.equal(registryState(null, ours, OURS), 'absent')
+  assert.equal(registryState(liveAs(ours), ours, OURS), 'same')
+  assert.equal(registryState(liveAs('sha512-BBBB'), ours, OURS), 'different')
+  // An integrity string may list several hashes. Same means every sha512 one is the artifact's.
+  assert.equal(registryState(liveAs(`sha1-x ${ours}`), ours, OURS), 'same')
+  assert.equal(registryState(liveAs(`${ours} sha1-x ${ours}`), ours, OURS), 'same')
+  assert.equal(registryState(liveAs('sha512-BBBB sha1-x'), ours, OURS), 'different')
+  assert.equal(registryState(liveAs(`sha512-BBBB ${ours}`), ours, OURS), 'different')
+  assert.equal(registryState(liveAs(`${ours} sha512-BBBB`), ours, OURS), 'different')
+  assert.throws(() => registryState(null, '', OURS), /artifact's integrity/)
+})
+
+test('registryState refuses an answer for another package or version, or one without them', () => {
+  const ours = 'sha512-AAAA'
+  for (const [identity, shown] of [
+    [{ name: '@kenmoini/other', version: '0.1.0' }, '@kenmoini/other@0.1.0'],
+    [{ name: '@kenmoini/ui', version: '0.1.1' }, '@kenmoini/ui@0.1.1'],
+    [{ name: '@kenmoini/ui' }, '@kenmoini/ui@(no version)'],
+    [{}, '(no name)@(no version)'],
+  ]) {
+    assert.throws(
+      () => registryState(liveAs(ours, identity), ours, OURS),
+      (err) =>
+        err.message.startsWith(
+          `the registry's answer is for ${shown}, but @kenmoini/ui@0.1.0 was asked for`,
+        ),
+      shown,
+    )
+  }
+  // The artifact's own name and version are required.
+  for (const artifact of [undefined, {}, { name: '@kenmoini/ui' }, { version: '0.1.0' }]) {
+    assert.throws(
+      () => registryState(liveAs(ours), ours, artifact),
+      /the artifact's name and version are required/,
+    )
+  }
 })
 
 test('registryState refuses a live version without a sha512 integrity: its bytes cannot be compared', () => {
   const ours = 'sha512-AAAA'
-  for (const live of [
-    {},
-    { integrity: undefined },
-    { integrity: '' },
-    { integrity: '  ' },
-    { integrity: 'sha1-x' },
-    { integrity: 42 },
-  ]) {
+  for (const live of [liveAs(undefined), liveAs(''), liveAs('  '), liveAs('sha1-x'), liveAs(42)]) {
     assert.throws(
-      () => registryState(live, ours),
+      () => registryState(live, ours, OURS),
       /has this version, but its answer carries no sha512 integrity \(dist\.integrity\), so it cannot be proved to hold the artifact's bytes/,
       JSON.stringify(live),
     )
@@ -421,13 +449,81 @@ test('parseRegistryAnswer reads what npm view --json prints', () => {
     version: '7.0.0',
     dist: { integrity, shasum: 'x', tarball: 'y' },
   }
-  assert.deepEqual(parseRegistryAnswer(JSON.stringify(doc, null, 2)), { integrity })
+  // The document carries its name and version; the other two forms carry neither, so registryState
+  // refuses them as live answers.
+  assert.deepEqual(parseRegistryAnswer(JSON.stringify(doc, null, 2)), {
+    integrity,
+    name: 'is-number',
+    version: '7.0.0',
+  })
   assert.deepEqual(parseRegistryAnswer(JSON.stringify(doc.dist)), { integrity })
   assert.deepEqual(parseRegistryAnswer(JSON.stringify(integrity)), { integrity })
   // A version that is there without a hash stays a live entry (registryState refuses it).
   assert.deepEqual(parseRegistryAnswer(JSON.stringify({ name: 'x', dist: { shasum: 'x' } })), {
     integrity: undefined,
+    name: 'x',
+    version: undefined,
   })
+})
+
+// What GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts?name=tarball answers.
+const artifactList = (artifacts, total = artifacts.length) =>
+  JSON.stringify({ total_count: total, artifacts })
+const tarballArtifact = (more) => ({ id: 101, name: 'tarball', expired: false, ...more })
+
+test('earlierArtifact finds the one live tarball artifact of a run, or none', () => {
+  assert.equal(earlierArtifact(artifactList([])), null)
+  assert.deepEqual(earlierArtifact(artifactList([tarballArtifact()])), { id: 101 })
+  // Another name is not the release's artifact.
+  assert.equal(
+    earlierArtifact(artifactList([tarballArtifact({ name: 'playwright-report' })])),
+    null,
+  )
+  assert.deepEqual(
+    earlierArtifact(
+      artifactList([tarballArtifact({ name: 'other', id: 7 }), tarballArtifact({ id: 9 })]),
+    ),
+    { id: 9 },
+  )
+})
+
+test('earlierArtifact refuses an answer it cannot read as a whole list, so a failed lookup is never none', () => {
+  for (const [answer, message] of [
+    ['', /the artifact list is empty/],
+    ['  \n', /the artifact list is empty/],
+    ['Not Found', /not JSON/],
+    ['[]', /not an artifact list/],
+    ['{"message":"Not Found","status":"404"}', /not an artifact list/],
+    [JSON.stringify({ total_count: 0 }), /not an artifact list/],
+    [JSON.stringify({ artifacts: [] }), /not an artifact list/],
+    [artifactList([], 1), /lists 0 of 1 artifacts/],
+    [artifactList([tarballArtifact({ id: 'x' })]), /no numeric id/],
+  ]) {
+    assert.throws(() => earlierArtifact(answer), message, JSON.stringify(answer))
+  }
+})
+
+test('earlierArtifact refuses an expired tarball or several: neither can be compared', () => {
+  assert.throws(
+    () => earlierArtifact(artifactList([tarballArtifact({ expired: true })])),
+    /artifact 101 has expired, so this attempt's tarball cannot be compared with it/,
+  )
+  assert.throws(
+    () => earlierArtifact(artifactList([tarballArtifact(), tarballArtifact({ id: 102 })])),
+    /2 artifacts named tarball \(101, 102\)/,
+  )
+})
+
+test("repackState compares a later attempt's pack with an earlier attempt's tarball", () => {
+  assert.equal(repackState('sha512-AAAA', 'sha512-AAAA'), 'same')
+  assert.equal(repackState('sha512-AAAA', 'sha512-BBBB'), 'different')
+  for (const [earlier, packed] of [
+    ['', 'sha512-AAAA'],
+    ['sha512-AAAA', ''],
+    [undefined, 'sha512-AAAA'],
+  ]) {
+    assert.throws(() => repackState(earlier, packed), /integrity is empty/)
+  }
 })
 
 test('parseRegistryAnswer refuses an empty answer: npm printed nothing, so nothing was checked', () => {

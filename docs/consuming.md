@@ -20,35 +20,8 @@ TypeScript 5.9.3, with pnpm 12.4. The steps use pnpm, as the check does; npm and
 
 ### From npm
 
-No configuration and no token:
-
-```sh
-pnpm add @kenmoini/ui next react react-dom
-pnpm add -D @pandacss/dev @pandacss/preset-base @pandacss/preset-panda typescript @types/node @types/react @types/react-dom
-```
-
-A version is installable from npm once the owner has approved it there (releases are staged first);
-GitHub Packages has it as soon as its release has run.
-
-The package's peers are `react` and `react-dom` 19 or later, and `@pandacss/dev`,
-`@pandacss/preset-base` and `@pandacss/preset-panda` `^2.5.0`. The two presets are peers because the
-package's Panda preset names them and Panda resolves them from the app's folder. Install
-`@types/node` too: without it, `next build` installs it in the middle of the build, and that build can
-fail.
-
-pnpm 12 refuses to install while a dependency's build script is neither allowed nor denied, and Panda
-depends on `@parcel/watcher`, which has one. Deny it in `pnpm-workspace.yaml` at the app's root (its
-prebuilt binary comes in a package of its own, so it works without its script). The file also makes
-the app's folder a workspace of its own; an app that is already part of a pnpm workspace adds the key
-to that workspace's file instead.
-
-```yaml
-# pnpm-workspace.yaml
-allowBuilds:
-  '@parcel/watcher': false
-```
-
-The fixture's `package.json` is the result:
+No configuration and no token. Write the app's `package.json` with the fixture's dependencies and
+ranges, which are the ones the consumer check installs:
 
 ```json
 {
@@ -76,6 +49,42 @@ The fixture's `package.json` is the result:
   }
 }
 ```
+
+Keep the `typescript` and `@types/node` ranges. On 2026-12-12 the registry's latest versions were
+TypeScript 7.0.2 and `@types/node` 26.6.12, which `pnpm add typescript @types/node` would install.
+TypeScript 7's main export is no longer the compiler API (its package's `"."` export is
+`./lib/version.cjs`), and nothing in this repository has run the library's source under TypeScript 7
+or with `@types/node` 26.
+
+The package's peers are `react` and `react-dom` 19 or later, and `@pandacss/dev`,
+`@pandacss/preset-base` and `@pandacss/preset-panda` `^2.5.0`. The two presets are peers because the
+package's Panda preset names them and Panda resolves them from the app's folder. `@types/node` is
+there because without it `next build` installs it in the middle of the build, and that build can
+fail.
+
+Before installing, write `pnpm-workspace.yaml` beside it. pnpm 12 refuses to install while a
+dependency's build script is neither allowed nor denied, and Panda depends on `@parcel/watcher`,
+which has one; denying it works, because its prebuilt binary comes in a package of its own. The file
+also makes the app's folder a workspace of its own; an app that is already part of a pnpm workspace
+adds the key to that workspace's file instead.
+
+```yaml
+# pnpm-workspace.yaml
+allowBuilds:
+  '@parcel/watcher': false
+```
+
+Then install:
+
+```sh
+pnpm install
+```
+
+With npm, run `npm install` with the same `package.json` (npm does not read `pnpm-workspace.yaml`);
+with Yarn, `yarn install`. Neither is checked.
+
+A version is installable from npm once the owner has approved it there (releases are staged first);
+GitHub Packages has it as soon as its release has run.
 
 ### From GitHub Packages
 
@@ -111,6 +120,11 @@ only accounts with access to it can install it.
    install step: `NODE_AUTH_TOKEN: ${{ secrets.<name> }}`. GitHub's documentation also describes
    giving another repository's workflows access to a package (the package's settings, Manage Actions
    access), so that their `GITHUB_TOKEN` can read it; that was not tried.
+
+4. Yarn 2 and later ignore `.npmrc` (Yarn's migration guide). Their `.yarnrc.yml` takes the scope
+   under `npmScopes`, with `npmRegistryServer: https://npm.pkg.github.com` and
+   `npmAuthToken: ${GITHUB_PACKAGES_TOKEN}` under `kenmoini`, and expands `${…}` from the environment
+   (Yarn's configuration reference). Not checked.
 
 ## 2. Panda
 
@@ -274,6 +288,7 @@ These pass: `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noImplicitOverr
 `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`,
 `erasableSyntaxOnly`, `noUncheckedSideEffectImports`, `jsx: preserve`, `module: preserve` and
 `target: ES2015`. The app's options apply to the package's source for as long as its entry is source.
+The check ran TypeScript 5.9.3, the fixture's `~5.9.3`; TypeScript 7 is unchecked (see Install).
 
 ## 6. Fonts (optional)
 

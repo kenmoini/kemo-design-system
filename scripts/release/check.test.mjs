@@ -85,6 +85,10 @@ test('no command, an unknown command or a wrong argument count prints the usage 
     ['npm-stage'],
     ['npm-stage', '11.15.0', 'extra'],
     ['state', '{}'],
+    ['earlier-artifact'],
+    ['earlier-artifact', '-', 'extra'],
+    ['repack', 'a.tgz'],
+    ['repack', 'a.tgz', 'b.tgz', 'c.tgz'],
     ['pack-check', 'extra'],
   ]) {
     const result = run(args)
@@ -169,7 +173,8 @@ test('integrity prints sha512- and the base64 SHA-512 of the file', () => {
 
 test('state reads the answer from its argument or from stdin', () => {
   const e404 = JSON.stringify({ error: { code: 'E404', summary: 'No match found for version' } })
-  const live = (integrity) => JSON.stringify({ name: '@kenmoini/ui', dist: { integrity } })
+  const live = (integrity) =>
+    JSON.stringify({ name: '@kenmoini/ui', version: VERSION, dist: { integrity } })
   const cases = [
     [e404, 'absent'],
     [live(sha512(good)), 'same'],
@@ -188,11 +193,27 @@ test('state reads the answer from its argument or from stdin', () => {
 test('state exits 1 on an empty answer, an error other than E404 or a live version without a hash, by argument or stdin', () => {
   const refused = JSON.stringify({ error: { code: 'ECONNREFUSED', summary: 'connect refused' } })
   const noHash = JSON.stringify({ name: '@kenmoini/ui', version: VERSION, dist: { shasum: 'x' } })
+  // The tarball's own name and version, read from it, are what the answer must be for.
+  const asked = `@kenmoini/ui@${VERSION}`.replace(/[.]/g, '\\.')
+  const otherVersion = JSON.stringify({
+    name: '@kenmoini/ui',
+    version: '99.0.0',
+    dist: { integrity: sha512(good) },
+  })
+  const otherName = JSON.stringify({
+    name: 'is-number',
+    version: VERSION,
+    dist: { integrity: sha512(good) },
+  })
+  const distOnly = JSON.stringify({ integrity: sha512(good), tarball: 'x' })
   for (const [answer, message] of [
     ['', /the registry's answer is empty/],
     [' \n', /the registry's answer is empty/],
     [refused, /ECONNREFUSED: connect refused/],
     [noHash, /carries no sha512 integrity \(dist\.integrity\), so it cannot be proved/],
+    [otherVersion, new RegExp(`is for @kenmoini/ui@99\\.0\\.0, but ${asked} was asked for`)],
+    [otherName, new RegExp(`is for is-number@[^,]+, but ${asked} was asked for`)],
+    [distOnly, new RegExp(`is for \\(no name\\)@\\(no version\\), but ${asked} was asked for`)],
   ]) {
     for (const result of [
       run(['state', answer, good]),
@@ -203,6 +224,55 @@ test('state exits 1 on an empty answer, an error other than E404 or a live versi
       assert.match(result.stderr, message)
     }
   }
+})
+
+test("earlier-artifact prints the id of the run's tarball artifact, none, or exits 1", () => {
+  const list = (artifacts, total = artifacts.length) =>
+    JSON.stringify({ total_count: total, artifacts })
+  const one = list([{ id: 4242, name: 'tarball', expired: false }])
+  for (const [answer, out] of [
+    [list([]), 'none'],
+    [one, '4242'],
+  ]) {
+    for (const result of [
+      run(['earlier-artifact', answer]),
+      run(['earlier-artifact', '-'], { input: answer }),
+    ]) {
+      assert.equal(result.status, 0, result.stderr)
+      assert.equal(result.stdout, `${out}\n`)
+    }
+  }
+  for (const [answer, message] of [
+    ['', /the artifact list is empty/],
+    ['{"message":"Bad credentials"}', /not an artifact list/],
+    [list([], 3), /lists 0 of 3 artifacts/],
+  ]) {
+    const result = run(['earlier-artifact', '-'], { input: answer })
+    assert.equal(result.status, 1, JSON.stringify(answer))
+    assert.equal(result.stdout, '')
+    assert.match(result.stderr, message)
+  }
+})
+
+test('repack prints same for equal bytes, and exits 1 naming both integrities when they differ', () => {
+  const copy = path.join(tmp, 'good-copy.tgz')
+  fs.copyFileSync(good, copy)
+  const same = run(['repack', copy, good])
+  assert.equal(same.status, 0, same.stderr)
+  assert.equal(same.stdout, 'same\n')
+
+  const different = run(['repack', good, bad])
+  assert.equal(different.status, 1)
+  assert.equal(different.stdout, '')
+  assert.ok(different.stderr.includes(sha512(good)), different.stderr)
+  assert.ok(different.stderr.includes(sha512(bad)), different.stderr)
+  assert.match(different.stderr, /an earlier attempt of this run uploaded/)
+  assert.match(different.stderr, /may already have sent/)
+  assert.match(different.stderr, /docs\/releasing\.md/)
+
+  const nowhere = run(['repack', path.join(tmp, 'no-such.tgz'), good])
+  assert.equal(nowhere.status, 1)
+  assert.notEqual(nowhere.stderr, '')
 })
 
 test('packedTarball finds the one tarball a pack wrote, and refuses none or two', () => {

@@ -231,9 +231,10 @@ export function integrityOf(bytes) {
  * absent: null (npm 11 answers E404 both for a version the package lacks and for a package that
  * does not exist). Everything else throws, an empty answer included: npm printed nothing because it
  * did not run, was stopped, or was asked for a field the version lacks. Absent is what lets a
- * publish go ahead, so it is never a guess.
+ * publish go ahead, so it is never a guess. The document's `name` and `version` come back with its
+ * integrity, for registryState to check; the other two forms carry neither.
  * @param {string} answer
- * @returns {{ integrity?: string } | null}
+ * @returns {{ integrity?: string, name?: string, version?: string } | null}
  */
 export function parseRegistryAnswer(answer) {
   const text = String(answer ?? '').trim()
@@ -258,7 +259,9 @@ export function parseRegistryAnswer(answer) {
         `the registry answered ${code ? `${code}${summary ? `: ${summary}` : ''}` : 'an error'}`,
       )
     }
-    if (value.dist && typeof value.dist === 'object') return { integrity: value.dist.integrity }
+    if (value.dist && typeof value.dist === 'object') {
+      return { integrity: value.dist.integrity, name: value.name, version: value.version }
+    }
     if (typeof value.integrity === 'string' || typeof value.tarball === 'string') {
       return { integrity: value.integrity }
     }
@@ -270,19 +273,30 @@ export function parseRegistryAnswer(answer) {
 
 /**
  * Whether the registry has this version, and with these bytes: `absent` (send it), `same` (already
- * there: nothing to do) or `different` (other bytes under this version). A live version whose
- * answer carries no sha512 hash throws: neither `same` nor `different` can be proved, and only a
- * person comparing the live tarball with the artifact can tell. An integrity string may list
- * several hashes (`sha512-… sha1-…`); any sha512 one equal to the artifact's is the same bytes.
- * @param {{ integrity?: string } | null} live
+ * there: nothing to do) or `different` (other bytes under this version). A live answer must be the
+ * document of the artifact's own name and version (`artifact`, read from the tarball); any other,
+ * or one that names neither, throws. A live version whose answer carries no sha512 hash throws:
+ * neither `same` nor `different` can be proved, and only a person comparing the live tarball with
+ * the artifact can tell. An integrity string may list several hashes (`sha512-… sha1-…`); `same`
+ * needs every sha512 one to be the artifact's, since `same` sends nothing and reports success.
+ * @param {{ integrity?: string, name?: string, version?: string } | null} live
  * @param {string} artifactIntegrity
+ * @param {{ name: string, version: string }} artifact
  * @returns {'absent' | 'same' | 'different'}
  */
-export function registryState(live, artifactIntegrity) {
+export function registryState(live, artifactIntegrity, artifact) {
   if (typeof artifactIntegrity !== 'string' || artifactIntegrity === '') {
     throw new Error("the artifact's integrity is empty")
   }
+  if (typeof artifact?.name !== 'string' || typeof artifact?.version !== 'string') {
+    throw new Error("the artifact's name and version are required")
+  }
   if (live == null) return 'absent'
+  if (live.name !== artifact.name || live.version !== artifact.version) {
+    throw new Error(
+      `the registry's answer is for ${live.name ?? '(no name)'}@${live.version ?? '(no version)'}, but ${artifact.name}@${artifact.version} was asked for: nothing is sent. Pass the whole version document (npm view <name>@<version> --json)`,
+    )
+  }
   const hashes = (typeof live.integrity === 'string' ? live.integrity.split(/\s+/) : []).filter(
     (hash) => hash.startsWith('sha512-'),
   )
@@ -291,7 +305,82 @@ export function registryState(live, artifactIntegrity) {
       `the registry has this version, but its answer carries no sha512 integrity (dist.integrity), so it cannot be proved to hold the artifact's bytes (${artifactIntegrity}): nothing is sent. Compare the live tarball with the artifact by hand`,
     )
   }
-  return hashes.includes(artifactIntegrity) ? 'same' : 'different'
+  return hashes.every((hash) => hash === artifactIntegrity) ? 'same' : 'different'
+}
+
+/** The name of the artifact the release workflow's pack job uploads its tarball as. */
+export const RELEASE_ARTIFACT = 'tarball'
+
+/**
+ * The release tarball an earlier attempt of this workflow run uploaded, read from what
+ * `GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts?name=tarball` answers: `{ id }`, or
+ * null when the run has none. Only a whole, well-formed list can say none: an empty answer, one that
+ * is not an artifact list (an error document) or one that lists fewer artifacts than its
+ * `total_count` throws, so a failed lookup never reads as none. An expired artifact, or several,
+ * throws too: neither can be compared with a new pack.
+ * @param {string} answer
+ * @returns {{ id: number } | null}
+ */
+export function earlierArtifact(answer) {
+  const text = String(answer ?? '').trim()
+  if (text === '') throw new Error('the artifact list is empty: the lookup printed nothing')
+  const shown = text.length > 200 ? `${text.slice(0, 200)}…` : text
+  let value
+  try {
+    value = JSON.parse(text)
+  } catch {
+    throw new Error(`the artifact list is not JSON: ${shown}`)
+  }
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !Array.isArray(value.artifacts) ||
+    typeof value.total_count !== 'number'
+  ) {
+    throw new Error(`the answer is not an artifact list: ${shown}`)
+  }
+  if (value.artifacts.length < value.total_count) {
+    throw new Error(
+      `the answer lists ${value.artifacts.length} of ${value.total_count} artifacts, so it cannot say whether an earlier attempt uploaded a ${RELEASE_ARTIFACT}`,
+    )
+  }
+  const found = value.artifacts.filter((artifact) => artifact?.name === RELEASE_ARTIFACT)
+  if (found.length === 0) return null
+  if (found.length > 1) {
+    throw new Error(
+      `the run has ${found.length} artifacts named ${RELEASE_ARTIFACT} (${found.map((artifact) => artifact.id).join(', ')}): which one an earlier attempt sent cannot be told`,
+    )
+  }
+  const [artifact] = found
+  if (!Number.isInteger(artifact.id)) {
+    throw new Error(`the run's ${RELEASE_ARTIFACT} artifact has no numeric id: ${shown}`)
+  }
+  if (artifact.expired) {
+    throw new Error(
+      `the run's ${RELEASE_ARTIFACT} artifact ${artifact.id} has expired, so this attempt's tarball cannot be compared with it`,
+    )
+  }
+  return { id: artifact.id }
+}
+
+/**
+ * Whether a later attempt of a release run packed the same bytes as the tarball an earlier attempt
+ * uploaded: `same`, or `different`, in which case the earlier bytes may already be on a registry
+ * and this attempt must not send its own.
+ * @param {string} earlierIntegrity
+ * @param {string} packedIntegrity
+ * @returns {'same' | 'different'}
+ */
+export function repackState(earlierIntegrity, packedIntegrity) {
+  for (const [what, integrity] of [
+    ["the earlier attempt's", earlierIntegrity],
+    ["this attempt's", packedIntegrity],
+  ]) {
+    if (typeof integrity !== 'string' || integrity === '') {
+      throw new Error(`${what} integrity is empty`)
+    }
+  }
+  return earlierIntegrity === packedIntegrity ? 'same' : 'different'
 }
 
 /** The first npm with `npm stage publish`. */

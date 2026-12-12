@@ -82,9 +82,9 @@ in the packed `package.json`. It does not reach a registry, and it removes the t
 The `test-` prefix is reserved for test fixtures: the package's `files`, Panda's `exclude` and the
 tarball rule all treat a module under `src` named `test-…` as one, so a real module with that name
 would leave both the tarball and the manifest while `pack-check` stays green. `check.mjs` also has
-the `tarball`, `tag`, `dist-tag`, `integrity`, `npm-stage` and `state` commands the release workflow
-uses (see [Releasing](releasing.md)); `node scripts/release/check.mjs` with no command prints what
-each does.
+the `tarball`, `tag`, `dist-tag`, `integrity`, `npm-stage`, `state`, `earlier-artifact` and `repack`
+commands the release workflow uses (see [Releasing](releasing.md)); `node scripts/release/check.mjs`
+with no command prints what each does.
 
 `make release-check` runs `node scripts/release/consumer-check.mjs`, the full check: whether the
 tarball works in an app outside this workspace. It packs `packages/ui` as the quick check does
@@ -363,11 +363,13 @@ A second workflow, `.github/workflows/release.yml`, publishes `@kenmoini/ui`. It
 tag `vX.Y.Z` (or `vX.Y.Z-pre.N`) and on a manual run, which is always a dry run; a pull request or a
 branch push never starts it. Its jobs: `verify` (on a tag, the tagged commit is on `main` and the tag
 names the package's version; then the check chain), `pack` (one `pnpm pack`, the tarball rules, the
-tarball's integrity recorded and the tarball uploaded as an artifact, then the full consumer check on
-a copy), `publish-github` (GitHub Packages), `stage-npm` (staged on npm, for the owner to approve) and,
-on a tag, `release` (the GitHub release). Its actions are pinned to the same SHAs as `ci.yml`'s, every
-checkout leaves no token in the git config, and it restores no cache. [Releasing](releasing.md)
-describes it, the one-time setup and how to cut, approve and retry a release.
+tarball's integrity recorded; on a later attempt of the run, a guard that fails before uploading
+unless an earlier attempt's tarball, if any, has the same bytes; the tarball uploaded as an artifact,
+then the full consumer check on a copy), `publish-github` (GitHub Packages), `stage-npm` (staged on
+npm, for the owner to approve) and, on a tag, `release` (the GitHub release). Its actions are pinned
+to the same SHAs as `ci.yml`'s, every checkout leaves no token in the git config, and it restores no
+cache. [Releasing](releasing.md) describes it, the one-time setup and how to cut, approve and retry a
+release.
 
 ## GitHub Pages
 

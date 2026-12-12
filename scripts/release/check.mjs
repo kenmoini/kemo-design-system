@@ -9,6 +9,8 @@
 //   node scripts/release/check.mjs integrity <file.tgz>
 //   node scripts/release/check.mjs npm-stage <npm-version>
 //   node scripts/release/check.mjs state <answer | -> <file.tgz>
+//   node scripts/release/check.mjs earlier-artifact <answer | ->
+//   node scripts/release/check.mjs repack <earlier.tgz> <file.tgz>
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -17,11 +19,14 @@ import { fileURLToPath } from 'node:url'
 import { isMain } from './is-main.mjs'
 import {
   NPM_STAGE_MINIMUM,
+  RELEASE_ARTIFACT,
   distTag,
+  earlierArtifact,
   integrityOf,
   npmCanStage,
   parseRegistryAnswer,
   registryState,
+  repackState,
   tagMatchesVersion,
   tarballProblems,
   versionForTag,
@@ -40,7 +45,14 @@ const USAGE = `Usage:
       prints absent, same or different. <answer> is what \`npm view <name>@<version> --json\` printed
       on stdout, passed as one argument, or - to read it from stdin. The release workflow passes that
       whole version document, never a single field. npm's E404 error is absent; an empty answer
-      (npm printed nothing), any other error and a live version without a sha512 integrity exit 1.`
+      (npm printed nothing), any other error, a live document of another name or version than the
+      tarball's, and a live version without a sha512 integrity exit 1.
+  node scripts/release/check.mjs earlier-artifact <answer|->
+      prints the id of the run's ${RELEASE_ARTIFACT} artifact, or none. <answer> is what
+      GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts?name=${RELEASE_ARTIFACT} returned, or - for
+      stdin. An answer that is not a whole artifact list, an expired artifact or several exit 1.
+  node scripts/release/check.mjs repack <earlier.tgz> <file.tgz>
+      prints same when the two tarballs have the same integrity, else names both and exits 1.`
 
 /** The file list of a tarball, as `tar -tzf` prints it. */
 export function listTarball(file) {
@@ -61,6 +73,13 @@ function readTarballJson(file, paths, member) {
   } catch (err) {
     throw new Error(`${member} in ${file} is not JSON: ${err.message}`, { cause: err })
   }
+}
+
+/** A tarball's package/package.json, parsed; throws when it has none. */
+function tarballManifest(file) {
+  const manifest = readTarballJson(file, listTarball(file), 'package/package.json')
+  if (!manifest) throw new Error(`${file} has no package/package.json`)
+  return manifest
 }
 
 /** Reads a tarball and applies the tarball rules. */
@@ -189,8 +208,28 @@ function main(args) {
     case 'state': {
       const [answer, file] = need(2)
       const live = parseRegistryAnswer(answer === '-' ? fs.readFileSync(0, 'utf8') : answer)
-      console.log(registryState(live, integrityOf(fs.readFileSync(file))))
+      const { name, version } = tarballManifest(file)
+      console.log(registryState(live, integrityOf(fs.readFileSync(file)), { name, version }))
       return true
+    }
+    case 'earlier-artifact': {
+      const [answer] = need(1)
+      const artifact = earlierArtifact(answer === '-' ? fs.readFileSync(0, 'utf8') : answer)
+      console.log(artifact ? artifact.id : 'none')
+      return true
+    }
+    case 'repack': {
+      const [earlierFile, file] = need(2)
+      const earlier = integrityOf(fs.readFileSync(earlierFile))
+      const packed = integrityOf(fs.readFileSync(file))
+      if (repackState(earlier, packed) === 'same') {
+        console.log('same')
+        return true
+      }
+      console.error(
+        `this attempt packed ${packed}, but an earlier attempt of this run uploaded ${earlier}. That attempt may already have sent its bytes to a registry, so this attempt uploads and sends nothing. See Retrying in docs/releasing.md: confirm on both registries that nothing was sent before deleting the run's ${RELEASE_ARTIFACT} artifact, or release a new version`,
+      )
+      return false
     }
     default:
       throw new Error(USAGE)
