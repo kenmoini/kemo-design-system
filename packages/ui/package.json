@@ -105,7 +105,7 @@
     "@codemirror/view": "^6.43.15",
     "@hookform/resolvers": "^7.0.5",
     "@lezer/highlight": "^1.2.5",
-    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-table": "^9.3.6",
     "codemirror-json-schema": "^0.8.1",
     "lucide-react": "^1.70.0",
     "react-hook-form": "^7.91.0",
